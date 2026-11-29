@@ -1,5 +1,5 @@
 # NexusArcade-VR
-Standalone 3D arcade cabinet consumer. Desktop: WASD, Enter/Return (A), Right Shift (B), Escape (library). WebXR: left thumbstick, right A/B, left X (library). The application uses a direct WebGL prototype renderer, not yet a native NexusEngine build.
+Standalone 3D arcade cabinet consumer. Desktop: click cabinet or PLAY CABINET to engage, scroll to zoom, drag to orbit; WASD, Enter/Return (A), Right Shift (B), L (library), Escape (release). WebXR: left thumbstick explores while free, gaze + right A or point + trigger engages, left thumbstick and right A/B play while engaged, left X releases, left Y opens library; head tracking remains independent. The application uses a direct WebGL prototype renderer, not yet a native NexusEngine build.
 
 The Pages build reads the pinned public NexusArcade-Games registry and stages original manifest-verified game bytes. Browser games run in same-origin frames and their canvas output is copied to the cabinet. Per-game mappings are candidates until tested; titles needing pointer or DOM controls have an original-game UI mode. Game-owned browser storage is retained and the last selected title is remembered; this is not universal save-state support.
 
@@ -11,3 +11,6 @@ Registry: https://github.com/LuminaryLabs-Dev/NexusArcade-Games/tree/bf8b7efc5ed
 
 ## Verification
 `node --test scripts/verify.mjs` checks paths, hashes and mappings. `node scripts/smoke.mjs` requires Playwright and a staged dist; it exercises live Bumble Beez input and selection persistence. Actual game saves depend on game-owned browser storage and are not universally supported. Native XR remains pending.
+
+## R03 UX
+Physical 16:9 cabinet panel, 1920×1080 dynamic game texture, bounded desktop dolly/orbit, high-DPI framebuffer and a shared input-focus state. Original source resolution is preserved; scaling cannot invent game detail. Games may continue simulating while cabinet focus is released; arbitrary pause/save support is not claimed. WebXR hardware remains unqualified. Both Pages deployments must use the same build bytes; Website's route is a direct static app, not an iframe.
