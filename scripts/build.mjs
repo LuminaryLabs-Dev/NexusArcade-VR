@@ -1,3 +1,4 @@
+import {buildShowroom} from './build-showroom.mjs';
 import {mkdir,writeFile,copyFile,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
@@ -25,6 +26,6 @@ export async function build(){
   for(let offset=0;offset<m.files.length;offset+=8)await Promise.all(m.files.slice(offset,offset+8).map(async f=>{const p=(m.source.basePath==='.'?'':m.source.basePath+'/')+f.path;const b=await get(raw(m.source.repository,m.source.ref,p));if(!verified(b,f))throw Error('Integrity failure '+g.id+'/'+f.path);const dest=resolve(dist,'games',g.id,f.path);await mkdir(dirname(dest),{recursive:true});await writeFile(dest,b)}));
   games.push({id:g.id,title:g.title,slug:g.slug,version:g.version,controls:g.controls,offlineReady:m.offlineReady,source:m.source,entry:'./games/'+g.id+'/'+m.entry});console.log('Verified',g.id,g.title,m.files.length,'files');
  }
- await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Staged',games.length,'games',total,'verified bytes');
+ await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Staged',games.length,'games',total,'verified bytes');await buildShowroom(dist);
 }
 if(import.meta.url===pathToFileURL(resolve(process.argv[1]??'')).href)await build();

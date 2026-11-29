@@ -14,3 +14,6 @@ Registry: https://github.com/LuminaryLabs-Dev/NexusArcade-Games/tree/bf8b7efc5ed
 
 ## R03 UX
 Physical 16:9 cabinet panel, 1920×1080 dynamic game texture, bounded desktop dolly/orbit, high-DPI framebuffer and a shared input-focus state. Original source resolution is preserved; scaling cannot invent game detail. Games may continue simulating while cabinet focus is released; arbitrary pause/save support is not claimed. WebXR hardware remains unqualified. Both Pages deployments must use the same build bytes; Website's route is a direct static app, not an iframe.
+
+## R05 candidate
+`showroom.html` is the CAD-derived 15-cabinet candidate; R03 remains the default until the existing browser gate passes. Builds use the pinned NexusEngine Core and Three renderer. Hardware WebXR and all-title gameplay/save qualification are separate gates. The full R04 editable source archive is retained in the shared project workspace: https://drive.google.com/file/d/11FGXsl_6zM5iiXrYunKkM-jw2Yh5il8u/view .

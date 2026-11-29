@@ -1,0 +1,77 @@
+[
+  {
+    "id": "NXA-000001",
+    "title": "Blood Maiden",
+    "accent": "#a34653"
+  },
+  {
+    "id": "NXA-000002",
+    "title": "Bubble Raft Assault",
+    "accent": "#438fb9"
+  },
+  {
+    "id": "NXA-000003",
+    "title": "Bumble Beez",
+    "accent": "#c9ae3e"
+  },
+  {
+    "id": "NXA-000004",
+    "title": "Chroma Break",
+    "accent": "#b06adb"
+  },
+  {
+    "id": "NXA-000005",
+    "title": "Gothic Revolt",
+    "accent": "#927eaf"
+  },
+  {
+    "id": "NXA-000006",
+    "title": "Knockout Circuit",
+    "accent": "#ce8150"
+  },
+  {
+    "id": "NXA-000007",
+    "title": "Rift Runner",
+    "accent": "#2bd5d5"
+  },
+  {
+    "id": "NXA-000008",
+    "title": "The Long Haul",
+    "accent": "#a89769"
+  },
+  {
+    "id": "NXA-000009",
+    "title": "Stormbound: Shelter Run",
+    "accent": "#467fb9"
+  },
+  {
+    "id": "NXA-000010",
+    "title": "Wrong Floor",
+    "accent": "#829b71"
+  },
+  {
+    "id": "NXA-000011",
+    "title": "Moonline Express",
+    "accent": "#7a8dc7"
+  },
+  {
+    "id": "NXA-000013",
+    "title": "Salvage Workbench",
+    "accent": "#bf8c55"
+  },
+  {
+    "id": "NXA-000014",
+    "title": "Soundstage",
+    "accent": "#ca7aa9"
+  },
+  {
+    "id": "NXA-000015",
+    "title": "Last Call Caf\u00e9",
+    "accent": "#c38467"
+  },
+  {
+    "id": "NXA-000016",
+    "title": "Rooftop Rescue",
+    "accent": "#78b3c4"
+  }
+]

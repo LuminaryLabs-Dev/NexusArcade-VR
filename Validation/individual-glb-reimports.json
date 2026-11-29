@@ -1,0 +1,436 @@
+[
+  {
+    "id": "M001",
+    "status": "PASS",
+    "triangles": 316,
+    "mesh_objects": 1,
+    "source_sha256": "575c3bf00772288d828bdb96613dfc44ae5b6d8007d3b748fc541e8122b65eb5"
+  },
+  {
+    "id": "M002",
+    "status": "PASS",
+    "triangles": 316,
+    "mesh_objects": 1,
+    "source_sha256": "c8a1a00c0c6215a489dcb1d64f4ad7364a16485053f9bebc3e6b5259b8a5dc52"
+  },
+  {
+    "id": "M003",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "d31447b5621aa341a8cadc1a1196428fa0cbf479c19714538dba63d1ab845d69"
+  },
+  {
+    "id": "M004",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "6e74c1181c3350313130b9186a06c0c50943593f047a4f393abfe7917806c4a5"
+  },
+  {
+    "id": "M005",
+    "status": "PASS",
+    "triangles": 224,
+    "mesh_objects": 1,
+    "source_sha256": "2d2c2661d2c45345a6e22e52edf1c561b6a24ed368d834ca485a85a2d0bc5f07"
+  },
+  {
+    "id": "M006",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "41a63afebe601e3a8de23e72b4c869dd3f6fcd7de3e765262b75107eaa36b466"
+  },
+  {
+    "id": "M007",
+    "status": "PASS",
+    "triangles": 3008,
+    "mesh_objects": 1,
+    "source_sha256": "8106bdb5540f2b30fc39762d54b455ba85ce3e9470ee4722ade97f5788c1c7a9"
+  },
+  {
+    "id": "M008",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "640f46be0ba97b46d987a20930bacf5c2029a1ab444f561089eca9f8a63dd6ed"
+  },
+  {
+    "id": "M009",
+    "status": "PASS",
+    "triangles": 12,
+    "mesh_objects": 1,
+    "source_sha256": "1572dd407a5b2990c46e9ce60902528fca7e76e5f39dbb78d510d789406f40b4"
+  },
+  {
+    "id": "M010",
+    "status": "PASS",
+    "triangles": 12,
+    "mesh_objects": 1,
+    "source_sha256": "ceb60e503f342f0bd592b6d5cc57e074abaab01ee03e8b8fc145e7907b8e03e5"
+  },
+  {
+    "id": "M011",
+    "status": "PASS",
+    "triangles": 12,
+    "mesh_objects": 1,
+    "source_sha256": "c0afce9e96f93ae7fb608e6c2f5b279ed9b6aa544798d551adee4358f2199aa2"
+  },
+  {
+    "id": "M012",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "0eb5f60009055324d67b404a241ac2ce4ab35017084cc509861926c52a08af68"
+  },
+  {
+    "id": "M013",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "a9ede3bc0cb7a74a5f758d826d708a16d7bfc17075f0b945d5144f0c33b9b5ee"
+  },
+  {
+    "id": "M014",
+    "status": "PASS",
+    "triangles": 432,
+    "mesh_objects": 4,
+    "source_sha256": "79212631b28382753aa4eb4e7a531fa398da7a806ede61e32332355c462bde05"
+  },
+  {
+    "id": "M015",
+    "status": "PASS",
+    "triangles": 14,
+    "mesh_objects": 2,
+    "source_sha256": "559d3e3f7328df1ffaede5a0863640c891a6d138cb9fd18a2cc3b9528a8c0f99"
+  },
+  {
+    "id": "M016",
+    "status": "PASS",
+    "triangles": 110,
+    "mesh_objects": 2,
+    "source_sha256": "d27959749532664ca3cf18c2c31fec37de765d0fc6dfad8a9533bb7b40dcb232"
+  },
+  {
+    "id": "M017",
+    "status": "PASS",
+    "triangles": 4198,
+    "mesh_objects": 3,
+    "source_sha256": "75dab5ad62e23ebd4d96c1c173a267b0b1b355b3ee69727ca7fda78c551a471b"
+  },
+  {
+    "id": "M018",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "eb64f563e7b4f97f8815a9d2e57a506f7f08f47dc3b072f55fe3e71bf5110293"
+  },
+  {
+    "id": "M019",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "642c77edd3ade3b8c7724300f98ac25de2538d6d5247f317d7be25cc2cc0ac4f"
+  },
+  {
+    "id": "M020",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "faee0cb25a6bf91ad36ab347cbf6db13ac983c89b9a64f917a883ceceda1d822"
+  },
+  {
+    "id": "M021",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "d08e9a3e7304dcf2eaabb721d1d74774e1f3fcc1809dc16a3474982544343ded"
+  },
+  {
+    "id": "M022",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "201acbcfb196263004f199d2e562083b93cf69131e405e0bd3c7c56c17d01f54"
+  },
+  {
+    "id": "M023",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "0aa06a56be4dd3fbdbc74375960367947c5bfb58403742896ef058097cdac150"
+  },
+  {
+    "id": "M024",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "b3e0b424c6361661211fc54d3c22e349a66ff957f5d415335a1f411429d1c95a"
+  },
+  {
+    "id": "M025",
+    "status": "PASS",
+    "triangles": 664,
+    "mesh_objects": 2,
+    "source_sha256": "6b4809a58455adc9969465f983a7a2f030a2b882e129602d624e8b3c136f55cb"
+  },
+  {
+    "id": "M026",
+    "status": "PASS",
+    "triangles": 240,
+    "mesh_objects": 4,
+    "source_sha256": "3a25d3256ba905b2830cb3a2a8759c6bdafcb68a8ab58e948312c4e102c44706"
+  },
+  {
+    "id": "M027",
+    "status": "PASS",
+    "triangles": 1440,
+    "mesh_objects": 24,
+    "source_sha256": "862a9602e567f265fa5a9d17caa6c17994284f5e421523a3996c2e8f36f189fc"
+  },
+  {
+    "id": "M028",
+    "status": "PASS",
+    "triangles": 220,
+    "mesh_objects": 4,
+    "source_sha256": "bce6d1d012db515504d0cd27b4560762861c44e6c3a01175b6983ef19a241caf"
+  },
+  {
+    "id": "M029",
+    "status": "PASS",
+    "triangles": 2592,
+    "mesh_objects": 24,
+    "source_sha256": "5d73d9a3e943c5bd16c68a96cdcde2359dcb7da1cca9f52bf5ba7fedcf5ba956"
+  },
+  {
+    "id": "M030",
+    "status": "PASS",
+    "triangles": 432,
+    "mesh_objects": 4,
+    "source_sha256": "33027349b23b8f0afdb0bd848c5418f1bb9c5f7507da10d953286e3344772366"
+  },
+  {
+    "id": "M031",
+    "status": "PASS",
+    "triangles": 336,
+    "mesh_objects": 4,
+    "source_sha256": "c74fdd3e0579e7edb728e719d0ab82d8158ac91a246af1e38998d64a119e3024"
+  },
+  {
+    "id": "M032",
+    "status": "PASS",
+    "triangles": 672,
+    "mesh_objects": 8,
+    "source_sha256": "a54127f86cc9cf24c7a27fd14b647915e18d9f884372a4cdf0c5710041a22e2f"
+  },
+  {
+    "id": "M033",
+    "status": "PASS",
+    "triangles": 360,
+    "mesh_objects": 6,
+    "source_sha256": "47318b66f582e8bb80c718c3443d2b979979fff9e716377eca087921f8732fa5"
+  },
+  {
+    "id": "M034",
+    "status": "PASS",
+    "triangles": 1152,
+    "mesh_objects": 4,
+    "source_sha256": "f65445c44d8133a2c94f11165578d6fe6efc042eceb678de4d9fb6603310c248"
+  },
+  {
+    "id": "M035",
+    "status": "PASS",
+    "triangles": 432,
+    "mesh_objects": 4,
+    "source_sha256": "ca257930170fe000d583e24a5dfa72405ea05aa2a0179df54424388225481646"
+  },
+  {
+    "id": "M036",
+    "status": "PASS",
+    "triangles": 324,
+    "mesh_objects": 3,
+    "source_sha256": "329f0f6c01741b76a5c28524ae5d2189b0bcb66653784fa16bab5def771168ad"
+  },
+  {
+    "id": "M037",
+    "status": "PASS",
+    "triangles": 216,
+    "mesh_objects": 2,
+    "source_sha256": "59ebb337dba8afbbce62ab6c318224588da0edef838117dc6969f258702d7276"
+  },
+  {
+    "id": "M038",
+    "status": "PASS",
+    "triangles": 1836,
+    "mesh_objects": 17,
+    "source_sha256": "47e4f444377d97e241f2be6b0d92a2662817bb5404b593ae4ca4b81f5cd9ef99"
+  },
+  {
+    "id": "M039",
+    "status": "PASS",
+    "triangles": 540,
+    "mesh_objects": 5,
+    "source_sha256": "233a09f743936b05d3dfefd9f5d570124dce797ea907cdfa312561f7adafaffb"
+  },
+  {
+    "id": "M040",
+    "status": "PASS",
+    "triangles": 108,
+    "mesh_objects": 1,
+    "source_sha256": "561f7430e520e05451b26d933498e0bee806d66db067298c9f9bd85227891a39"
+  },
+  {
+    "id": "M041",
+    "status": "PASS",
+    "triangles": 324,
+    "mesh_objects": 3,
+    "source_sha256": "ca80403f59b72e3fd57f22ea8c53840f2a54d3a20e813f0b78547e7f817be7e6"
+  },
+  {
+    "id": "M042",
+    "status": "PASS",
+    "triangles": 216,
+    "mesh_objects": 2,
+    "source_sha256": "66557eb703c8d9ede1afe1323f43d18c2d96ce3de99238c57530eff57f624181"
+  },
+  {
+    "id": "M043",
+    "status": "PASS",
+    "triangles": 120,
+    "mesh_objects": 2,
+    "source_sha256": "39d2824a9b3eb0529dec3e1ca85d79dc80000967254dfaf195cd763fb999885e"
+  },
+  {
+    "id": "M044",
+    "status": "PASS",
+    "triangles": 216,
+    "mesh_objects": 2,
+    "source_sha256": "21f76762dff1f231e0e0f5b892f611d68d3bbe4cec9251cce7f6bf030cdc4805"
+  },
+  {
+    "id": "M045",
+    "status": "PASS",
+    "triangles": 180,
+    "mesh_objects": 3,
+    "source_sha256": "82e70ff2347d731141d46a8c15ddfe87fe43e7df20288ad060180b63b853d8fa"
+  },
+  {
+    "id": "M046",
+    "status": "PASS",
+    "triangles": 216,
+    "mesh_objects": 2,
+    "source_sha256": "bec2b9f0da900892a100789461cb4f7725ec9a026ce8abc6e7f7cfc2746f2acf"
+  },
+  {
+    "id": "M047",
+    "status": "PASS",
+    "triangles": 468,
+    "mesh_objects": 4,
+    "source_sha256": "1b0944d73e168bae64e66df75a35db197620a88a665a36ff958cacce7b0c1f7b"
+  },
+  {
+    "id": "M048",
+    "status": "PASS",
+    "triangles": 324,
+    "mesh_objects": 3,
+    "source_sha256": "3a3dcbd8509bb8fecfb5bff7a20b879f73e7562305798c054466f4c980217fde"
+  },
+  {
+    "id": "M049",
+    "status": "PASS",
+    "triangles": 180,
+    "mesh_objects": 3,
+    "source_sha256": "11136651f93a732b28ecd4356597813fa51ad2a2017ff892a32c96d07ea6a778"
+  },
+  {
+    "id": "M050",
+    "status": "PASS",
+    "triangles": 324,
+    "mesh_objects": 3,
+    "source_sha256": "feada1daaf676cc9a73dd39f03613d32325fa651c624d13a688bc42e31513d20"
+  },
+  {
+    "id": "M051",
+    "status": "PASS",
+    "triangles": 492,
+    "mesh_objects": 5,
+    "source_sha256": "da1baa0ed53c9c588bad967f4a47328e272df237f5d502659bf0be17d25a5b11"
+  },
+  {
+    "id": "M052",
+    "status": "PASS",
+    "triangles": 324,
+    "mesh_objects": 3,
+    "source_sha256": "5d7afe873fdaf678faaa2faf93641d5f3dd5ce4aa1c418b4b0e1754a118d58d6"
+  },
+  {
+    "id": "M053",
+    "status": "PASS",
+    "triangles": 12308,
+    "mesh_objects": 1,
+    "source_sha256": "bdf227eb04e8a8565bc981944b74f493f7e6c34a3ee2805ebb2ca18778d616d4"
+  },
+  {
+    "id": "M054",
+    "status": "PASS",
+    "triangles": 6820,
+    "mesh_objects": 2,
+    "source_sha256": "c719751e263a8e2da5046cb9cf33d7eb60796dad7f88a44036c70002279e2965"
+  },
+  {
+    "id": "M055",
+    "status": "PASS",
+    "triangles": 6122,
+    "mesh_objects": 2,
+    "source_sha256": "dcb13d9e62ef6b74f112c1d94eebcbeb623da26119a2493e70e39b0fb8df6f2d"
+  },
+  {
+    "id": "M056",
+    "status": "PASS",
+    "triangles": 218,
+    "mesh_objects": 3,
+    "source_sha256": "2b479862d15b069097f84dbc1a3421af92fd7913f9367c16eaf3874015ca077d"
+  },
+  {
+    "id": "M057",
+    "status": "PASS",
+    "triangles": 408,
+    "mesh_objects": 3,
+    "source_sha256": "845b07081c3f9e12990b8c88de4b9f5b615b0f65ed6a1d539de5d374c528b5c3"
+  },
+  {
+    "id": "M058",
+    "status": "PASS",
+    "triangles": 9996,
+    "mesh_objects": 34,
+    "source_sha256": "b095a4b6c9dd2745101211bcee3afb2c80e53950f6ea4635501530021eeaf72f"
+  },
+  {
+    "id": "M059",
+    "status": "PASS",
+    "triangles": 110,
+    "mesh_objects": 2,
+    "source_sha256": "f2cc7b30d39975e8643f65411ceec794eec47c2ff18c935348b20442a3bf47d9"
+  },
+  {
+    "id": "M060",
+    "status": "PASS",
+    "triangles": 216,
+    "mesh_objects": 2,
+    "source_sha256": "3f8a76527a9c2a0a3dca2088294175e638e8254a5fd839a974ef3cfc81508071"
+  },
+  {
+    "id": "M061",
+    "status": "PASS",
+    "triangles": 1224,
+    "mesh_objects": 5,
+    "source_sha256": "69a7528b9342db1ffe8ae710338003827fb52f5c3534fed01eace7dcf5eaaed5"
+  },
+  {
+    "id": "M062",
+    "status": "PASS",
+    "triangles": 2256,
+    "mesh_objects": 22,
+    "source_sha256": "bf63391216bbef72e311a0564ebe460ddaa17542060653408bdcf34abf52ae84"
+  }
+]

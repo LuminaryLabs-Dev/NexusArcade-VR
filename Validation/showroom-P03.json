@@ -1,0 +1,320 @@
+{
+  "blender": "5.3.0",
+  "pass": 3,
+  "mode": "showroom",
+  "asset_count": 62,
+  "assets": {
+    "M001": {
+      "name": "M001_left_side_panel",
+      "triangles": 44,
+      "pass": 3
+    },
+    "M002": {
+      "name": "M002_right_side_panel",
+      "triangles": 44,
+      "pass": 3
+    },
+    "M003": {
+      "name": "M003_base_panel",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M004": {
+      "name": "M004_top_panel",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M005": {
+      "name": "M005_front_lower_panel",
+      "triangles": 32,
+      "pass": 3
+    },
+    "M006": {
+      "name": "M006_front_service_door",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M007": {
+      "name": "M007_back_panel",
+      "triangles": 512,
+      "pass": 3
+    },
+    "M008": {
+      "name": "M008_rear_service_door",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M009": {
+      "name": "M009_control_crossmember",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M010": {
+      "name": "M010_display_crossmember",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M011": {
+      "name": "M011_marquee_crossmember",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M012": {
+      "name": "M012_control_deck",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M013": {
+      "name": "M013_control_front_lip",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M014": {
+      "name": "M014_display_bezel",
+      "triangles": 48,
+      "pass": 3
+    },
+    "M015": {
+      "name": "M015_display_screen",
+      "triangles": 14,
+      "pass": 3
+    },
+    "M016": {
+      "name": "M016_marquee_panel",
+      "triangles": 14,
+      "pass": 3
+    },
+    "M017": {
+      "name": "M017_joystick",
+      "triangles": 4198,
+      "pass": 3
+    },
+    "M018": {
+      "name": "M018_button_x",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M019": {
+      "name": "M019_button_y",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M020": {
+      "name": "M020_button_a",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M021": {
+      "name": "M021_button_b",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M022": {
+      "name": "M022_foot_front_left",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M023": {
+      "name": "M023_foot_front_right",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M024": {
+      "name": "M024_foot_rear_left",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M025": {
+      "name": "M025_foot_rear_right",
+      "triangles": 664,
+      "pass": 3
+    },
+    "M026": {
+      "name": "M026_ProtectiveDisplayGlass",
+      "triangles": 240,
+      "pass": 3
+    },
+    "M027": {
+      "name": "M027_BrushedGoldTrim",
+      "triangles": 1440,
+      "pass": 3
+    },
+    "M028": {
+      "name": "M028_PerforatedSpeakerGrille",
+      "triangles": 28,
+      "pass": 3
+    },
+    "M029": {
+      "name": "M029_VentAssembly",
+      "triangles": 288,
+      "pass": 3
+    },
+    "M030": {
+      "name": "M030_RecessedDoorHandle",
+      "triangles": 48,
+      "pass": 3
+    },
+    "M031": {
+      "name": "M031_SecurityLock",
+      "triangles": 144,
+      "pass": 3
+    },
+    "M032": {
+      "name": "M032_ConcealedDoorHinge",
+      "triangles": 288,
+      "pass": 3
+    },
+    "M033": {
+      "name": "M033_PanelFastenerSet",
+      "triangles": 360,
+      "pass": 3
+    },
+    "M034": {
+      "name": "M034_JoystickDustGaiter",
+      "triangles": 1152,
+      "pass": 3
+    },
+    "M035": {
+      "name": "M035_ElectricalInputSocket",
+      "triangles": 48,
+      "pass": 3
+    },
+    "M036": {
+      "name": "M036_ModularWallPanel",
+      "triangles": 36,
+      "pass": 3
+    },
+    "M037": {
+      "name": "M037_ArchitecturalWallCorner",
+      "triangles": 24,
+      "pass": 3
+    },
+    "M038": {
+      "name": "M038_DecorativeFeatureWall",
+      "triangles": 204,
+      "pass": 3
+    },
+    "M039": {
+      "name": "M039_RecessedDisplayAlcove",
+      "triangles": 60,
+      "pass": 3
+    },
+    "M040": {
+      "name": "M040_PolishedFloorModule",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M041": {
+      "name": "M041_ArchitecturalCeilingModule",
+      "triangles": 36,
+      "pass": 3
+    },
+    "M042": {
+      "name": "M042_RaisedDisplayPlatform",
+      "triangles": 24,
+      "pass": 3
+    },
+    "M043": {
+      "name": "M043_RecessedCeilingSpotlight",
+      "triangles": 120,
+      "pass": 3
+    },
+    "M044": {
+      "name": "M044_LinearWallLight",
+      "triangles": 24,
+      "pass": 3
+    },
+    "M045": {
+      "name": "M045_SuspendedPendantLight",
+      "triangles": 180,
+      "pass": 3
+    },
+    "M046": {
+      "name": "M046_FloorAccentLight",
+      "triangles": 24,
+      "pass": 3
+    },
+    "M047": {
+      "name": "M047_AdjustableArcadeStool",
+      "triangles": 468,
+      "pass": 3
+    },
+    "M048": {
+      "name": "M048_LuxuryLoungeBench",
+      "triangles": 36,
+      "pass": 3
+    },
+    "M049": {
+      "name": "M049_CompactSideTable",
+      "triangles": 180,
+      "pass": 3
+    },
+    "M050": {
+      "name": "M050_ShowroomEntranceFrame",
+      "triangles": 36,
+      "pass": 3
+    },
+    "M051": {
+      "name": "M051_GlassEntranceDoor",
+      "triangles": 108,
+      "pass": 3
+    },
+    "M052": {
+      "name": "M052_ArcadeReceptionCounter",
+      "triangles": 36,
+      "pass": 3
+    },
+    "M053": {
+      "name": "M053_NexusArcadeLogo",
+      "triangles": 0,
+      "pass": 3
+    },
+    "M054": {
+      "name": "M054_GameCategorySign",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M055": {
+      "name": "M055_DirectionalWayfindingSign",
+      "triangles": 12,
+      "pass": 3
+    },
+    "M056": {
+      "name": "M056_DigitalLeaderboardDisplay",
+      "triangles": 26,
+      "pass": 3
+    },
+    "M057": {
+      "name": "M057_IndoorPlanterPot",
+      "triangles": 408,
+      "pass": 3
+    },
+    "M058": {
+      "name": "M058_ArchitecturalIndoorPlant",
+      "triangles": 9996,
+      "pass": 3
+    },
+    "M059": {
+      "name": "M059_FramedGamePoster",
+      "triangles": 14,
+      "pass": 3
+    },
+    "M060": {
+      "name": "M060_RetroGameCartridge",
+      "triangles": 24,
+      "pass": 3
+    },
+    "M061": {
+      "name": "M061_DecorativeArcadeTrophy",
+      "triangles": 1224,
+      "pass": 3
+    },
+    "M062": {
+      "name": "M062_VelvetQueueBarrier",
+      "triangles": 2256,
+      "pass": 3
+    }
+  },
+  "render": "/mnt/data/arcade-production/Assets/Showroom/Passes/P03.png",
+  "note": "candidate generation evidence; artistic per-model review not implied"
+}

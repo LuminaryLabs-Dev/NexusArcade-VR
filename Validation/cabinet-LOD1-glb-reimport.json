@@ -1,0 +1,25 @@
+{
+  "file": "cabinet-LOD1.glb",
+  "sha256": "a2dc85c65bd3c4b1ce151d073269057e7882d394383c2896ed52e87e9e65f5a3",
+  "bytes": 454216,
+  "mesh_objects": 82,
+  "triangles": 8146,
+  "bounds_m": [
+    [
+      -0.3409999907016754,
+      0.3409999907016754
+    ],
+    [
+      -0.3894999921321869,
+      0.3894999921321869
+    ],
+    [
+      0.0,
+      1.7516916990280151
+    ]
+  ],
+  "live_screen_count": 1,
+  "cabinet_instances": 0,
+  "finite_coordinates": true,
+  "verdict": "PASS: native GLB reimport structural checks; runtime/device/material parity not established"
+}

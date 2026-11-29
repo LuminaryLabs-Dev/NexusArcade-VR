@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "status": "export node and artwork identity validation only; not NexusEngine Authoring serialization",
+  "scene": "Assets/Showroom/Exports/showroom-LOD1.glb",
+  "sourceSha256": "132fbd0e83f08ab0aae2738e06cbd0b348e165a88eed6eca73ca35e17087d8e0",
+  "coordinateConvention": "Blender layout X/Y floor, Z up. glTF uses X/Y-up/Z=-BlenderY. Apply conversion exactly once.",
+  "cabinetBindings": [
+    {
+      "gameId": "NXA-000001",
+      "cabinetNode": "Cabinet_NXA-000001",
+      "screenNode": "LiveScreen.001",
+      "screenMaterials": [
+        "NXA-000001 screen"
+      ],
+      "positionBlenderM": [
+        -4,
+        4.14,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        -4.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000002",
+      "cabinetNode": "Cabinet_NXA-000002",
+      "screenNode": "LiveScreen.002",
+      "screenMaterials": [
+        "NXA-000002 screen"
+      ],
+      "positionBlenderM": [
+        -2,
+        4.14,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        -2.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000003",
+      "cabinetNode": "Cabinet_NXA-000003",
+      "screenNode": "LiveScreen.003",
+      "screenMaterials": [
+        "NXA-000003 screen"
+      ],
+      "positionBlenderM": [
+        0,
+        4.14,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        0.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000004",
+      "cabinetNode": "Cabinet_NXA-000004",
+      "screenNode": "LiveScreen.004",
+      "screenMaterials": [
+        "NXA-000004 screen"
+      ],
+      "positionBlenderM": [
+        2,
+        4.14,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        2.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000005",
+      "cabinetNode": "Cabinet_NXA-000005",
+      "screenNode": "LiveScreen.005",
+      "screenMaterials": [
+        "NXA-000005 screen"
+      ],
+      "positionBlenderM": [
+        4,
+        4.14,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        4.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000006",
+      "cabinetNode": "Cabinet_NXA-000006",
+      "screenNode": "LiveScreen.006",
+      "screenMaterials": [
+        "NXA-000006 screen"
+      ],
+      "positionBlenderM": [
+        -6.2,
+        -2.1,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        -5.3500000000000005,
+        -2.1,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000007",
+      "cabinetNode": "Cabinet_NXA-000007",
+      "screenNode": "LiveScreen.007",
+      "screenMaterials": [
+        "NXA-000007 screen"
+      ],
+      "positionBlenderM": [
+        -6.2,
+        -0.2,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        -5.3500000000000005,
+        -0.20000000000000007,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000008",
+      "cabinetNode": "Cabinet_NXA-000008",
+      "screenNode": "LiveScreen.008",
+      "screenMaterials": [
+        "NXA-000008 screen"
+      ],
+      "positionBlenderM": [
+        -6.2,
+        1.7,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        -5.3500000000000005,
+        1.7,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000009",
+      "cabinetNode": "Cabinet_NXA-000009",
+      "screenNode": "LiveScreen.009",
+      "screenMaterials": [
+        "NXA-000009 screen"
+      ],
+      "positionBlenderM": [
+        -6.2,
+        3.55,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        -5.3500000000000005,
+        3.55,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000010",
+      "cabinetNode": "Cabinet_NXA-000010",
+      "screenNode": "LiveScreen.010",
+      "screenMaterials": [
+        "NXA-000010 screen"
+      ],
+      "positionBlenderM": [
+        6.2,
+        -2.1,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        5.3500000000000005,
+        -2.1,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000011",
+      "cabinetNode": "Cabinet_NXA-000011",
+      "screenNode": "LiveScreen.011",
+      "screenMaterials": [
+        "NXA-000011 screen"
+      ],
+      "positionBlenderM": [
+        6.2,
+        -0.2,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        5.3500000000000005,
+        -0.20000000000000007,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000013",
+      "cabinetNode": "Cabinet_NXA-000013",
+      "screenNode": "LiveScreen.012",
+      "screenMaterials": [
+        "NXA-000013 screen"
+      ],
+      "positionBlenderM": [
+        6.2,
+        1.7,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        5.3500000000000005,
+        1.7,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000014",
+      "cabinetNode": "Cabinet_NXA-000014",
+      "screenNode": "LiveScreen.013",
+      "screenMaterials": [
+        "NXA-000014 screen"
+      ],
+      "positionBlenderM": [
+        6.2,
+        3.55,
+        0
+      ],
+      "interactionAnchorBlenderM": [
+        5.3500000000000005,
+        3.55,
+        0
+      ]
+    },
+    {
+      "gameId": "NXA-000015",
+      "cabinetNode": "Cabinet_NXA-000015",
+      "screenNode": "LiveScreen.014",
+      "screenMaterials": [
+        "NXA-000015 screen"
+      ],
+      "positionBlenderM": [
+        -1.55,
+        0.35,
+        0.05
+      ],
+      "interactionAnchorBlenderM": [
+        -1.55,
+        -0.5,
+        0.05
+      ]
+    },
+    {
+      "gameId": "NXA-000016",
+      "cabinetNode": "Cabinet_NXA-000016",
+      "screenNode": "LiveScreen.015",
+      "screenMaterials": [
+        "NXA-000016 screen"
+      ],
+      "positionBlenderM": [
+        1.55,
+        0.35,
+        0.05
+      ],
+      "interactionAnchorBlenderM": [
+        1.55,
+        -0.5,
+        0.05
+      ]
+    }
+  ],
+  "artworkFiles": 45
+}

@@ -1,0 +1,241 @@
+{
+  "units": "m",
+  "axes": "Blender Z-up, front -Y",
+  "room": [
+    14,
+    10,
+    3.3
+  ],
+  "cabinets": [
+    {
+      "id": "NXA-000001",
+      "title": "Blood Maiden",
+      "position_m": [
+        -4,
+        4.14,
+        0
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        -4.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000002",
+      "title": "Bubble Raft Assault",
+      "position_m": [
+        -2,
+        4.14,
+        0
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        -2.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000003",
+      "title": "Bumble Beez",
+      "position_m": [
+        0,
+        4.14,
+        0
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        0.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000004",
+      "title": "Chroma Break",
+      "position_m": [
+        2,
+        4.14,
+        0
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        2.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000005",
+      "title": "Gothic Revolt",
+      "position_m": [
+        4,
+        4.14,
+        0
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        4.0,
+        3.2899999999999996,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000006",
+      "title": "Knockout Circuit",
+      "position_m": [
+        -6.2,
+        -2.1,
+        0
+      ],
+      "rotation_z": 1.5707963267948966,
+      "interaction_anchor_m": [
+        -5.3500000000000005,
+        -2.1,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000007",
+      "title": "Rift Runner",
+      "position_m": [
+        -6.2,
+        -0.2,
+        0
+      ],
+      "rotation_z": 1.5707963267948966,
+      "interaction_anchor_m": [
+        -5.3500000000000005,
+        -0.20000000000000007,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000008",
+      "title": "The Long Haul",
+      "position_m": [
+        -6.2,
+        1.7,
+        0
+      ],
+      "rotation_z": 1.5707963267948966,
+      "interaction_anchor_m": [
+        -5.3500000000000005,
+        1.7,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000009",
+      "title": "Stormbound: Shelter Run",
+      "position_m": [
+        -6.2,
+        3.55,
+        0
+      ],
+      "rotation_z": 1.5707963267948966,
+      "interaction_anchor_m": [
+        -5.3500000000000005,
+        3.55,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000010",
+      "title": "Wrong Floor",
+      "position_m": [
+        6.2,
+        -2.1,
+        0
+      ],
+      "rotation_z": -1.5707963267948966,
+      "interaction_anchor_m": [
+        5.3500000000000005,
+        -2.1,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000011",
+      "title": "Moonline Express",
+      "position_m": [
+        6.2,
+        -0.2,
+        0
+      ],
+      "rotation_z": -1.5707963267948966,
+      "interaction_anchor_m": [
+        5.3500000000000005,
+        -0.20000000000000007,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000013",
+      "title": "Salvage Workbench",
+      "position_m": [
+        6.2,
+        1.7,
+        0
+      ],
+      "rotation_z": -1.5707963267948966,
+      "interaction_anchor_m": [
+        5.3500000000000005,
+        1.7,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000014",
+      "title": "Soundstage",
+      "position_m": [
+        6.2,
+        3.55,
+        0
+      ],
+      "rotation_z": -1.5707963267948966,
+      "interaction_anchor_m": [
+        5.3500000000000005,
+        3.55,
+        0
+      ]
+    },
+    {
+      "id": "NXA-000015",
+      "title": "Last Call Caf\u00e9",
+      "position_m": [
+        -1.55,
+        0.35,
+        0.05
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        -1.55,
+        -0.5,
+        0.05
+      ]
+    },
+    {
+      "id": "NXA-000016",
+      "title": "Rooftop Rescue",
+      "position_m": [
+        1.55,
+        0.35,
+        0.05
+      ],
+      "rotation_z": 0,
+      "interaction_anchor_m": [
+        1.55,
+        -0.5,
+        0.05
+      ]
+    }
+  ],
+  "spawn": [
+    0,
+    -3.4,
+    0
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "application": {
+    "repository": "LuminaryLabs-Dev/NexusArcade-VR",
+    "baseline": "081ab890df0d1e630266b956b868a98054616ef9"
+  },
+  "engine": {
+    "repository": "LuminaryLabs-Dev/NexusEngine",
+    "ref": "e26a7bc19cd8b91834ac7373fcd0fe6c1c27898e",
+    "package": "nexusengine",
+    "installation": "R05 build resolves exact commit and bundles actual Core; runtime validation required"
+  },
+  "kits": {
+    "repository": "LuminaryLabs-Dev/NexusEngine-Kits",
+    "ref": "9bd2d6dd459069d8515b4fccb351aa4e26ac5259"
+  },
+  "registry": {
+    "repository": "LuminaryLabs-Dev/NexusArcade-Games",
+    "ref": "bf8b7efc5edd536c978cfabe7fb4150b334a5621",
+    "count": 15
+  },
+  "coreApiCandidate": {
+    "import": "nexusengine/domain-service-kit",
+    "factory": "defineDomainServiceKit",
+    "file": "Kits/Arcade/focus-kit.mjs",
+    "status": "R05 integration source; actual installation validated by browser smoke gate"
+  }
+}

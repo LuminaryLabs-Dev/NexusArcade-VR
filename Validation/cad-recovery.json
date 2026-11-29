@@ -1,0 +1,458 @@
+{
+  "part_count": 25,
+  "parts": [
+    {
+      "name": "left_side_panel",
+      "category": "panel",
+      "parent": "base_panel",
+      "valid": true,
+      "volume_mm3": 20376000.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 0.0,
+        "xmax": 18.0,
+        "ymin": 0.0,
+        "ymax": 760.0,
+        "zmin": 25.0,
+        "zmax": 1750.0
+      }
+    },
+    {
+      "name": "right_side_panel",
+      "category": "panel",
+      "parent": "base_panel",
+      "valid": true,
+      "volume_mm3": 20376000.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 662.0,
+        "xmax": 680.0,
+        "ymin": 0.0,
+        "ymax": 760.0,
+        "zmin": 25.0,
+        "zmax": 1750.0
+      }
+    },
+    {
+      "name": "base_panel",
+      "category": "panel",
+      "parent": "structural_root",
+      "valid": true,
+      "volume_mm3": 8392608.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 18.0,
+        "ymax": 742.0,
+        "zmin": 45.0,
+        "zmax": 63.0
+      }
+    },
+    {
+      "name": "top_panel",
+      "category": "panel",
+      "parent": "left_side_panel+right_side_panel",
+      "valid": true,
+      "volume_mm3": 5587344.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 260.0,
+        "ymax": 742.0,
+        "zmin": 1732.0,
+        "zmax": 1750.0
+      }
+    },
+    {
+      "name": "front_lower_panel",
+      "category": "panel",
+      "parent": "base_panel+side_panels",
+      "valid": true,
+      "volume_mm3": 8459064.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 0.0,
+        "ymax": 18.0,
+        "zmin": 63.0,
+        "zmax": 930.0
+      }
+    },
+    {
+      "name": "front_service_door",
+      "category": "door",
+      "parent": "front_lower_panel",
+      "valid": true,
+      "volume_mm3": 1032192.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 212.0,
+        "xmax": 468.0,
+        "ymin": 3.0,
+        "ymax": 15.0,
+        "zmin": 222.0,
+        "zmax": 558.0
+      }
+    },
+    {
+      "name": "back_panel",
+      "category": "panel",
+      "parent": "base_panel+side_panels",
+      "valid": true,
+      "volume_mm3": 16356600.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 742.0,
+        "ymax": 760.0,
+        "zmin": 63.0,
+        "zmax": 1732.0
+      }
+    },
+    {
+      "name": "rear_service_door",
+      "category": "door",
+      "parent": "back_panel",
+      "valid": true,
+      "volume_mm3": 1878912.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 172.0,
+        "xmax": 508.0,
+        "ymin": 744.0,
+        "ymax": 756.0,
+        "zmin": 182.0,
+        "zmax": 648.0
+      }
+    },
+    {
+      "name": "control_crossmember",
+      "category": "structure",
+      "parent": "side_panels",
+      "valid": true,
+      "volume_mm3": 788900.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 230.0,
+        "ymax": 265.0,
+        "zmin": 1054.0,
+        "zmax": 1089.0
+      }
+    },
+    {
+      "name": "display_crossmember",
+      "category": "structure",
+      "parent": "side_panels",
+      "valid": true,
+      "volume_mm3": 788900.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 325.0,
+        "ymax": 360.0,
+        "zmin": 1460.0,
+        "zmax": 1495.0
+      }
+    },
+    {
+      "name": "marquee_crossmember",
+      "category": "structure",
+      "parent": "side_panels",
+      "valid": true,
+      "volume_mm3": 788900.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 220.0,
+        "ymax": 255.0,
+        "zmin": 1610.0,
+        "zmax": 1645.0
+      }
+    },
+    {
+      "name": "control_deck",
+      "category": "panel",
+      "parent": "control_crossmember+side_panels",
+      "valid": true,
+      "volume_mm3": 2782080.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 30.0,
+        "ymax": 270.0,
+        "zmin": 1035.0,
+        "zmax": 1118.0
+      }
+    },
+    {
+      "name": "control_front_lip",
+      "category": "panel",
+      "parent": "control_deck+front_lower_panel",
+      "valid": true,
+      "volume_mm3": 1217160.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 18.0,
+        "ymax": 36.0,
+        "zmin": 930.0,
+        "zmax": 1035.0
+      }
+    },
+    {
+      "name": "display_bezel",
+      "category": "bezel",
+      "parent": "display_crossmember+side_panels",
+      "valid": true,
+      "volume_mm3": 4878020.0,
+      "solid_count": 4,
+      "bounds_mm": {
+        "xmin": 18.0,
+        "xmax": 662.0,
+        "ymin": 235.0,
+        "ymax": 365.0,
+        "zmin": 1122.0,
+        "zmax": 1540.0
+      }
+    },
+    {
+      "name": "display_screen",
+      "category": "screen",
+      "parent": "display_bezel",
+      "valid": true,
+      "volume_mm3": 2038400.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 80.0,
+        "xmax": 600.0,
+        "ymin": 260.0,
+        "ymax": 344.0,
+        "zmin": 1170.0,
+        "zmax": 1450.0
+      }
+    },
+    {
+      "name": "marquee_panel",
+      "category": "marquee",
+      "parent": "marquee_crossmember+top_panel",
+      "valid": true,
+      "volume_mm3": 1147600.0,
+      "solid_count": 1,
+      "bounds_mm": {
+        "xmin": 38.0,
+        "xmax": 642.0,
+        "ymin": 165.0,
+        "ymax": 205.0,
+        "zmin": 1585.0,
+        "zmax": 1680.0
+      }
+    },
+    {
+      "name": "joystick",
+      "category": "control",
+      "parent": "control_deck",
+      "valid": true,
+      "volume_mm3": 76525.008,
+      "solid_count": 3,
+      "bounds_mm": {
+        "xmin": 151.0,
+        "xmax": 199.0,
+        "ymin": 101.0,
+        "ymax": 149.0,
+        "zmin": 1076.729,
+        "zmax": 1187.729
+      }
+    },
+    {
+      "name": "button_x",
+      "category": "control",
+      "parent": "control_deck",
+      "valid": true,
+      "volume_mm3": 10989.291,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 391.0,
+        "xmax": 425.0,
+        "ymin": 103.0,
+        "ymax": 137.0,
+        "zmin": 1075.375,
+        "zmax": 1090.375
+      }
+    },
+    {
+      "name": "button_y",
+      "category": "control",
+      "parent": "control_deck",
+      "valid": true,
+      "volume_mm3": 10989.291,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 431.0,
+        "xmax": 465.0,
+        "ymin": 131.0,
+        "ymax": 165.0,
+        "zmin": 1082.958,
+        "zmax": 1097.958
+      }
+    },
+    {
+      "name": "button_a",
+      "category": "control",
+      "parent": "control_deck",
+      "valid": true,
+      "volume_mm3": 10989.291,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 471.0,
+        "xmax": 505.0,
+        "ymin": 103.0,
+        "ymax": 137.0,
+        "zmin": 1075.375,
+        "zmax": 1090.375
+      }
+    },
+    {
+      "name": "button_b",
+      "category": "control",
+      "parent": "control_deck",
+      "valid": true,
+      "volume_mm3": 10989.291,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 431.0,
+        "xmax": 465.0,
+        "ymin": 75.0,
+        "ymax": 109.0,
+        "zmin": 1067.792,
+        "zmax": 1082.792
+      }
+    },
+    {
+      "name": "foot_front_left",
+      "category": "foot",
+      "parent": "base_panel",
+      "valid": true,
+      "volume_mm3": 26100.352,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 46.0,
+        "xmax": 94.0,
+        "ymin": 66.0,
+        "ymax": 114.0,
+        "zmin": 0.0,
+        "zmax": 45.0
+      }
+    },
+    {
+      "name": "foot_front_right",
+      "category": "foot",
+      "parent": "base_panel",
+      "valid": true,
+      "volume_mm3": 26100.352,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 586.0,
+        "xmax": 634.0,
+        "ymin": 66.0,
+        "ymax": 114.0,
+        "zmin": 0.0,
+        "zmax": 45.0
+      }
+    },
+    {
+      "name": "foot_rear_left",
+      "category": "foot",
+      "parent": "base_panel",
+      "valid": true,
+      "volume_mm3": 26100.352,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 46.0,
+        "xmax": 94.0,
+        "ymin": 646.0,
+        "ymax": 694.0,
+        "zmin": 0.0,
+        "zmax": 45.0
+      }
+    },
+    {
+      "name": "foot_rear_right",
+      "category": "foot",
+      "parent": "base_panel",
+      "valid": true,
+      "volume_mm3": 26100.352,
+      "solid_count": 2,
+      "bounds_mm": {
+        "xmin": 586.0,
+        "xmax": 634.0,
+        "ymin": 646.0,
+        "ymax": 694.0,
+        "zmin": 0.0,
+        "zmax": 45.0
+      }
+    }
+  ],
+  "all_shapes_valid": true,
+  "all_parts_positive_volume": true,
+  "collisions": [
+    {
+      "parts": [
+        "control_deck",
+        "joystick"
+      ],
+      "intersection_volume_mm3": 4652.599,
+      "intentional": true
+    },
+    {
+      "parts": [
+        "control_deck",
+        "button_x"
+      ],
+      "intersection_volume_mm3": 2035.869,
+      "intentional": true
+    },
+    {
+      "parts": [
+        "control_deck",
+        "button_y"
+      ],
+      "intersection_volume_mm3": 2035.869,
+      "intentional": true
+    },
+    {
+      "parts": [
+        "control_deck",
+        "button_a"
+      ],
+      "intersection_volume_mm3": 2035.869,
+      "intentional": true
+    },
+    {
+      "parts": [
+        "control_deck",
+        "button_b"
+      ],
+      "intersection_volume_mm3": 2035.869,
+      "intentional": true
+    },
+    {
+      "parts": [
+        "display_bezel",
+        "display_screen"
+      ],
+      "intersection_volume_mm3": 50960.0,
+      "intentional": true
+    }
+  ],
+  "unexplained_collisions": []
+}

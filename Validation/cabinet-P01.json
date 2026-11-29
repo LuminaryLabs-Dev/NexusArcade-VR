@@ -1,0 +1,135 @@
+{
+  "blender": "5.3.0",
+  "pass": 1,
+  "mode": "cabinet",
+  "asset_count": 25,
+  "assets": {
+    "M001": {
+      "name": "M001_left_side_panel",
+      "triangles": 44,
+      "pass": 1
+    },
+    "M002": {
+      "name": "M002_right_side_panel",
+      "triangles": 44,
+      "pass": 1
+    },
+    "M003": {
+      "name": "M003_base_panel",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M004": {
+      "name": "M004_top_panel",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M005": {
+      "name": "M005_front_lower_panel",
+      "triangles": 32,
+      "pass": 1
+    },
+    "M006": {
+      "name": "M006_front_service_door",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M007": {
+      "name": "M007_back_panel",
+      "triangles": 512,
+      "pass": 1
+    },
+    "M008": {
+      "name": "M008_rear_service_door",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M009": {
+      "name": "M009_control_crossmember",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M010": {
+      "name": "M010_display_crossmember",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M011": {
+      "name": "M011_marquee_crossmember",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M012": {
+      "name": "M012_control_deck",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M013": {
+      "name": "M013_control_front_lip",
+      "triangles": 12,
+      "pass": 1
+    },
+    "M014": {
+      "name": "M014_display_bezel",
+      "triangles": 48,
+      "pass": 1
+    },
+    "M015": {
+      "name": "M015_display_screen",
+      "triangles": 14,
+      "pass": 1
+    },
+    "M016": {
+      "name": "M016_marquee_panel",
+      "triangles": 14,
+      "pass": 1
+    },
+    "M017": {
+      "name": "M017_joystick",
+      "triangles": 4198,
+      "pass": 1
+    },
+    "M018": {
+      "name": "M018_button_x",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M019": {
+      "name": "M019_button_y",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M020": {
+      "name": "M020_button_a",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M021": {
+      "name": "M021_button_b",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M022": {
+      "name": "M022_foot_front_left",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M023": {
+      "name": "M023_foot_front_right",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M024": {
+      "name": "M024_foot_rear_left",
+      "triangles": 664,
+      "pass": 1
+    },
+    "M025": {
+      "name": "M025_foot_rear_right",
+      "triangles": 664,
+      "pass": 1
+    }
+  },
+  "render": "/mnt/data/arcade-production/Assets/Cabinet/Assembly/Passes/P01.png",
+  "note": "candidate generation evidence; artistic per-model review not implied"
+}

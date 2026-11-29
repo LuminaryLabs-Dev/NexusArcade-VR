@@ -1,0 +1,1628 @@
+{
+  "scope": "R04 local asset candidate",
+  "planned_passes": 237,
+  "actual": {
+    "model_stage_candidates": 186,
+    "model_stage_evidence": "3 integrated Blender .blend candidates and three 62-asset native render grids; not 186 independent art acceptances",
+    "individual_final_glb_reimport_pass": 62,
+    "artwork_sets": 15,
+    "artwork_files": 45,
+    "artwork_passes_independently_qualified": 0,
+    "assembly_candidates_rendered": 6,
+    "independent_assembly_acceptance": "pending motion, material and target-provider proof"
+  },
+  "models": [
+    {
+      "id": "M001",
+      "source_root": "M001_left_side_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M001_left_side_panel/M001_left_side_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M002",
+      "source_root": "M002_right_side_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M002_right_side_panel/M002_right_side_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M003",
+      "source_root": "M003_base_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M003_base_panel/M003_base_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M004",
+      "source_root": "M004_top_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M004_top_panel/M004_top_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M005",
+      "source_root": "M005_front_lower_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M005_front_lower_panel/M005_front_lower_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M006",
+      "source_root": "M006_front_service_door",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M006_front_service_door/M006_front_service_door.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M007",
+      "source_root": "M007_back_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M007_back_panel/M007_back_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M008",
+      "source_root": "M008_rear_service_door",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M008_rear_service_door/M008_rear_service_door.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M009",
+      "source_root": "M009_control_crossmember",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M009_control_crossmember/M009_control_crossmember.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M010",
+      "source_root": "M010_display_crossmember",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M010_display_crossmember/M010_display_crossmember.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M011",
+      "source_root": "M011_marquee_crossmember",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M011_marquee_crossmember/M011_marquee_crossmember.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M012",
+      "source_root": "M012_control_deck",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M012_control_deck/M012_control_deck.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M013",
+      "source_root": "M013_control_front_lip",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M013_control_front_lip/M013_control_front_lip.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M014",
+      "source_root": "M014_display_bezel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M014_display_bezel/M014_display_bezel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M015",
+      "source_root": "M015_display_screen",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M015_display_screen/M015_display_screen.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M016",
+      "source_root": "M016_marquee_panel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M016_marquee_panel/M016_marquee_panel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M017",
+      "source_root": "M017_joystick",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M017_joystick/M017_joystick.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M018",
+      "source_root": "M018_button_x",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M018_button_x/M018_button_x.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M019",
+      "source_root": "M019_button_y",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M019_button_y/M019_button_y.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M020",
+      "source_root": "M020_button_a",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M020_button_a/M020_button_a.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M021",
+      "source_root": "M021_button_b",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M021_button_b/M021_button_b.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M022",
+      "source_root": "M022_foot_front_left",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M022_foot_front_left/M022_foot_front_left.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M023",
+      "source_root": "M023_foot_front_right",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M023_foot_front_right/M023_foot_front_right.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M024",
+      "source_root": "M024_foot_rear_left",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M024_foot_rear_left/M024_foot_rear_left.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M025",
+      "source_root": "M025_foot_rear_right",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M025_foot_rear_right/M025_foot_rear_right.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M026",
+      "source_root": "M026_ProtectiveDisplayGlass",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M026_ProtectiveDisplayGlass/M026_ProtectiveDisplayGlass.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M027",
+      "source_root": "M027_BrushedGoldTrim",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M027_BrushedGoldTrim/M027_BrushedGoldTrim.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M028",
+      "source_root": "M028_PerforatedSpeakerGrille",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M028_PerforatedSpeakerGrille/M028_PerforatedSpeakerGrille.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M029",
+      "source_root": "M029_VentAssembly",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M029_VentAssembly/M029_VentAssembly.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M030",
+      "source_root": "M030_RecessedDoorHandle",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M030_RecessedDoorHandle/M030_RecessedDoorHandle.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M031",
+      "source_root": "M031_SecurityLock",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M031_SecurityLock/M031_SecurityLock.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M032",
+      "source_root": "M032_ConcealedDoorHinge",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M032_ConcealedDoorHinge/M032_ConcealedDoorHinge.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M033",
+      "source_root": "M033_PanelFastenerSet",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M033_PanelFastenerSet/M033_PanelFastenerSet.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M034",
+      "source_root": "M034_JoystickDustGaiter",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M034_JoystickDustGaiter/M034_JoystickDustGaiter.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M035",
+      "source_root": "M035_ElectricalInputSocket",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Cabinet/Models/M035_ElectricalInputSocket/M035_ElectricalInputSocket.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M036",
+      "source_root": "M036_ModularWallPanel",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M036_ModularWallPanel/M036_ModularWallPanel.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M037",
+      "source_root": "M037_ArchitecturalWallCorner",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M037_ArchitecturalWallCorner/M037_ArchitecturalWallCorner.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M038",
+      "source_root": "M038_DecorativeFeatureWall",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M038_DecorativeFeatureWall/M038_DecorativeFeatureWall.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M039",
+      "source_root": "M039_RecessedDisplayAlcove",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M039_RecessedDisplayAlcove/M039_RecessedDisplayAlcove.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M040",
+      "source_root": "M040_PolishedFloorModule",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M040_PolishedFloorModule/M040_PolishedFloorModule.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M041",
+      "source_root": "M041_ArchitecturalCeilingModule",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M041_ArchitecturalCeilingModule/M041_ArchitecturalCeilingModule.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M042",
+      "source_root": "M042_RaisedDisplayPlatform",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Architecture/Models/M042_RaisedDisplayPlatform/M042_RaisedDisplayPlatform.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M043",
+      "source_root": "M043_RecessedCeilingSpotlight",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Lighting/Models/M043_RecessedCeilingSpotlight/M043_RecessedCeilingSpotlight.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M044",
+      "source_root": "M044_LinearWallLight",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Lighting/Models/M044_LinearWallLight/M044_LinearWallLight.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M045",
+      "source_root": "M045_SuspendedPendantLight",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Lighting/Models/M045_SuspendedPendantLight/M045_SuspendedPendantLight.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M046",
+      "source_root": "M046_FloorAccentLight",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Lighting/Models/M046_FloorAccentLight/M046_FloorAccentLight.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M047",
+      "source_root": "M047_AdjustableArcadeStool",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Furniture/Models/M047_AdjustableArcadeStool/M047_AdjustableArcadeStool.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M048",
+      "source_root": "M048_LuxuryLoungeBench",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Furniture/Models/M048_LuxuryLoungeBench/M048_LuxuryLoungeBench.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M049",
+      "source_root": "M049_CompactSideTable",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Furniture/Models/M049_CompactSideTable/M049_CompactSideTable.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M050",
+      "source_root": "M050_ShowroomEntranceFrame",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Entrance/Models/M050_ShowroomEntranceFrame/M050_ShowroomEntranceFrame.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M051",
+      "source_root": "M051_GlassEntranceDoor",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Entrance/Models/M051_GlassEntranceDoor/M051_GlassEntranceDoor.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M052",
+      "source_root": "M052_ArcadeReceptionCounter",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Entrance/Models/M052_ArcadeReceptionCounter/M052_ArcadeReceptionCounter.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M053",
+      "source_root": "M053_NexusArcadeLogo",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Signage/Models/M053_NexusArcadeLogo/M053_NexusArcadeLogo.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M054",
+      "source_root": "M054_GameCategorySign",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Signage/Models/M054_GameCategorySign/M054_GameCategorySign.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M055",
+      "source_root": "M055_DirectionalWayfindingSign",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Signage/Models/M055_DirectionalWayfindingSign/M055_DirectionalWayfindingSign.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M056",
+      "source_root": "M056_DigitalLeaderboardDisplay",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Signage/Models/M056_DigitalLeaderboardDisplay/M056_DigitalLeaderboardDisplay.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M057",
+      "source_root": "M057_IndoorPlanterPot",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Props/Models/M057_IndoorPlanterPot/M057_IndoorPlanterPot.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M058",
+      "source_root": "M058_ArchitecturalIndoorPlant",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Props/Models/M058_ArchitecturalIndoorPlant/M058_ArchitecturalIndoorPlant.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M059",
+      "source_root": "M059_FramedGamePoster",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Props/Models/M059_FramedGamePoster/M059_FramedGamePoster.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M060",
+      "source_root": "M060_RetroGameCartridge",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Props/Models/M060_RetroGameCartridge/M060_RetroGameCartridge.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M061",
+      "source_root": "M061_DecorativeArcadeTrophy",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Props/Models/M061_DecorativeArcadeTrophy/M061_DecorativeArcadeTrophy.glb",
+      "native_reimport": "PASS"
+    },
+    {
+      "id": "M062",
+      "source_root": "M062_VelvetQueueBarrier",
+      "passes": [
+        {
+          "pass": 1,
+          "source": "Assets/Showroom/Passes/P01.blend",
+          "render_grid": "Validation/asset-grid-P01.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 2,
+          "source": "Assets/Showroom/Passes/P02.blend",
+          "render_grid": "Validation/asset-grid-P02.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        },
+        {
+          "pass": 3,
+          "source": "Assets/Showroom/Passes/P03.blend",
+          "render_grid": "Validation/asset-grid-P03.jpg",
+          "status": "candidate-rendered; independent art acceptance pending"
+        }
+      ],
+      "final_export": "Assets/Props/Models/M062_VelvetQueueBarrier/M062_VelvetQueueBarrier.glb",
+      "native_reimport": "PASS"
+    }
+  ]
+}

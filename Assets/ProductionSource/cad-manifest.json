@@ -1,0 +1,105 @@
+{
+  "project": "Nexus Arcade Cabinet",
+  "verdict": "concept CAD validated; not manufacturing-ready",
+  "cad_backend": "CadQuery 2.6.1",
+  "assembly": "output/exports/nexus-arcade-cabinet.step",
+  "editable_source": "output/source/nexus_arcade_cabinet.py",
+  "component_steps": [
+    "output/exports/parts/left_side_panel.step",
+    "output/exports/parts/right_side_panel.step",
+    "output/exports/parts/base_panel.step",
+    "output/exports/parts/top_panel.step",
+    "output/exports/parts/front_lower_panel.step",
+    "output/exports/parts/front_service_door.step",
+    "output/exports/parts/back_panel.step",
+    "output/exports/parts/rear_service_door.step",
+    "output/exports/parts/control_crossmember.step",
+    "output/exports/parts/display_crossmember.step",
+    "output/exports/parts/marquee_crossmember.step",
+    "output/exports/parts/control_deck.step",
+    "output/exports/parts/control_front_lip.step",
+    "output/exports/parts/display_bezel.step",
+    "output/exports/parts/display_screen.step",
+    "output/exports/parts/marquee_panel.step",
+    "output/exports/parts/joystick.step",
+    "output/exports/parts/button_x.step",
+    "output/exports/parts/button_y.step",
+    "output/exports/parts/button_a.step",
+    "output/exports/parts/button_b.step",
+    "output/exports/parts/foot_front_left.step",
+    "output/exports/parts/foot_front_right.step",
+    "output/exports/parts/foot_rear_left.step",
+    "output/exports/parts/foot_rear_right.step"
+  ],
+  "captures": [
+    "output/captures/three-quarter.png",
+    "output/captures/front.png",
+    "output/captures/left-side.png",
+    "output/captures/rear-service.png",
+    "output/captures/control-deck.png"
+  ],
+  "review_image": "output/review/nexus-arcade-cad-review.png",
+  "signatures_sha256": {
+    "nexus-arcade-cabinet.step": "2c957ef6b71fd6343472cac5878959bea285e7e04216ffb54ab55bb6cd2465ed",
+    "nexus_arcade_cabinet.py": "eda2eb36fec74b3f2c26d735bfab0d5720ecb92b93599ce38c4f7337a1d1219f",
+    "left_side_panel.step": "01b95916c68a7c02f319ebf63d74e3f14e960071e31ccb8c0f5d5e5bcbc48729",
+    "right_side_panel.step": "893b5fb9a5780ddc028a93e4154f28bc26b70f2a3d54977e8f1a70832a773131",
+    "base_panel.step": "964d3609568e3a132028da12e527c4964bf9cfb3c309b581e99a25e93f65b594",
+    "top_panel.step": "33782072390774cc386ae6af0c70d84b960c2bd1fb7bc1e4c2c326c156511090",
+    "front_lower_panel.step": "72104ff241bc28a44c24869a988f64d37d409fb810c7f535777c49b81398b47f",
+    "front_service_door.step": "d71cd46d8ee93519d1a1b061763f19eb420bd44c324b1649509b181991e91d0c",
+    "back_panel.step": "03938fe06572c96778f399f6fa04191b12431798b62a21954f40e6c52d5ae48d",
+    "rear_service_door.step": "1999c87dc360f284bee1c8d84dc30c7dc872a3ca798f304da9699911d7e56f6a",
+    "control_crossmember.step": "b7f9983f6e8dcebbd7d93929700258611395f34cf1096ceabd871266766d5d64",
+    "display_crossmember.step": "a493397cf8a8b0d831c2514fdeb66c77aecc696bb49a544ffacf149922b41ed2",
+    "marquee_crossmember.step": "e4158079b766fe9e2b78d93c34f07d1418bd6a6ad22e5af55ba82e1fdf2a39a8",
+    "control_deck.step": "5fb7129ca29ad5412642fad95736a0087e8567082550407a5d69dda499027300",
+    "control_front_lip.step": "bd39b3a630043e08b8463e0785b1a5a7c170e1bafbfd9492b7c126296fee772f",
+    "display_bezel.step": "89ca752393a116a8e16a7fede257004516e3b61f9075eb3abe89ae331ca23bc7",
+    "display_screen.step": "b67fc82ed8b47e1fc93e86f357ec8e683f861823c6f78b4af6c81c9287f04842",
+    "marquee_panel.step": "1879eaaf18e03effe64443805958ec85b4011f1471a5be7c7b5f3d045beb38b9",
+    "joystick.step": "d46d7da97acf45a81b04800247d9265fdafc521033d009743303484ac607333d",
+    "button_x.step": "8eeeae6be5630175ff572ce3d4ee5c53f7c90aaa0e3f26725d8f757ec60e4ed5",
+    "button_y.step": "f719329252645d6509471142a0b511558220669cd2f9d71da1b407cc66f506ee",
+    "button_a.step": "81eb8fe0552658a6dc7168c7a15d51298ea720b03c5a7020747e0afe388f2a5c",
+    "button_b.step": "6fd6f7ea1ee281b1989400388b2f8d4779a439a1a697c41e2079a979a4861eda",
+    "foot_front_left.step": "e284e200b843c9c07471c937ab9d8e2d9c3061c21f91d093388936eaee01e9fd",
+    "foot_front_right.step": "c14e557861a02e75239d72d079dd9fef40726485548e303100b80d8afe614f6c",
+    "foot_rear_left.step": "9ea8e9fb70567e224106f62cade06e00a79e726b0d4d13b3bf89673a19c67988",
+    "foot_rear_right.step": "35e3ca65f8c5ad95769a60db6ee736cd358a138d4c904cb3a8e54172fbead48e"
+  },
+  "gate_results": {
+    "reference": {
+      "status": "PASS",
+      "evidence": "approved corrected assembly reference and explicit observable criteria"
+    },
+    "system": {
+      "status": "PASS",
+      "evidence": "shared envelope, axes, part inventory, support graph"
+    },
+    "part": {
+      "status": "PASS",
+      "evidence": "25 named valid B-Rep parts with positive volume"
+    },
+    "assembly": {
+      "status": "PASS",
+      "evidence": "shared datums, support paths, no unexplained volumetric collisions"
+    },
+    "functional_simulation": {
+      "status": "PARTIAL",
+      "evidence": "service clearances modeled; hinges, fasteners, center of mass, and materials unconfirmed"
+    },
+    "visual_comparison": {
+      "status": "PASS",
+      "evidence": "four locked captures from actual B-Rep geometry"
+    },
+    "export": {
+      "status": "PASS",
+      "evidence": "assembly and component STEP exports reopened successfully"
+    },
+    "delivery": {
+      "status": "PARTIAL",
+      "evidence": "concept CAD delivered; fabrication dimensions remain assumptions"
+    }
+  }
+}

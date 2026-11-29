@@ -1,0 +1,13 @@
+{
+  "source": "showroom.glb",
+  "level": 1,
+  "mode": "showroom",
+  "triangles": 208932,
+  "cabinet_triangles": 122190,
+  "screens": 15,
+  "simplified_unique_meshes": 394,
+  "removed_mesh_instances": 690,
+  "output": "showroom-LOD1.glb",
+  "bytes": 6704796,
+  "sha256": "132fbd0e83f08ab0aae2738e06cbd0b348e165a88eed6eca73ca35e17087d8e0"
+}

@@ -1,0 +1,25 @@
+{
+  "file": "showroom.glb",
+  "sha256": "dc2b8d560ea31037f220dbe879c8e31c03d12a6e6334698a205a6be8469f2594",
+  "bytes": 10491332,
+  "mesh_objects": 2389,
+  "triangles": 424152,
+  "bounds_m": [
+    [
+      -7.079999923706055,
+      7.079999923706055
+    ],
+    [
+      -5.442500114440918,
+      5.194999694824219
+    ],
+    [
+      -0.125,
+      3.3899998664855957
+    ]
+  ],
+  "live_screen_count": 15,
+  "cabinet_instances": 15,
+  "finite_coordinates": true,
+  "verdict": "PASS: native GLB reimport structural checks; runtime/device/material parity not established"
+}

@@ -1,0 +1,1309 @@
+{
+  "files": [
+    {
+      "path": "Assets/Architecture/Models/M036_ModularWallPanel/M036_ModularWallPanel.glb",
+      "bytes": 17520,
+      "sha256": "329f0f6c01741b76a5c28524ae5d2189b0bcb66653784fa16bab5def771168ad"
+    },
+    {
+      "path": "Assets/Architecture/Models/M036_ModularWallPanel/asset.json",
+      "bytes": 551,
+      "sha256": "78cbc8e99b6978ed717928ac2b83a8fe316a0400edb8066f2de6f28262a3ab0e"
+    },
+    {
+      "path": "Assets/Architecture/Models/M037_ArchitecturalWallCorner/M037_ArchitecturalWallCorner.glb",
+      "bytes": 11472,
+      "sha256": "59ebb337dba8afbbce62ab6c318224588da0edef838117dc6969f258702d7276"
+    },
+    {
+      "path": "Assets/Architecture/Models/M037_ArchitecturalWallCorner/asset.json",
+      "bytes": 579,
+      "sha256": "de3e04ba5f4a03f2174b1aa1ab36667f3a67fdbc8f37c5423d145bc0eec4b1b0"
+    },
+    {
+      "path": "Assets/Architecture/Models/M038_DecorativeFeatureWall/M038_DecorativeFeatureWall.glb",
+      "bytes": 76784,
+      "sha256": "47e4f444377d97e241f2be6b0d92a2662817bb5404b593ae4ca4b81f5cd9ef99"
+    },
+    {
+      "path": "Assets/Architecture/Models/M038_DecorativeFeatureWall/asset.json",
+      "bytes": 573,
+      "sha256": "10f746096ab18a3531850a878dad063060bef14ee0e82024a47ee71c93c9b429"
+    },
+    {
+      "path": "Assets/Architecture/Models/M039_RecessedDisplayAlcove/M039_RecessedDisplayAlcove.glb",
+      "bytes": 26656,
+      "sha256": "233a09f743936b05d3dfefd9f5d570124dce797ea907cdfa312561f7adafaffb"
+    },
+    {
+      "path": "Assets/Architecture/Models/M039_RecessedDisplayAlcove/asset.json",
+      "bytes": 571,
+      "sha256": "01245cde675d4f0de377dcd500f348e1bb1c06f42c876ca37055368731e3a6ee"
+    },
+    {
+      "path": "Assets/Architecture/Models/M040_PolishedFloorModule/M040_PolishedFloorModule.glb",
+      "bytes": 6432,
+      "sha256": "561f7430e520e05451b26d933498e0bee806d66db067298c9f9bd85227891a39"
+    },
+    {
+      "path": "Assets/Architecture/Models/M040_PolishedFloorModule/asset.json",
+      "bytes": 562,
+      "sha256": "92bc61761fbb0433b0f16564cd8a24d659b1723c4b04391aa5549579efe68a3e"
+    },
+    {
+      "path": "Assets/Architecture/Models/M041_ArchitecturalCeilingModule/M041_ArchitecturalCeilingModule.glb",
+      "bytes": 16940,
+      "sha256": "ca80403f59b72e3fd57f22ea8c53840f2a54d3a20e813f0b78547e7f817be7e6"
+    },
+    {
+      "path": "Assets/Architecture/Models/M041_ArchitecturalCeilingModule/asset.json",
+      "bytes": 591,
+      "sha256": "2cede7d71de8af3e0fd46ebf16e6a20cef007ee511a4acc4f1022ccdb1796cb6"
+    },
+    {
+      "path": "Assets/Architecture/Models/M042_RaisedDisplayPlatform/M042_RaisedDisplayPlatform.glb",
+      "bytes": 12632,
+      "sha256": "66557eb703c8d9ede1afe1323f43d18c2d96ce3de99238c57530eff57f624181"
+    },
+    {
+      "path": "Assets/Architecture/Models/M042_RaisedDisplayPlatform/asset.json",
+      "bytes": 571,
+      "sha256": "0aa9c6177134ad32450106fdca08548d0b385d45536f527f051117ddc5977e81"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Exports/cabinet-LOD1.glb",
+      "bytes": 454216,
+      "sha256": "a2dc85c65bd3c4b1ce151d073269057e7882d394383c2896ed52e87e9e65f5a3"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Exports/cabinet-LOD2.glb",
+      "bytes": 149024,
+      "sha256": "87b82d451a1e8e00b1671744442363d620f83eaf884f896292294d588a6d17b0"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Exports/cabinet.glb",
+      "bytes": 936756,
+      "sha256": "777698abaf5a819fa2bc3fc5daaf0b2003796573bedd7b509072d6ac4a5d3799"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Passes/P01.blend",
+      "bytes": 946579,
+      "sha256": "837aa283e907abeb955a6137797d938eead7bfbdb5bd65dd6ca5ce8a2f268d42"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Passes/P01.png",
+      "bytes": 964688,
+      "sha256": "5eaa63f1b14cfb4633ae43261eaeb51151ec3501a26d3618d09468247a051dce"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Passes/P02.blend",
+      "bytes": 1080256,
+      "sha256": "52cba830d519221ed45b6abceb6960093927739badd6992a663be6068b0368e5"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Passes/P02.png",
+      "bytes": 1022366,
+      "sha256": "f9f5ae7f05a42116be6313ba3aba0e510bd30a7da7f9cc9e777618896b2f88ae"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Passes/P03.blend",
+      "bytes": 1081519,
+      "sha256": "19feb003bfee09e730a974b3bd46f240d184c068220fba62814c06f0942f4837"
+    },
+    {
+      "path": "Assets/Cabinet/Assembly/Passes/P03.png",
+      "bytes": 1019938,
+      "sha256": "cf363c9cb1cb9bf2cb38f9368c37e79b9e08f68e8ff5f352bd020be791fc049a"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M001_left_side_panel/M001_left_side_panel.glb",
+      "bytes": 16628,
+      "sha256": "575c3bf00772288d828bdb96613dfc44ae5b6d8007d3b748fc541e8122b65eb5"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M001_left_side_panel/asset.json",
+      "bytes": 537,
+      "sha256": "419a23f5e38c7d3e8ada59d3a19e132240c3972081f1768b9c98a8b11fac9cbd"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M002_right_side_panel/M002_right_side_panel.glb",
+      "bytes": 16844,
+      "sha256": "c8a1a00c0c6215a489dcb1d64f4ad7364a16485053f9bebc3e6b5259b8a5dc52"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M002_right_side_panel/asset.json",
+      "bytes": 541,
+      "sha256": "9c7e6f3ff0a09c8492e1c2b3a35d6d80ac500ec27b84db3e103fbb7111a76709"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M003_base_panel/M003_base_panel.glb",
+      "bytes": 6112,
+      "sha256": "d31447b5621aa341a8cadc1a1196428fa0cbf479c19714538dba63d1ab845d69"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M003_base_panel/asset.json",
+      "bytes": 516,
+      "sha256": "de04df9240628fe7afea49e9be01b4850e76c17acc42f686c75c5b245c16e04b"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M004_top_panel/M004_top_panel.glb",
+      "bytes": 6524,
+      "sha256": "6e74c1181c3350313130b9186a06c0c50943593f047a4f393abfe7917806c4a5"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M004_top_panel/asset.json",
+      "bytes": 512,
+      "sha256": "a845af178fe0c3a39b71c6ca768bcd0e8f25cf81c65789c992ed85e131c4df2d"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M005_front_lower_panel/M005_front_lower_panel.glb",
+      "bytes": 12204,
+      "sha256": "2d2c2661d2c45345a6e22e52edf1c561b6a24ed368d834ca485a85a2d0bc5f07"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M005_front_lower_panel/asset.json",
+      "bytes": 545,
+      "sha256": "cdaac035a34fa0647b5d946347e30aa44e5481be1640cecc7765befcfd859634"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M006_front_service_door/M006_front_service_door.glb",
+      "bytes": 6052,
+      "sha256": "41a63afebe601e3a8de23e72b4c869dd3f6fcd7de3e765262b75107eaa36b466"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M006_front_service_door/asset.json",
+      "bytes": 548,
+      "sha256": "2bbe19cbce7930b83a7c7a3f5092953a210364529a5e8c9e4ee5a1347b59f2b9"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M007_back_panel/M007_back_panel.glb",
+      "bytes": 149332,
+      "sha256": "8106bdb5540f2b30fc39762d54b455ba85ce3e9470ee4722ade97f5788c1c7a9"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M007_back_panel/asset.json",
+      "bytes": 520,
+      "sha256": "d24d8fbc2a89fd5bf9ba5d4ac29db23ebe072cbfaf49df1021605ba022024154"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M008_rear_service_door/M008_rear_service_door.glb",
+      "bytes": 5956,
+      "sha256": "640f46be0ba97b46d987a20930bacf5c2029a1ab444f561089eca9f8a63dd6ed"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M008_rear_service_door/asset.json",
+      "bytes": 544,
+      "sha256": "f77a1f7ccdc334284814b25095047f31d99367fe0cd0e9490c9900e1e2e7f73c"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M009_control_crossmember/M009_control_crossmember.glb",
+      "bytes": 1840,
+      "sha256": "1572dd407a5b2990c46e9ce60902528fca7e76e5f39dbb78d510d789406f40b4"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M009_control_crossmember/asset.json",
+      "bytes": 550,
+      "sha256": "17d4b95d9b88fa45300d537e76ce927a3700e2e527254f24f09ac199c3956373"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M010_display_crossmember/M010_display_crossmember.glb",
+      "bytes": 1844,
+      "sha256": "ceb60e503f342f0bd592b6d5cc57e074abaab01ee03e8b8fc145e7907b8e03e5"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M010_display_crossmember/asset.json",
+      "bytes": 550,
+      "sha256": "7dac9fadc892c9ab090b9f7e6d93a0713dff07fc12fe6a56ee0707aee5556cd4"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M011_marquee_crossmember/M011_marquee_crossmember.glb",
+      "bytes": 1828,
+      "sha256": "c0afce9e96f93ae7fb608e6c2f5b279ed9b6aa544798d551adee4358f2199aa2"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M011_marquee_crossmember/asset.json",
+      "bytes": 550,
+      "sha256": "c9d161cf34ecb670255cedeb4655b5ff333ad620e2eac333c04435531d1cabda"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M012_control_deck/M012_control_deck.glb",
+      "bytes": 6596,
+      "sha256": "0eb5f60009055324d67b404a241ac2ce4ab35017084cc509861926c52a08af68"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M012_control_deck/asset.json",
+      "bytes": 524,
+      "sha256": "20136c84d4f560713654a6ccd2420ec7b885c2f6f67bc1a26a9e08ab788e335a"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M013_control_front_lip/M013_control_front_lip.glb",
+      "bytes": 6488,
+      "sha256": "a9ede3bc0cb7a74a5f758d826d708a16d7bfc17075f0b945d5144f0c33b9b5ee"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M013_control_front_lip/asset.json",
+      "bytes": 544,
+      "sha256": "7537c28ea261199bca287e56a8374061ffca649456184b0775d45edc97992d18"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M014_display_bezel/M014_display_bezel.glb",
+      "bytes": 24664,
+      "sha256": "79212631b28382753aa4eb4e7a531fa398da7a806ede61e32332355c462bde05"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M014_display_bezel/asset.json",
+      "bytes": 529,
+      "sha256": "e2b5527db21304df5034287853da1d8b72c450fbcb8d38d426a05dcfb95d438e"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M015_display_screen/M015_display_screen.glb",
+      "bytes": 22292,
+      "sha256": "559d3e3f7328df1ffaede5a0863640c891a6d138cb9fd18a2cc3b9528a8c0f99"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M015_display_screen/asset.json",
+      "bytes": 531,
+      "sha256": "61f45099e59c48ffc82493277744add5840746acabd0d387532d0360b33ea660"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M016_marquee_panel/M016_marquee_panel.glb",
+      "bytes": 16376,
+      "sha256": "d27959749532664ca3cf18c2c31fec37de765d0fc6dfad8a9533bb7b40dcb232"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M016_marquee_panel/asset.json",
+      "bytes": 529,
+      "sha256": "6b937ae08cae7a9850639c6be04c73d75769e74c6039a635684df19e2f8bca5f"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M017_joystick/M017_joystick.glb",
+      "bytes": 86696,
+      "sha256": "75dab5ad62e23ebd4d96c1c173a267b0b1b355b3ee69727ca7fda78c551a471b"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M017_joystick/asset.json",
+      "bytes": 511,
+      "sha256": "88ac3820d728df0d262717eb0e45e33a619d79dc3f6c5139f4f7bb9f9510163d"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M018_button_x/M018_button_x.glb",
+      "bytes": 22056,
+      "sha256": "eb64f563e7b4f97f8815a9d2e57a506f7f08f47dc3b072f55fe3e71bf5110293"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M018_button_x/asset.json",
+      "bytes": 509,
+      "sha256": "5796ebed25284be7f14b768bac8a97446e4edc1419f68db9963157c019d0d19e"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M019_button_y/M019_button_y.glb",
+      "bytes": 22244,
+      "sha256": "642c77edd3ade3b8c7724300f98ac25de2538d6d5247f317d7be25cc2cc0ac4f"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M019_button_y/asset.json",
+      "bytes": 509,
+      "sha256": "98e1136f6d172377ebd42f9b8ba38c367d0da67411107280bae348442f1d2b99"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M020_button_a/M020_button_a.glb",
+      "bytes": 22204,
+      "sha256": "faee0cb25a6bf91ad36ab347cbf6db13ac983c89b9a64f917a883ceceda1d822"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M020_button_a/asset.json",
+      "bytes": 509,
+      "sha256": "6505db4032fc7714332d5df117126b1384eca634d2d7b211a102d7e0b2e1bd48"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M021_button_b/M021_button_b.glb",
+      "bytes": 22196,
+      "sha256": "d08e9a3e7304dcf2eaabb721d1d74774e1f3fcc1809dc16a3474982544343ded"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M021_button_b/asset.json",
+      "bytes": 509,
+      "sha256": "af3dd81dd91d2f9d7946725632c5decd76b8896f4e23cda43cff59dfc53ca7bb"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M022_foot_front_left/M022_foot_front_left.glb",
+      "bytes": 22096,
+      "sha256": "201acbcfb196263004f199d2e562083b93cf69131e405e0bd3c7c56c17d01f54"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M022_foot_front_left/asset.json",
+      "bytes": 537,
+      "sha256": "f16479f73527a4f4637573377189b90f94003c614c3c86830b84ce884ed3c17a"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M023_foot_front_right/M023_foot_front_right.glb",
+      "bytes": 22168,
+      "sha256": "0aa06a56be4dd3fbdbc74375960367947c5bfb58403742896ef058097cdac150"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M023_foot_front_right/asset.json",
+      "bytes": 541,
+      "sha256": "468d5781e5bbdbd2f61643f114b8638d673a8fe6fb3d65710e0ba918b4bb7b55"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M024_foot_rear_left/M024_foot_rear_left.glb",
+      "bytes": 22144,
+      "sha256": "b3e0b424c6361661211fc54d3c22e349a66ff957f5d415335a1f411429d1c95a"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M024_foot_rear_left/asset.json",
+      "bytes": 533,
+      "sha256": "cd0fb4b21d94cbe8c612f4a46b8a788b0198e1428db89bb9d59e7caabf2f3f00"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M025_foot_rear_right/M025_foot_rear_right.glb",
+      "bytes": 22168,
+      "sha256": "6b4809a58455adc9969465f983a7a2f030a2b882e129602d624e8b3c136f55cb"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M025_foot_rear_right/asset.json",
+      "bytes": 537,
+      "sha256": "fadf7ebe7091ef147a6ce378077a384c7478da38e56c8e9c23c7c3831502fef3"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M026_ProtectiveDisplayGlass/M026_ProtectiveDisplayGlass.glb",
+      "bytes": 12652,
+      "sha256": "3a25d3256ba905b2830cb3a2a8759c6bdafcb68a8ab58e948312c4e102c44706"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M026_ProtectiveDisplayGlass/asset.json",
+      "bytes": 565,
+      "sha256": "6fd4d3b6aebee3136739a3d875d1ab9aa44063c18b1c961dc10932bde3914d4e"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M027_BrushedGoldTrim/M027_BrushedGoldTrim.glb",
+      "bytes": 71268,
+      "sha256": "862a9602e567f265fa5a9d17caa6c17994284f5e421523a3996c2e8f36f189fc"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M027_BrushedGoldTrim/asset.json",
+      "bytes": 539,
+      "sha256": "d7e31f9f32a761cbf9a79a32a180e22ac480aa501883e425e7e774710a6f02bc"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M028_PerforatedSpeakerGrille/M028_PerforatedSpeakerGrille.glb",
+      "bytes": 15044,
+      "sha256": "bce6d1d012db515504d0cd27b4560762861c44e6c3a01175b6983ef19a241caf"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M028_PerforatedSpeakerGrille/asset.json",
+      "bytes": 569,
+      "sha256": "bbcec7815213c2986ec05c54b26a9d01dc2ec361842734ebfe61f0e54f4faaa7"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M029_VentAssembly/M029_VentAssembly.glb",
+      "bytes": 124236,
+      "sha256": "5d73d9a3e943c5bd16c68a96cdcde2359dcb7da1cca9f52bf5ba7fedcf5ba956"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M029_VentAssembly/asset.json",
+      "bytes": 528,
+      "sha256": "585461dd47a12cc550e06ea6a50ed658982c9b903481864f4fa515aa37ebf643"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M030_RecessedDoorHandle/M030_RecessedDoorHandle.glb",
+      "bytes": 22200,
+      "sha256": "33027349b23b8f0afdb0bd848c5418f1bb9c5f7507da10d953286e3344772366"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M030_RecessedDoorHandle/asset.json",
+      "bytes": 549,
+      "sha256": "e7668b81fc335d17ef6f8d565cfa4961326dc685fcb3bf2a26053378af73ec40"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M031_SecurityLock/M031_SecurityLock.glb",
+      "bytes": 18060,
+      "sha256": "c74fdd3e0579e7edb728e719d0ab82d8158ac91a246af1e38998d64a119e3024"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M031_SecurityLock/asset.json",
+      "bytes": 525,
+      "sha256": "e5aad9730ec3c54b4182db0c0658752b9ebaa9ddd9f78948ad990378902b75ad"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M032_ConcealedDoorHinge/M032_ConcealedDoorHinge.glb",
+      "bytes": 30408,
+      "sha256": "a54127f86cc9cf24c7a27fd14b647915e18d9f884372a4cdf0c5710041a22e2f"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M032_ConcealedDoorHinge/asset.json",
+      "bytes": 549,
+      "sha256": "935ac1f4486fb1c5083676753ac28d5bf79f6678a38d6cb29a1665e2bb9f955c"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M033_PanelFastenerSet/M033_PanelFastenerSet.glb",
+      "bytes": 18576,
+      "sha256": "47318b66f582e8bb80c718c3443d2b979979fff9e716377eca087921f8732fa5"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M033_PanelFastenerSet/asset.json",
+      "bytes": 541,
+      "sha256": "2a3276f9b8271df8a2d09fa22bca900e80948e1d01f9a0296c8b51365595c788"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M034_JoystickDustGaiter/M034_JoystickDustGaiter.glb",
+      "bytes": 27800,
+      "sha256": "f65445c44d8133a2c94f11165578d6fe6efc042eceb678de4d9fb6603310c248"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M034_JoystickDustGaiter/asset.json",
+      "bytes": 551,
+      "sha256": "2bd8c2f1e1b8ce42bf854d5a22a4de5ecbd2162c345b21c68367943eecf18cfd"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M035_ElectricalInputSocket/M035_ElectricalInputSocket.glb",
+      "bytes": 20628,
+      "sha256": "ca257930170fe000d583e24a5dfa72405ea05aa2a0179df54424388225481646"
+    },
+    {
+      "path": "Assets/Cabinet/Models/M035_ElectricalInputSocket/asset.json",
+      "bytes": 561,
+      "sha256": "777b634c9ee4d922ef88e2609ece1181d67f612566ead61b5d098a9c96289d5c"
+    },
+    {
+      "path": "Assets/Entrance/Models/M050_ShowroomEntranceFrame/M050_ShowroomEntranceFrame.glb",
+      "bytes": 18368,
+      "sha256": "feada1daaf676cc9a73dd39f03613d32325fa651c624d13a688bc42e31513d20"
+    },
+    {
+      "path": "Assets/Entrance/Models/M050_ShowroomEntranceFrame/asset.json",
+      "bytes": 563,
+      "sha256": "f77e65edb1d759a9ca1f10bb5cadd09422dd5098a0051227e95757299747799d"
+    },
+    {
+      "path": "Assets/Entrance/Models/M051_GlassEntranceDoor/M051_GlassEntranceDoor.glb",
+      "bytes": 25012,
+      "sha256": "da1baa0ed53c9c588bad967f4a47328e272df237f5d502659bf0be17d25a5b11"
+    },
+    {
+      "path": "Assets/Entrance/Models/M051_GlassEntranceDoor/asset.json",
+      "bytes": 547,
+      "sha256": "816146260d5f2adbd34202f60542ced1b47dca8ac9f1796a9962b9f7c4aeeefe"
+    },
+    {
+      "path": "Assets/Entrance/Models/M052_ArcadeReceptionCounter/M052_ArcadeReceptionCounter.glb",
+      "bytes": 18320,
+      "sha256": "5d7afe873fdaf678faaa2faf93641d5f3dd5ce4aa1c418b4b0e1754a118d58d6"
+    },
+    {
+      "path": "Assets/Entrance/Models/M052_ArcadeReceptionCounter/asset.json",
+      "bytes": 567,
+      "sha256": "c9af08fd16edfbdf85496d1ed4240222a42ac71cf26fa7a64a8fe5625f37e307"
+    },
+    {
+      "path": "Assets/Furniture/Models/M047_AdjustableArcadeStool/M047_AdjustableArcadeStool.glb",
+      "bytes": 18196,
+      "sha256": "1b0944d73e168bae64e66df75a35db197620a88a665a36ff958cacce7b0c1f7b"
+    },
+    {
+      "path": "Assets/Furniture/Models/M047_AdjustableArcadeStool/asset.json",
+      "bytes": 565,
+      "sha256": "e104e50391a4e8fd4c2be05feac2eb53e3df4f7a6c8b582b9fac46fb1ef97bb6"
+    },
+    {
+      "path": "Assets/Furniture/Models/M048_LuxuryLoungeBench/M048_LuxuryLoungeBench.glb",
+      "bytes": 16944,
+      "sha256": "3a3dcbd8509bb8fecfb5bff7a20b879f73e7562305798c054466f4c980217fde"
+    },
+    {
+      "path": "Assets/Furniture/Models/M048_LuxuryLoungeBench/asset.json",
+      "bytes": 549,
+      "sha256": "3a772189e0233b1d7abe77090f322cd70bbd91c946dfa13f212871d644f0849f"
+    },
+    {
+      "path": "Assets/Furniture/Models/M049_CompactSideTable/M049_CompactSideTable.glb",
+      "bytes": 9816,
+      "sha256": "11136651f93a732b28ecd4356597813fa51ad2a2017ff892a32c96d07ea6a778"
+    },
+    {
+      "path": "Assets/Furniture/Models/M049_CompactSideTable/asset.json",
+      "bytes": 544,
+      "sha256": "56c356d7f5440c6a06c50eb5e93a45811f403b72657f01466d9f8638b25fe902"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000001/marquee.png",
+      "bytes": 8873,
+      "sha256": "846bb901702d647f947c22344377079f98df9196134ce724ce97cbe53ca70699"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000001/screen.png",
+      "bytes": 19387,
+      "sha256": "49072e197297b385c928b629e7d2d65d3e4f8d5100267d6e08796df329ce8f7c"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000001/side.png",
+      "bytes": 26042,
+      "sha256": "3f5b7b0f533b5b19ff0d464f13906c7b467f1abff18524f5cbe260bddcb7503f"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000002/marquee.png",
+      "bytes": 10421,
+      "sha256": "88029bb90003fc60a205b71b7073d083ad959b460bb73f55a3989f86c303ed3f"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000002/screen.png",
+      "bytes": 21606,
+      "sha256": "c64b437c48daec48f3f34a0af43a45b1683010a5974d3cb53ab3fb033c45b413"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000002/side.png",
+      "bytes": 25632,
+      "sha256": "4b759d5e349a5dcde630dd2a8eacd770939077662abf83a772e6defcd52dc4ac"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000003/marquee.png",
+      "bytes": 8055,
+      "sha256": "e20deb7d78b9b91146a744cb2cf9e75e4000019aed671e8e59e58113f965164c"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000003/screen.png",
+      "bytes": 18941,
+      "sha256": "e02aa8420462cc5811aacb3b95060ff3415edd6f483841e26c132dfc4fa27eca"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000003/side.png",
+      "bytes": 25128,
+      "sha256": "dd9c8e6044b8e63910657e31d0268cee12c7e61b978c659936458c678bdfab30"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000004/marquee.png",
+      "bytes": 10028,
+      "sha256": "79e720385426a2ff541569f41e8d6f69030f411fca384709c6cb8725dd926d15"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000004/screen.png",
+      "bytes": 20969,
+      "sha256": "7498e05bc733ead12f4fe814f68c860a5d85e7ab9c896a0995cbada54dbb1dcf"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000004/side.png",
+      "bytes": 27723,
+      "sha256": "8968c5d607349ccdb6d6ed000aa337e5cd10c328a6f62cd903fdf5f278ea6873"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000005/marquee.png",
+      "bytes": 9524,
+      "sha256": "374c86cd02b1336a8d41317b2ca0c07286decf653f90b37a95d3337f8b934028"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000005/screen.png",
+      "bytes": 20485,
+      "sha256": "2f3e806029574263980eb7424dc9c6050486aaa36d24b830276554462e21719c"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000005/side.png",
+      "bytes": 27320,
+      "sha256": "4a351c5d898b941705d230f94aa21a4dbe13c5cb5ae9ce99ae606a17895100ed"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000006/marquee.png",
+      "bytes": 9401,
+      "sha256": "59d4c9ad922374116d0f94371a43b2b50e3366d87849b47e0ecb47859f9d3cde"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000006/screen.png",
+      "bytes": 20530,
+      "sha256": "6c460980b6cb330c422c12a521ded6ef5e44e334fb772a942ac868a3de2134ed"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000006/side.png",
+      "bytes": 25446,
+      "sha256": "9c20ca2252d8c611575b760f80e4b7ff9cea39e60b01a0c7799b4565c624d523"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000007/marquee.png",
+      "bytes": 7135,
+      "sha256": "1192d5a6626ead5948a43c8af4b406ffdee2f9f2499ec6750ff80e228a1f84a7"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000007/screen.png",
+      "bytes": 18104,
+      "sha256": "bd9c7caf4850ff49fbca1da957d7b5e0ce531daeeaa4ec275fa3ddc0bed4a8c4"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000007/side.png",
+      "bytes": 24057,
+      "sha256": "ec19fcabb39771e9ede6b4b248b80f9ececfaf986085ac92f16d0b4b4edf7408"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000008/marquee.png",
+      "bytes": 8736,
+      "sha256": "5e25b974403309d692297e814d610739b06eb813354bb9bfabccebb070d0b9c9"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000008/screen.png",
+      "bytes": 19155,
+      "sha256": "7ce2b43775f91991119f04d9f7c5c974db0168633f73b1dee0dd877e282202ea"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000008/side.png",
+      "bytes": 24875,
+      "sha256": "a4c9ac8982e954db0aa03d736d0f6ab0912888fabeb519735be34b6b85ec9090"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000009/marquee.png",
+      "bytes": 11394,
+      "sha256": "21bf93eb1cb060e7410e1974b45cf033390d8d6d5c7cfea6d175ec4cc74664a8"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000009/screen.png",
+      "bytes": 22710,
+      "sha256": "95ebed12a99623449ae16f347b639144d3ec5888549e496e418749f5ab1dff36"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000009/side.png",
+      "bytes": 25006,
+      "sha256": "271ff01c508f3f1b81113c3a39f4465cc90c95e234e703d4d2b8cc4793ad4c53"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000010/marquee.png",
+      "bytes": 8292,
+      "sha256": "5e7e06f007eab7094af7c6e1b554c2519304082e4d7ab0deff9de43d54c31752"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000010/screen.png",
+      "bytes": 19000,
+      "sha256": "5f490769d9ac6db0048640c65772911e4b89ce031b3bf0eb01c6152e0d09c542"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000010/side.png",
+      "bytes": 25784,
+      "sha256": "4a72c85ed3e9cc8036e48653988a8f5a96914546ab48c1d8ffc544972754518f"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000011/marquee.png",
+      "bytes": 9395,
+      "sha256": "7cc9243d6000cb0ae55a5a4cdd3bab1aaae1cecb849db6cb8d65c5d2e4c690cf"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000011/screen.png",
+      "bytes": 20075,
+      "sha256": "3afbe6362d9f3ee4581d6043e695ffde75d1c7db84b83f4900d7479f0ef9873a"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000011/side.png",
+      "bytes": 25100,
+      "sha256": "bdb5d457d2d5cd9a4667e0867a63e27ad197742fc3242044d91074f4213b5f9a"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000013/marquee.png",
+      "bytes": 13125,
+      "sha256": "0f8c5f7fdeb136a247033b98368d8d4b1522637044583a32013fad7838755b9c"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000013/screen.png",
+      "bytes": 24054,
+      "sha256": "33450679ba8fd7d317cb2901dcb9d912c070ff39697dc6b9b2f497a28fb3952a"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000013/side.png",
+      "bytes": 28512,
+      "sha256": "6f223d49aa5e7fb4823030d2b594fcb06182cd9ad1b13bca94f8662744bbdacd"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000014/marquee.png",
+      "bytes": 10862,
+      "sha256": "14ceba61bfd80db94378cee685d6744cd203d2c826fdcadcfde7afd8e2bd077a"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000014/screen.png",
+      "bytes": 21902,
+      "sha256": "a7da6a6c860d86cf0a2cc91b4ee780d05d4864329729df701d23edbf3652fb88"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000014/side.png",
+      "bytes": 31409,
+      "sha256": "efd86167bb71692961f78794e4edb48f625782580d18ec14e09133dcd9d7071b"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000015/marquee.png",
+      "bytes": 8055,
+      "sha256": "8589d64b2c116477f7d79965b77d8b6e672130ecec9e1dc3771f901caa741e42"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000015/screen.png",
+      "bytes": 19071,
+      "sha256": "7e60bef904d6ff84e310c53f0f4a1333a068b5104af5e7753856164a32339cc4"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000015/side.png",
+      "bytes": 25162,
+      "sha256": "047277dac5ecfbd58ce2e93ce957e36709b2792951d25e981f50a0cac8541656"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000016/marquee.png",
+      "bytes": 9575,
+      "sha256": "642112b4d7d23e045c5ef4886979b39b1407b37483ea58577894eecdfed5a774"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000016/screen.png",
+      "bytes": 20497,
+      "sha256": "05b602c6467fb6d1b930c581c4156f2c6e58cd854d8c78ef453d94ba3701a079"
+    },
+    {
+      "path": "Assets/GameArtwork/NXA-000016/side.png",
+      "bytes": 26196,
+      "sha256": "266368335c8426cfc064bd3c8c347776f80a341402121af831ce742a982c9e74"
+    },
+    {
+      "path": "Assets/Lighting/Models/M043_RecessedCeilingSpotlight/M043_RecessedCeilingSpotlight.glb",
+      "bytes": 6996,
+      "sha256": "39d2824a9b3eb0529dec3e1ca85d79dc80000967254dfaf195cd763fb999885e"
+    },
+    {
+      "path": "Assets/Lighting/Models/M043_RecessedCeilingSpotlight/asset.json",
+      "bytes": 574,
+      "sha256": "f80f200b2e7c036374dd7038b810f1304fe90fb5274ce6d89ec974faca3670fe"
+    },
+    {
+      "path": "Assets/Lighting/Models/M044_LinearWallLight/M044_LinearWallLight.glb",
+      "bytes": 13408,
+      "sha256": "21f76762dff1f231e0e0f5b892f611d68d3bbe4cec9251cce7f6bf030cdc4805"
+    },
+    {
+      "path": "Assets/Lighting/Models/M044_LinearWallLight/asset.json",
+      "bytes": 539,
+      "sha256": "0202aa9e9f23863acb396f529f31352f8df6169919bbbbeba56fd6bb69c97a98"
+    },
+    {
+      "path": "Assets/Lighting/Models/M045_SuspendedPendantLight/M045_SuspendedPendantLight.glb",
+      "bytes": 10068,
+      "sha256": "82e70ff2347d731141d46a8c15ddfe87fe43e7df20288ad060180b63b853d8fa"
+    },
+    {
+      "path": "Assets/Lighting/Models/M045_SuspendedPendantLight/asset.json",
+      "bytes": 563,
+      "sha256": "28e62325ef3cd16259f93e138d8ff4c8eb28fe5942d550b863607d97024e2486"
+    },
+    {
+      "path": "Assets/Lighting/Models/M046_FloorAccentLight/M046_FloorAccentLight.glb",
+      "bytes": 12676,
+      "sha256": "bec2b9f0da900892a100789461cb4f7725ec9a026ce8abc6e7f7cfc2746f2acf"
+    },
+    {
+      "path": "Assets/Lighting/Models/M046_FloorAccentLight/asset.json",
+      "bytes": 543,
+      "sha256": "189cd95798d3c6e653376b75f9efc5b3e7e96c1462835f1363fe73e5f089e24a"
+    },
+    {
+      "path": "Assets/Props/Models/M057_IndoorPlanterPot/M057_IndoorPlanterPot.glb",
+      "bytes": 15156,
+      "sha256": "845b07081c3f9e12990b8c88de4b9f5b615b0f65ed6a1d539de5d374c528b5c3"
+    },
+    {
+      "path": "Assets/Props/Models/M057_IndoorPlanterPot/asset.json",
+      "bytes": 537,
+      "sha256": "c019b90dfb83ea55bf934589f5e85ede9a45251fa9590f24ec28bc9c17b14a61"
+    },
+    {
+      "path": "Assets/Props/Models/M058_ArchitecturalIndoorPlant/M058_ArchitecturalIndoorPlant.glb",
+      "bytes": 291140,
+      "sha256": "b095a4b6c9dd2745101211bcee3afb2c80e53950f6ea4635501530021eeaf72f"
+    },
+    {
+      "path": "Assets/Props/Models/M058_ArchitecturalIndoorPlant/asset.json",
+      "bytes": 572,
+      "sha256": "273889e967de4271c4b81c52fc96d5cb3ed384d3ac2e25952bd6f035099a29e6"
+    },
+    {
+      "path": "Assets/Props/Models/M059_FramedGamePoster/M059_FramedGamePoster.glb",
+      "bytes": 34308,
+      "sha256": "f2cc7b30d39975e8643f65411ceec794eec47c2ff18c935348b20442a3bf47d9"
+    },
+    {
+      "path": "Assets/Props/Models/M059_FramedGamePoster/asset.json",
+      "bytes": 537,
+      "sha256": "444cb1b931a07fde00134168fec41dfa0b9021be3a1efeebda227c063a8ff7d1"
+    },
+    {
+      "path": "Assets/Props/Models/M060_RetroGameCartridge/M060_RetroGameCartridge.glb",
+      "bytes": 12120,
+      "sha256": "3f8a76527a9c2a0a3dca2088294175e638e8254a5fd839a974ef3cfc81508071"
+    },
+    {
+      "path": "Assets/Props/Models/M060_RetroGameCartridge/asset.json",
+      "bytes": 545,
+      "sha256": "d8a7c3a90ee4cac0aed2d97b33f48ddb3d37eee4806469556aec58e49240d588"
+    },
+    {
+      "path": "Assets/Props/Models/M061_DecorativeArcadeTrophy/M061_DecorativeArcadeTrophy.glb",
+      "bytes": 35812,
+      "sha256": "69a7528b9342db1ffe8ae710338003827fb52f5c3534fed01eace7dcf5eaaed5"
+    },
+    {
+      "path": "Assets/Props/Models/M061_DecorativeArcadeTrophy/asset.json",
+      "bytes": 563,
+      "sha256": "4a3bb9529e5c44bc1f1a496ad9b8cb852637ae1dc31844572187c3b5d56acdfd"
+    },
+    {
+      "path": "Assets/Props/Models/M062_VelvetQueueBarrier/M062_VelvetQueueBarrier.glb",
+      "bytes": 88684,
+      "sha256": "bf63391216bbef72e311a0564ebe460ddaa17542060653408bdcf34abf52ae84"
+    },
+    {
+      "path": "Assets/Props/Models/M062_VelvetQueueBarrier/asset.json",
+      "bytes": 547,
+      "sha256": "f6ed37ac49e51ed08640354c0a26b3dbbc27a704ea726e6e358f9dc45a85eda5"
+    },
+    {
+      "path": "Assets/Showroom/Exports/showroom-LOD1.glb",
+      "bytes": 6704796,
+      "sha256": "132fbd0e83f08ab0aae2738e06cbd0b348e165a88eed6eca73ca35e17087d8e0"
+    },
+    {
+      "path": "Assets/Showroom/Exports/showroom.glb",
+      "bytes": 10491332,
+      "sha256": "dc2b8d560ea31037f220dbe879c8e31c03d12a6e6334698a205a6be8469f2594"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P01.blend",
+      "bytes": 1569500,
+      "sha256": "31b7389f8e281b80f2cb310c57e226199d76b76a376461c93084a401424fffef"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P01.png",
+      "bytes": 1082250,
+      "sha256": "827b011d5739db54728d60d60665103e4af95a4a09d9a53f5ff1f9d655aa280f"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P02-dense-rejected.blend",
+      "bytes": 1798716,
+      "sha256": "c8c8e89aba109e2be81d2eb4f27d027ea1d750397aeec31883bb54ba65dd3b95"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P02.blend",
+      "bytes": 1537444,
+      "sha256": "831a7cbc5e63f32f4557f44d206b0680f8ce0009211dbaabc8cb00e75e9f015a"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P02.png",
+      "bytes": 698439,
+      "sha256": "0202d9e7aea5ca52a3a7502b5f2e5dc33769b662984ff81eab861a3ee107f28f"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P03.blend",
+      "bytes": 1538459,
+      "sha256": "461d93980b09d096f1e3518cdceaf04f3d072bb8f74082de5a1a0143cfa43595"
+    },
+    {
+      "path": "Assets/Showroom/Passes/P03.png",
+      "bytes": 1183252,
+      "sha256": "4d1d953f94c4321f0dc6338f6d14c509683cc38ee671b2275fb2292e49a2a9f1"
+    },
+    {
+      "path": "Assets/Signage/Models/M053_NexusArcadeLogo/M053_NexusArcadeLogo.glb",
+      "bytes": 311232,
+      "sha256": "bdf227eb04e8a8565bc981944b74f493f7e6c34a3ee2805ebb2ca18778d616d4"
+    },
+    {
+      "path": "Assets/Signage/Models/M053_NexusArcadeLogo/asset.json",
+      "bytes": 538,
+      "sha256": "6e4cec8764470cdffa50b414bab44fd413e33036e73a9130a5def7e038751122"
+    },
+    {
+      "path": "Assets/Signage/Models/M054_GameCategorySign/M054_GameCategorySign.glb",
+      "bytes": 177628,
+      "sha256": "c719751e263a8e2da5046cb9cf33d7eb60796dad7f88a44036c70002279e2965"
+    },
+    {
+      "path": "Assets/Signage/Models/M054_GameCategorySign/asset.json",
+      "bytes": 543,
+      "sha256": "b0434abf0efd39b3710b79b0228dc678e71b37f64963cc89fac6efa8223717a0"
+    },
+    {
+      "path": "Assets/Signage/Models/M055_DirectionalWayfindingSign/M055_DirectionalWayfindingSign.glb",
+      "bytes": 157496,
+      "sha256": "dcb13d9e62ef6b74f112c1d94eebcbeb623da26119a2493e70e39b0fb8df6f2d"
+    },
+    {
+      "path": "Assets/Signage/Models/M055_DirectionalWayfindingSign/asset.json",
+      "bytes": 579,
+      "sha256": "72290796a668b112d340ec85ab3f20a704620eeec9222119ae4352e7e59b036a"
+    },
+    {
+      "path": "Assets/Signage/Models/M056_DigitalLeaderboardDisplay/M056_DigitalLeaderboardDisplay.glb",
+      "bytes": 31676,
+      "sha256": "2b479862d15b069097f84dbc1a3421af92fd7913f9367c16eaf3874015ca077d"
+    },
+    {
+      "path": "Assets/Signage/Models/M056_DigitalLeaderboardDisplay/asset.json",
+      "bytes": 577,
+      "sha256": "2a0538173c5230852cf06a66c3b99c36777917168bfe42b1b9a826406867ccdb"
+    },
+    {
+      "path": "Kits/Arcade/focus-kit.mjs",
+      "bytes": 625,
+      "sha256": "e42123cf1e1e8f2095aeb14e1245425814ca62e4edcaad5ad6788e2ceb310624"
+    },
+    {
+      "path": "Kits/Arcade/focus-state.mjs",
+      "bytes": 3081,
+      "sha256": "cc138a007375ce01a4e19ee55ff33d023b1d3c08058f42a3ea63cbe512861668"
+    },
+    {
+      "path": "Project/Composition/source-lock.json",
+      "bytes": 775,
+      "sha256": "ed636bf98137ff2768958301ad7c3ed2e2d0d972eb4d4794f47fd5bf5c54dec6"
+    },
+    {
+      "path": "Project/Scenes/showroom-bindings.json",
+      "bytes": 5840,
+      "sha256": "9c596600a79f9c3717c2dae5112cf2ff9b9531038d0bf76e47f0fe73ad4cbd80"
+    },
+    {
+      "path": "Project/Scenes/showroom-layout.json",
+      "bytes": 4141,
+      "sha256": "2168a6460c9f344b36ad7dc28917edc1803bdbce4875f3a2fc2330601a79d7d5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3250,
+      "sha256": "7aa63ad2f1ea4ff3ae8a4721089485ea410c8ec68f0c6f5b66e368c763aa664d"
+    },
+    {
+      "path": "Tests/focus.test.mjs",
+      "bytes": 3334,
+      "sha256": "708c9099c0771a16fe1174ecfaddc9f4a577a00bc7420a666af7c004666e2b66"
+    },
+    {
+      "path": "Validation/REPORT.md",
+      "bytes": 5076,
+      "sha256": "0165a6d107c2490db2892783763c5a4bf33e06268029aa25866adb9ed0669772"
+    },
+    {
+      "path": "Validation/asset-grid-P01-raw.png",
+      "bytes": 2675213,
+      "sha256": "613fdaba81d1f43c1344e49ca70b42e70f62469d11b9b24ed4f61c788db8aaad"
+    },
+    {
+      "path": "Validation/asset-grid-P01.jpg",
+      "bytes": 421001,
+      "sha256": "4fbc856d8fe4471cabb9ec5baae6e8168d51c9a8da15c3aa3c0c781c552cd3a5"
+    },
+    {
+      "path": "Validation/asset-grid-P01.log",
+      "bytes": 297,
+      "sha256": "16de76ebc1b1f7681eb6b454f77f2907dd4adead1465e743feabcbf1ccd91b5e"
+    },
+    {
+      "path": "Validation/asset-grid-P02-raw.png",
+      "bytes": 2684647,
+      "sha256": "39a160ebea7844843ebcfda2f54e76800eaeeaf73f6bb8d44482bb9fb9768642"
+    },
+    {
+      "path": "Validation/asset-grid-P02.jpg",
+      "bytes": 422574,
+      "sha256": "dc03c9b33c05154eade9cb4bf9fad85ba11ffe8bd2eef1ef472a1449d387e3db"
+    },
+    {
+      "path": "Validation/asset-grid-P02.log",
+      "bytes": 297,
+      "sha256": "f0ab17f6751893937d60c43d231d3b85b50804e6d7525212969e99465c596824"
+    },
+    {
+      "path": "Validation/asset-grid-P03-raw.png",
+      "bytes": 2684892,
+      "sha256": "2a1759649348c0c1fe11cf98a7803c8a2b59575d240a22f94da8f96c25ae5ce0"
+    },
+    {
+      "path": "Validation/asset-grid-P03.jpg",
+      "bytes": 422257,
+      "sha256": "96c822a020bcd2984daed57d1e57096036782fde9e1f19471a43da8cc185b13c"
+    },
+    {
+      "path": "Validation/asset-grid-P03.log",
+      "bytes": 297,
+      "sha256": "114427cb181f59bdaff7108942cbf3a790f472f15183987be7bd759768a91e97"
+    },
+    {
+      "path": "Validation/asset-grid.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "Validation/asset-inventory.json",
+      "bytes": 35509,
+      "sha256": "317be2d8c91a5687d1cb06095bbf43310ae7a493935d368d7990fc7005ca3cfb"
+    },
+    {
+      "path": "Validation/cabinet-LOD1-glb-reimport.json",
+      "bytes": 563,
+      "sha256": "4d6c27c29125d614788efaeaf364f70493a5d114aa4a9715d4c0d015fee04dd2"
+    },
+    {
+      "path": "Validation/cabinet-LOD1-glb-reimport.log",
+      "bytes": 5785,
+      "sha256": "cd65d46e80a142ab24d17048881fb8d76661b2ceaaf0edb41d78982df3bbe438"
+    },
+    {
+      "path": "Validation/cabinet-LOD1.json",
+      "bytes": 327,
+      "sha256": "6d18438a541af9b13d9cc9ca015487e2567fb3fec02e104536142561596466ab"
+    },
+    {
+      "path": "Validation/cabinet-LOD1.log",
+      "bytes": 15911,
+      "sha256": "ba53525ee7bc7affcf288a77d86bb7d8e6db34ac246f87c5419108e414bff37f"
+    },
+    {
+      "path": "Validation/cabinet-LOD2-glb-reimport.json",
+      "bytes": 549,
+      "sha256": "14c172d9a549da02d2d3b530f4a5bcafcf50b13ad89ef868e026c618a2239bb5"
+    },
+    {
+      "path": "Validation/cabinet-LOD2-glb-reimport.log",
+      "bytes": 3397,
+      "sha256": "9739204d7cbf98df9f63b827d57c47b060d021eb27001f17283f12ca5664b462"
+    },
+    {
+      "path": "Validation/cabinet-LOD2.json",
+      "bytes": 327,
+      "sha256": "1b2a3651c00ce3f9fc4eb88afb8030bf376398f6d92da54ba6097036e92cd5ae"
+    },
+    {
+      "path": "Validation/cabinet-LOD2.log",
+      "bytes": 12097,
+      "sha256": "bcc88a9df2eeff824ca5bfc2944a2eb2944f5f60455b3c01e7b59368835950a1"
+    },
+    {
+      "path": "Validation/cabinet-P01.json",
+      "bytes": 2685,
+      "sha256": "3e83d3b0f4c108853c587e1ddedf2698ae4eab9aaba929c4b31a9127ddc7424d"
+    },
+    {
+      "path": "Validation/cabinet-P01.log",
+      "bytes": 1064,
+      "sha256": "a2546b0284e760a353db93508d7642ed535128fda53120134696db748e39f1f8"
+    },
+    {
+      "path": "Validation/cabinet-P02.json",
+      "bytes": 3722,
+      "sha256": "7d53f17937733442089e4798c468f0210b8c8257e4dfd95f0808364bba3afb33"
+    },
+    {
+      "path": "Validation/cabinet-P02.log",
+      "bytes": 1064,
+      "sha256": "338bdb277e2573215b4b37e8d105bba8f8d847bde10f747afbfdf56c36aa2978"
+    },
+    {
+      "path": "Validation/cabinet-P03.json",
+      "bytes": 3715,
+      "sha256": "2bc4dadda41cfab3ac98fabff71dcce9035a8229c9fb43268eba2d9bfa6930a8"
+    },
+    {
+      "path": "Validation/cabinet-P03.log",
+      "bytes": 13095,
+      "sha256": "22a6d3eb39b6eb67ccc1058eb789e8be9320c67a21e56f1488b3a69eddc9be59"
+    },
+    {
+      "path": "Validation/cabinet-glb-reimport.json",
+      "bytes": 560,
+      "sha256": "fe05d7180feeb521415f62100dfcd86166eb2ab0311591e6d582fe573abf122b"
+    },
+    {
+      "path": "Validation/cabinet-glb-reimport.log",
+      "bytes": 7808,
+      "sha256": "ecb1bb05281de8ebae164783c5e22f08e01bd82858b761768c76acb74d43ebd6"
+    },
+    {
+      "path": "Validation/cad-recovery.json",
+      "bytes": 9828,
+      "sha256": "f881f680d9fa0625726dde88029e16ffe2f36d9e43434baf9c18d0e5a7dfa486"
+    },
+    {
+      "path": "Validation/focus-tests.log",
+      "bytes": 1750,
+      "sha256": "d3eaa620097d147b783072718f832d89ef5c349ca26b495cd70dbe30c7ad5da2"
+    },
+    {
+      "path": "Validation/individual-exports.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "Validation/individual-exports.log",
+      "bytes": 31137,
+      "sha256": "7ddf44fd456b29d22596d94299fb0b9309dfe1c7b1bf3b731dea137cb2803af7"
+    },
+    {
+      "path": "Validation/individual-glb-reimports.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "Validation/individual-glb-reimports.json",
+      "bytes": 11300,
+      "sha256": "9440c9ef3225927a6c7d61302f832e0c0f5c9fccc2d279f8a61a964f6cbc5e49"
+    },
+    {
+      "path": "Validation/individual-glb-reimports.log",
+      "bytes": 21234,
+      "sha256": "f2013db7eb73324fdc64ad462bb99b43cc33708e85a2405fe39a31921164c430"
+    },
+    {
+      "path": "Validation/pass-ledger.json",
+      "bytes": 58478,
+      "sha256": "f2bd6a57694095d814e128347653f950f0cc2cf60bda570e82dad7cba54d9861"
+    },
+    {
+      "path": "Validation/showroom-LOD1-glb-reimport.json",
+      "bytes": 570,
+      "sha256": "7cefeaac756c5334cd18c43548cd95b8a0a2afa93e852ad28dc7cc07d71b303b"
+    },
+    {
+      "path": "Validation/showroom-LOD1-glb-reimport.log",
+      "bytes": 49891,
+      "sha256": "65e74cb615551c2227995e27dbb74bf8cca2ec6f2348339d86b057f544d8b958"
+    },
+    {
+      "path": "Validation/showroom-LOD1.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "Validation/showroom-LOD1.json",
+      "bytes": 338,
+      "sha256": "837cdabd8249d471b22125126c29e244485cc9c353c3fe35cf04aa26f91ff284"
+    },
+    {
+      "path": "Validation/showroom-LOD1.log",
+      "bytes": 151669,
+      "sha256": "2020b9e4007db8d096ea7245074b5f140825dbf6f9a7b56c101f7419dd5dae51"
+    },
+    {
+      "path": "Validation/showroom-P01.json",
+      "bytes": 6479,
+      "sha256": "565692e17361207a5792f339df45ffdaa0be0abafc17abe54e4e32a13cff1c34"
+    },
+    {
+      "path": "Validation/showroom-P01.log",
+      "bytes": 1057,
+      "sha256": "cc94cf0bd86b10a681ca2b57f6b7cdfa66b642f2fe97aa3fd700baba543e57b7"
+    },
+    {
+      "path": "Validation/showroom-P02-dense-rejected.log",
+      "bytes": 820,
+      "sha256": "17ced46bc82d48a063edc5951e27e89d49469b148363eed238ac6bdc5121f40a"
+    },
+    {
+      "path": "Validation/showroom-P02.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "Validation/showroom-P02.json",
+      "bytes": 6477,
+      "sha256": "a2e0358958f23ec75e7443e7369efd6b0568abd497b419e939326563db2348fe"
+    },
+    {
+      "path": "Validation/showroom-P02.log",
+      "bytes": 1057,
+      "sha256": "bf63f0fdf9fca47074bf436efc9e64b98ed79d0ce916e9712bf6c105f701e849"
+    },
+    {
+      "path": "Validation/showroom-P03.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "Validation/showroom-P03.json",
+      "bytes": 6477,
+      "sha256": "b8486f17deb66384baf815712895027f1e1a83eef5a507bfbc8d34d8a0606c55"
+    },
+    {
+      "path": "Validation/showroom-P03.log",
+      "bytes": 115739,
+      "sha256": "80c2eda67c43ceabee71a8ec1fd39ea1267f23ec2ac114357ad038604d71c8b0"
+    },
+    {
+      "path": "Validation/showroom-glb-reimport.json",
+      "bytes": 566,
+      "sha256": "9195c8a47805c170290ab6c68482bfb4becca93688a86e6fbb47a89a98236c2a"
+    },
+    {
+      "path": "Validation/showroom-glb-reimport.log",
+      "bytes": 72031,
+      "sha256": "ec9922b7627d62980e6b20bdc9cb04e682332303324c970bf65cb9ed047ab9bc"
+    },
+    {
+      "path": "source/artwork.py",
+      "bytes": 2592,
+      "sha256": "67792ae2d9db0a94c2f82bbb03cf83fb4ad34e2e6a5c9ec7628513e3bef2fef6"
+    },
+    {
+      "path": "source/build_blender.py",
+      "bytes": 25493,
+      "sha256": "dc99e31e8f385624c87596ecad02129e364d5d1f77706ffcd34d4f74c9648a75"
+    },
+    {
+      "path": "source/cad-manifest.json",
+      "bytes": 5434,
+      "sha256": "72303512dcef8d9d0208a6b443570742b929f0feeaada3c46afdf8592fb9cd3b"
+    },
+    {
+      "path": "source/cad-meshes.json",
+      "bytes": 411545,
+      "sha256": "18709a14c1bb869bf33eeb7a876b1943180f68a45f19326cae4b8234e76b700c"
+    },
+    {
+      "path": "source/check_assets.py",
+      "bytes": 1514,
+      "sha256": "0195457eeab921050d301d6a25908e743a01b9c3bd9d3db7f21667c8f2f1b0a7"
+    },
+    {
+      "path": "source/export_assets.py",
+      "bytes": 1983,
+      "sha256": "657f49199cbf0cfc3689fdf85858f575d5908db91cf1600e3e51dac1a817d5d0"
+    },
+    {
+      "path": "source/games.json",
+      "bytes": 1329,
+      "sha256": "3efad88441b659e814ac43f17c64be2abcfdbdc403df8c313a12d94fc593b9ca"
+    },
+    {
+      "path": "source/grille.png",
+      "bytes": 2446,
+      "sha256": "b9984dced68c05db159575eea0d571180a1d62a8cd0c0c014580333d30ad01af"
+    },
+    {
+      "path": "source/lod_exports.py",
+      "bytes": 3375,
+      "sha256": "972ad3e8dcfdf8c86ffda6bc798acded147f6f7d03edb719568b3f9a8c0ea5d0"
+    },
+    {
+      "path": "source/nexus-arcade-cabinet.step",
+      "bytes": 900059,
+      "sha256": "2c957ef6b71fd6343472cac5878959bea285e7e04216ffb54ab55bb6cd2465ed"
+    },
+    {
+      "path": "source/nexus_arcade_cabinet.py",
+      "bytes": 24755,
+      "sha256": "eda2eb36fec74b3f2c26d735bfab0d5720ecb92b93599ce38c4f7337a1d1219f"
+    },
+    {
+      "path": "source/review_grid.py",
+      "bytes": 2896,
+      "sha256": "48f4b41d77a496343c6f79355edacaefb6875059913f96294ef233b40acc8d2c"
+    },
+    {
+      "path": "source/showroom-layout.json",
+      "bytes": 4141,
+      "sha256": "2168a6460c9f344b36ad7dc28917edc1803bdbce4875f3a2fc2330601a79d7d5"
+    },
+    {
+      "path": "source/tessellate.py",
+      "bytes": 1142,
+      "sha256": "390bdc37adf8bfc32739039f9385885440275c31e0099daa1d12d0116883a2ce"
+    },
+    {
+      "path": "source/validate_export.py",
+      "bytes": 1847,
+      "sha256": "5e6fcd45a8ce5705974117698cfd2b054df64aecb83c846be076526c706359ff"
+    }
+  ]
+}

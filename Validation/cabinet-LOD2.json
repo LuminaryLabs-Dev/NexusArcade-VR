@@ -1,0 +1,13 @@
+{
+  "source": "cabinet.glb",
+  "level": 2,
+  "mode": "cabinet",
+  "triangles": 1559,
+  "cabinet_triangles": 1559,
+  "screens": 1,
+  "simplified_unique_meshes": 34,
+  "removed_mesh_instances": 86,
+  "output": "cabinet-LOD2.glb",
+  "bytes": 149024,
+  "sha256": "87b82d451a1e8e00b1671744442363d620f83eaf884f896292294d588a6d17b0"
+}
