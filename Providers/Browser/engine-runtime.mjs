@@ -1,4 +1,6 @@
 import {createEngine} from 'nexusengine';
+import {createNetworkDomain} from 'nexusengine/domains/network';
+import {createSharedMultiplayerKit} from '@luminarylabs/nexus-shared-multiplayer';
 import {compositionFor,factories} from 'nexusengine/kits/simulation/configured-scene-runtime/composition';
 import {createAssetRegistryKit} from 'nexusengine/domains/asset/registry';
 import {createUniformGridPartition,createFlatWorldSurface} from 'nexusengine/domains/world';
@@ -13,9 +15,9 @@ export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEve
  const composition=compositionFor({player:{player:true,identity:true,character:true,camera:true,collider:true}});
  const config={'action-locomotion-kit':{actorId,speed:2.0,sprintSpeed:2.0,gravity:0,groundDrag:0,groundAcceleration:48,start:{x:start[0],y:0,z:start[2]},grounded:true},'world-contact-kit':{bounds:{minX:-6.78,maxX:6.78,minZ:-4.78,maxZ:4.78},groundOffset:0},'lifecycle-progression-kit':{items:[]}};
  const kits=composition.plan.order.filter(k=>factories[k.registryId]).map(k=>factories[k.registryId](config[k.registryId]??{}));
- const engine=createEngine({kits:[...kits,createAssetRegistryKit(),createArcadeFocusKit({cabinetIds:cabinets.map(c=>c.id),publish:onEvent})]});
+ const engine=createEngine({kits:[...kits,...createNetworkDomain(),createSharedMultiplayerKit(),createAssetRegistryKit(),createArcadeFocusKit({cabinetIds:cabinets.map(c=>c.id),publish:onEvent})]});
  const n=engine.n;
- for(const key of ['world','scene','asset','actionLocomotion','player','character','creature','arcadeFocus','camera','input'])if(!n[key])throw Error('NexusEngine capability unavailable: '+key);
+ for(const key of ['world','scene','asset','actionLocomotion','player','character','creature','arcadeFocus','camera','input','sharedMultiplayer','multiplayerSession','multiplayerAuthority','multiplayerReplication','multiplayerTickSync'])if(!n[key])throw Error('NexusEngine capability unavailable: '+key);
  n.world.registerWorld({id:'arcade-world',seed:0,partition:createUniformGridPartition({cellSize:14,radius:0}),surface:createFlatWorldSurface(),providers:[],metadata:{name:'Nexus Arcade Showroom'}});
  n.creature.register({id:'showroom-player-body',archetype:'static-mesh',body:{provider:'showroom-browser',descriptorId:actorId},rig:{provider:'showroom-browser',descriptorId:'unrigged'},metadata:{sceneId:'showroom',worldId:'arcade-world'}});
  n.character.create({id:actorId,creatureId:'showroom-player-body',status:'active',bindings:{motionActorId:actorId},metadata:{worldId:'arcade-world'}});
@@ -33,5 +35,5 @@ export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEve
  function setEngaged(value){if(value){n.player.disableControl(actorId);setPosition(position)}else n.player.enableControl(actorId)}
  const controller=n.camera.smoothing;controller.createController({id:'showroom-camera'});
  function cameraPose(eye,target,fov){controller.snap('showroom-camera',{position:eye,lookPoint:target,fov});}
- return {engine,focus:n.arcadeFocus,walk,setEngaged,setPosition,cameraPose,position:()=>[...position],evidence:()=>({engineRef,scene:n.scene.getCurrentScene()?.id,asset:n.asset.getStatus('showroom-model'),player:n.player.get(actorId)?.controlStatus,kits:composition.ids,focus:n.arcadeFocus.snapshot()}),tick(dt){engine.tick(Math.min(.05,Math.max(0,dt||0)))}};
+ return {engine,focus:n.arcadeFocus,walk,setEngaged,setPosition,cameraPose,position:()=>[...position],evidence:()=>({engineRef,sharedMultiplayer:typeof n.sharedMultiplayer.createPeerGateway==='function',scene:n.scene.getCurrentScene()?.id,asset:n.asset.getStatus('showroom-model'),player:n.player.get(actorId)?.controlStatus,kits:composition.ids,focus:n.arcadeFocus.snapshot()}),tick(dt){engine.tick(Math.min(.05,Math.max(0,dt||0)))}};
 }

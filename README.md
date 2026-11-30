@@ -17,3 +17,6 @@ Physical 16:9 cabinet panel, 1920×1080 dynamic game texture, bounded desktop do
 
 ## R05 showroom
 The CAD-derived 15-cabinet showroom is the default entry point. `cabinet.html` preserves the R03 single-cabinet fallback. Builds use the pinned NexusEngine Core and Three renderer. Hardware WebXR and all-title gameplay/save qualification are separate gates. The full R04 editable source archive is retained in the shared project workspace: https://drive.google.com/file/d/11FGXsl_6zM5iiXrYunKkM-jw2Yh5il8u/view .
+
+## R06 shared multiplayer preview
+Automatic PeerJS numbered rooms, up to sixteen members including the coordinator browser, distributed avatar/cabinet object authority, explicit local solo fallback (`?offline=1`), and a managed HTTPS coordinator option. The app directly installs the pinned Core Network Domain and the explicitly selected Shared Multiplayer candidate extension from NexusEngine-Kits at 9e1c1cf30f2a0201792030b6f4fac6ea9a33cfc9. No hosted authoritative service, TURN, trusted accounts, seamless peer-host migration, full Fusion parity or native device qualification is claimed. The existing Pages workflow runs pinned-source, local real WebRTC 17-client and two-showroom gates before publishing. See Validation/Multiplayer/README.md.
