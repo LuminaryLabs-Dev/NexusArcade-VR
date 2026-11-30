@@ -1,22 +1,81 @@
 # NexusArcade-VR
-Standalone 3D arcade cabinet consumer. Desktop: click cabinet or PLAY CABINET to engage, scroll to zoom, drag to orbit; WASD, Enter/Return (A), Right Shift (B), L (library), Escape (release). WebXR: left thumbstick explores while free, gaze + right A or point + trigger engages, left thumbstick and right A/B play while engaged, left X releases, left Y opens library; head tracking remains independent. The application uses a direct WebGL prototype renderer, not yet a native NexusEngine build.
 
-The Pages build reads the pinned public NexusArcade-Games registry and stages original manifest-verified game bytes. Browser games run in same-origin frames and their canvas output is copied to the cabinet. Per-game mappings are candidates until tested; titles needing pointer or DOM controls have an original-game UI mode. Game-owned browser storage is retained and the last selected title is remembered; this is not universal save-state support.
+Browser-first 3D arcade showroom and WebXR client for the 15-title Nexus Arcade catalog.
 
-Run `node scripts/build.mjs` (Node 22; network required), then serve `dist/` via HTTP. Pages deployment: Settings > Pages > Source: GitHub Actions. Only one workflow, deploy.yml. No native OpenXR package or headset validation is implied. Engine integration is pending.
+**Canonical GitHub Pages deployment:** [https://luminarylabs-dev.github.io/NexusArcade-VR/](https://luminarylabs-dev.github.io/NexusArcade-VR/)
 
-Framework: https://docs.google.com/document/d/1lZLgr2A99EBzMwoLl4iEY7NiFVFG6LjU8snI2eP3ZWI/edit
-Build guide: https://docs.google.com/document/d/1eqSuahh8MvZt4N1Flrv4d659R2s_uSPZzjJuTY7DNDU/edit
-Registry: https://github.com/LuminaryLabs-Dev/NexusArcade-Games/tree/bf8b7efc5edd536c978cfabe7fb4150b334a5621/registry
+The default root entry (`index.html` / `showroom.html`) is the R06 15-cabinet showroom. `cabinet.html` is retained as the older R03 single-cabinet fallback; it is not the default release experience.
 
-## Verification
-`node --test scripts/verify.mjs` checks paths, hashes and mappings. `node scripts/smoke.mjs` requires Playwright and a staged dist; it exercises live Bumble Beez input and selection persistence. Actual game saves depend on game-owned browser storage and are not universally supported. Native XR remains pending.
+## Runtime and asset pipeline
 
-## R03 UX
-Physical 16:9 cabinet panel, 1920×1080 dynamic game texture, bounded desktop dolly/orbit, high-DPI framebuffer and a shared input-focus state. Original source resolution is preserved; scaling cannot invent game detail. Games may continue simulating while cabinet focus is released; arbitrary pause/save support is not claimed. WebXR hardware remains unqualified. Both Pages deployments must use the same build bytes; Website's route is a direct static app, not an iframe.
+The browser build uses pinned source revisions:
 
-## R05 showroom
-The CAD-derived 15-cabinet showroom is the default entry point. `cabinet.html` preserves the R03 single-cabinet fallback. Builds use the pinned NexusEngine Core and Three renderer. Hardware WebXR and all-title gameplay/save qualification are separate gates. The full R04 editable source archive is retained in the shared project workspace: https://drive.google.com/file/d/11FGXsl_6zM5iiXrYunKkM-jw2Yh5il8u/view .
+- **NexusEngine Core:** `0.0.4`, commit `e26a7bc19cd8b91834ac7373fcd0fe6c1c27898e`.
+- **NexusEngine-Kits Shared Multiplayer:** commit `9e1c1cf30f2a0201792030b6f4fac6ea9a33cfc9`.
+- **Browser renderer:** Three.js `0.186.1` / GLTFLoader / WebGL.
+- **Networking and bundling:** PeerJS `1.5.5`; esbuild `0.25.12`.
 
-## R06 shared multiplayer preview
-Automatic PeerJS numbered rooms, up to sixteen members including the coordinator browser, distributed avatar/cabinet object authority, explicit local solo fallback (`?offline=1`), and a managed HTTPS coordinator option. The app directly installs the pinned Core Network Domain and the explicitly selected Shared Multiplayer candidate extension from NexusEngine-Kits at 9e1c1cf30f2a0201792030b6f4fac6ea9a33cfc9. No hosted authoritative service, TURN, trusted accounts, seamless peer-host migration, full Fusion parity or native device qualification is claimed. The existing Pages workflow runs pinned-source, local real WebRTC 17-client and two-showroom gates before publishing. See Validation/Multiplayer/README.md.
+The browser provider mounts the CAD-derived showroom GLB through the NexusEngine asset registry. The runtime uses the engine's scene, world, player, action-locomotion, camera, asset and network domains, plus the selected Shared Multiplayer extension and the project-local Arcade Focus kit. Three.js handles browser-side GLTF rendering and cabinet-screen composition. This is an actual pinned NexusEngine browser integration; it is not a native Unity build or a native OpenXR package.
+
+`showroom-bindings.json` maps and validates the 15 cabinet roots and screen/material identities. It is a runtime GLB binding manifest, not NexusEngine Authoring serialization. The editable CAD/STEP and Blender production sources are retained under `Assets/ProductionSource/`, `Assets/Cabinet/` and `Assets/Showroom/`; the R04 asset inventory records 62 model identities. The R04 screen artwork is authored title artwork, not original game cover art or gameplay capture.
+
+The build reads the pinned [NexusArcade-Games registry](https://github.com/LuminaryLabs-Dev/NexusArcade-Games/tree/bf8b7efc5edd536c978cfabe7fb4150b334a5621/registry), stages 15 titles, and verifies every source file against its manifest byte count and SHA-256. The build allowlist is limited to `LuminaryLabs-Dev/NexusArcade-Games` and the `the-long-haul` source in `LuminaryLabs-Publish/TheLongHaul`.
+
+## Controls
+
+### Desktop
+
+- `WASD` walks; drag to look; mouse wheel zooms.
+- Click a nearby cabinet to engage, or approach a selected cabinet and use **PLAY CABINET**.
+- **GAMES** opens the title directory; **GAME UI** switches the active title to its original UI mode; **ENTER VR** requests an immersive session.
+- While a cabinet is engaged: `Enter` / `Return` = A, `Right Shift` = B, and `Escape` releases the cabinet.
+
+### WebXR
+
+- Requires a browser that supports `immersive-vr` and the `local-floor` feature.
+- Head tracking controls the view; the left thumbstick moves around the showroom.
+- Point a controller at a nearby cabinet and pull its trigger to engage. While engaged, the left thumbstick maps to the game's joystick, right A/B map to the game's A/B actions, and left X releases the cabinet.
+- Controller rays can send pointer input to the cabinet screen. The desktop **GAMES** directory is not an in-world VR menu; VR selection uses the physical cabinet layout.
+- `?offline=1` bypasses shared-room connection and starts solo mode. Use it before entering VR if the shared-room service is unavailable; the reconnect/solo buttons are desktop UI.
+
+The WebXR code path is implemented, but no physical headset session, controller-ergonomics review or native OpenXR qualification is claimed.
+
+## R06 multiplayer preview
+
+R06 adds automatic sequential rooms with a capacity of 16 members, including the peer-host browser, shared avatar state, cabinet occupancy and exclusive cabinet engagement. The deployed configuration is `peer-host-preview` with `peerjs-cloud-preview` signaling and `endpoint: null`.
+
+A managed HTTPS coordinator can be selected with `NEXUS_ROOM_ENDPOINT`; `Services/RoomCoordinator/start.mjs` is the service entrypoint, but no managed coordinator endpoint is deployed for the Pages site. The current preview therefore has browser-hosted room authority. If that host is lost, the room is fenced; seamless peer-host migration, trusted accounts, a durable hosted room service and a separately operated TURN service are not claimed.
+
+The 17-client and two-showroom browser proofs use a local PeerServer with actual PeerJS/WebRTC transport. They validate the peer gateway and cabinet authority path, not public PeerJS Cloud reachability or cross-WAN/NAT behavior. See [Validation/Multiplayer/README.md](Validation/Multiplayer/README.md) and the [R06 Pages qualification record](Validation/R06-pages-qualification.md).
+
+## Build and verification
+
+Use Node 22 and network access:
+
+```sh
+node scripts/build.mjs
+node --test scripts/verify.mjs
+node scripts/smoke.mjs
+```
+
+`node scripts/build.mjs` creates `dist/` from the pinned engine, kit and game sources. `node scripts/smoke.mjs` requires Playwright and a staged `dist/`; it runs the browser showroom, representative game-input and local PeerJS/WebRTC checks. There is no root npm package manifest; use the direct Node commands above.
+
+The single GitHub Pages workflow is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). A push to `main` runs contract tests, builds and browser qualification before deploying the Pages artifact to the canonical URL above.
+
+## Validation boundaries
+
+- All 15 game entry pages are staged; the R06 browser run reported canvas readiness for all 15.
+- Bumble Beez is the representative full gameplay/input qualification. The other titles have canvas-load evidence, not complete per-title control, save or progression certification.
+- The registry currently marks Knockout Circuit, The Long Haul and Stormbound: Shelter Run as `offlineReady: false`.
+- Game-owned browser storage is retained where each title supports it; universal cross-title save-state support is not claimed.
+- Physical WebXR hardware, native OpenXR packaging and production WAN multiplayer remain separate qualification gates.
+
+See [Validation/R06-pages-qualification.md](Validation/R06-pages-qualification.md), [Validation/R05-browser-qualification.md](Validation/R05-browser-qualification.md) and [Validation/R04-REPORT.md](Validation/R04-REPORT.md).
+
+## Project standards and source records
+
+- Framework: https://docs.google.com/document/d/1lZLgr2A99EBzMwoLl4iEY7NiFVFG6LjU8snI2eP3ZWI/edit
+- Build guide: https://docs.google.com/document/d/1eqSuahh8MvZt4N1Flrv4d659R2s_uSPZzjJuTY7DNDU/edit
+- R04 editable source archive: https://drive.google.com/file/d/11FGXsl_6zM5iiXrYunKkM-jw2Yh5il8u/view
+
+This repository has no root-level `LICENSE` file. The engine, kit and game payloads remain subject to their respective upstream terms; this README does not grant additional redistribution rights.
