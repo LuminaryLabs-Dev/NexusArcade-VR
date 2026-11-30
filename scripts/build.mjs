@@ -11,7 +11,7 @@ export function verified(bytes,record){return bytes.length===record.bytes&&creat
 function raw(repo,ref,p){if(!allowed.has(repo)||!(/^[a-f0-9]{40}$/.test(ref))||!safePath(p))throw Error('Rejected source '+repo+'/'+p);return 'https://raw.githubusercontent.com/'+repo+'/'+ref+'/'+p.split('/').map(encodeURIComponent).join('/')}
 async function get(url){let last;for(let i=0;i<3;i++){try{let r=await fetch(url,{signal:AbortSignal.timeout(30000),redirect:'error'});if(!r.ok)throw Error(r.status+' '+url);return Buffer.from(await r.arrayBuffer())}catch(e){last=e;await new Promise(r=>setTimeout(r,250*(i+1)))}}throw last}
 const readJSON=async (repo,ref,path)=>JSON.parse((await get(raw(repo,ref,path))).toString('utf8'));
-export async function build(){
+export async function build({packageOnly=false}={}){
  const index=await readJSON(REPO,REGISTRY_REF,'registry/index.json');
  if(index.schemaVersion!==1||!Array.isArray(index.games)||!index.games.length||index.games.length>100)throw Error('Invalid registry');
  const dist=resolve('dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});for(const f of ['index.html','arcade-host.mjs'])await copyFile(f,resolve(dist,f));
@@ -26,6 +26,6 @@ export async function build(){
   for(let offset=0;offset<m.files.length;offset+=8)await Promise.all(m.files.slice(offset,offset+8).map(async f=>{const p=(m.source.basePath==='.'?'':m.source.basePath+'/')+f.path;const b=await get(raw(m.source.repository,m.source.ref,p));if(!verified(b,f))throw Error('Integrity failure '+g.id+'/'+f.path);const dest=resolve(dist,'games',g.id,f.path);await mkdir(dirname(dest),{recursive:true});await writeFile(dest,b)}));
   games.push({id:g.id,title:g.title,slug:g.slug,version:g.version,controls:g.controls,offlineReady:m.offlineReady,source:m.source,entry:'./games/'+g.id+'/'+m.entry});console.log('Verified',g.id,g.title,m.files.length,'files');
  }
- await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Staged',games.length,'games',total,'verified bytes');await buildShowroom(dist);
+ await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Staged',games.length,'games',total,'verified bytes');await buildShowroom(dist,{packageOnly});
 }
-if(import.meta.url===pathToFileURL(resolve(process.argv[1]??'')).href)await build();
+if(import.meta.url===pathToFileURL(resolve(process.argv[1]??'')).href)await build({packageOnly:process.argv.includes('--package-only')});

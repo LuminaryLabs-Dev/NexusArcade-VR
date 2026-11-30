@@ -7,13 +7,13 @@ import {createUniformGridPartition,createFlatWorldSurface} from 'nexusengine/dom
 import {normalizeInputIntent} from 'nexusengine/domains/interaction/input';
 import {analyticShapeIntersection} from 'nexusengine/domains/physics/detection';
 import {createArcadeFocusKit} from '../../Kits/Arcade/focus-kit.mjs';
-import {engineRef,showroomHash,showroomBytes,isWithinRoom,toWorld} from '../../Project/Scenes/scene-contract.mjs';
+import {engineRef,showroomHash,showroomBytes,isWithinRoom,roomOuterRadius} from '../../Project/Scenes/scene-contract.mjs';
 const actorId='showroom-player';
-const start=toWorld([0,-3.4,0]);
-export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEvent}={}){
+export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEvent,start}={}){
  if(typeof loadModel!=='function'||typeof mountModel!=='function')throw Error('Missing browser provider');
+ if(!start||!isWithinRoom(start[0],start[2]))throw Error('Invalid starting position');
  const composition=compositionFor({player:{player:true,identity:true,character:true,camera:true,collider:true}});
- const config={'action-locomotion-kit':{actorId,speed:2.0,sprintSpeed:2.0,gravity:0,groundDrag:0,groundAcceleration:48,start:{x:start[0],y:0,z:start[2]},grounded:true},'world-contact-kit':{bounds:{minX:-6.78,maxX:6.78,minZ:-4.78,maxZ:4.78},groundOffset:0},'lifecycle-progression-kit':{items:[]}};
+ const config={'action-locomotion-kit':{actorId,speed:2.0,sprintSpeed:2.0,gravity:0,groundDrag:0,groundAcceleration:48,start:{x:start[0],y:0,z:start[2]},grounded:true},'world-contact-kit':{bounds:{minX:-roomOuterRadius,maxX:roomOuterRadius,minZ:-roomOuterRadius,maxZ:roomOuterRadius},groundOffset:0},'lifecycle-progression-kit':{items:[]}};
  const kits=composition.plan.order.filter(k=>factories[k.registryId]).map(k=>factories[k.registryId](config[k.registryId]??{}));
  const engine=createEngine({kits:[...kits,...createNetworkDomain(),createSharedMultiplayerKit(),createAssetRegistryKit(),createArcadeFocusKit({cabinetIds:cabinets.map(c=>c.id),publish:onEvent})]});
  const n=engine.n;
@@ -23,7 +23,7 @@ export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEve
  n.character.create({id:actorId,creatureId:'showroom-player-body',status:'active',bindings:{motionActorId:actorId},metadata:{worldId:'arcade-world'}});
  n.player.register({id:actorId,characterId:actorId,controlStatus:'enabled',metadata:{worldId:'arcade-world'}});
  n.asset.registerProvider({id:'showroom-browser-gltf',version:'1',async load(asset,context){const value=await loadModel(asset.source,context.signal);context.updateProgress(1,1,'Decoded source GLB');return {runtimeValue:value,receipt:{bytes:showroomBytes,sha256:showroomHash},metadata:{provider:'Three GLTFLoader'}}}});
- n.asset.registerAsset({id:'showroom-model',type:'model/gltf-binary',version:'R04-LOD1',providerId:'showroom-browser-gltf',contentHash:showroomHash,source:{url:'./assets/showroom-LOD1.glb.gz',sha256:showroomHash,bytes:showroomBytes},cache:{enabled:false}});
+ n.asset.registerAsset({id:'showroom-model',type:'model/gltf-binary',version:'R07-LOD1',providerId:'showroom-browser-gltf',contentHash:showroomHash,source:{url:'./assets/showroom-LOD1.glb.gz',sha256:showroomHash,bytes:showroomBytes},cache:{enabled:false}});
  n.scene.registerScene({id:'showroom',title:'Nexus Arcade Showroom',kind:'studio',hostBinding:'showroom-browser',descriptors:{worldId:'arcade-world',assetId:'showroom-model'}});
  const sceneReceipt=await n.scene.loadScene('showroom',{reload:true,hostBinding:{id:'showroom-browser',canLoad:scene=>scene.id==='showroom',async load(transition){await n.asset.request('showroom-model');const value=n.asset.getValue('showroom-model');if(!value||n.asset.getStatus('showroom-model')!=='ready')throw Error('GLB asset not ready');await mountModel(value);return {mounted:true,sceneId:transition.toSceneId}},async unload(){}}});
  if(!sceneReceipt.accepted||n.scene.getCurrentScene()?.id!=='showroom')throw Error('Engine scene mount rejected');

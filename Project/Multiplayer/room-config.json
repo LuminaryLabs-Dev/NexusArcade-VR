@@ -15,7 +15,7 @@
   "reservationMs": 5000,
   "emptyRoomMs": 60000,
   "sceneId": "showroom",
-  "sceneHash": "132fbd0e83f08ab0aae2738e06cbd0b348e165a88eed6eca73ca35e17087d8e0",
+  "sceneHash": "48519a4a1b3f9c22651560d29ddd0072a890a928dd13707a6f28857b4c74cb18",
   "maxObjects": 128,
   "coordinator": "peer-host-preview",
   "endpoint": null,
