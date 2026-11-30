@@ -1,3 +1,4 @@
+import {arrangeAquarium} from '../Project/Scenes/aquarium-layout.mjs';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
@@ -11,9 +12,12 @@ function archive(relativePath,hash){
  if(sha(readFileSync(path))!==hash)throw Error('Wrong R07 archive bytes: '+relativePath);
  return name=>execFileSync('unzip',['-p',path,name],{maxBuffer:4*1024*1024});
 }
-export function readShowroomData(){
+export function readAuthoredShowroomData(){
  const extract=archive('../Assets/Showroom/Circular/Source/R07-showroom-data.zip',dataArchiveHash);
  return {layout:JSON.parse(extract('showroom-layout.json')),bindings:JSON.parse(extract('showroom-bindings.json'))};
+}
+export function readShowroomData(){
+ const {layout,bindings}=readAuthoredShowroomData();return arrangeAquarium(layout,bindings);
 }
 export function readShowroomAsset(){
  const extract=archive('../Assets/Showroom/Circular/Exports/R07-showroom-runtime-asset.zip',runtimeArchiveHash);

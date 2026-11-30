@@ -1,3 +1,4 @@
+import {consoleHit,createCabinetConsole} from './cabinet-console.mjs';
 const neutral=()=>({x:0,y:0,a:false,b:false,library:false});
 const accepted=new Set(['KeyW','KeyA','KeyS','KeyD','Enter','NumpadEnter','ShiftRight','Escape','KeyL']);
 const keyName=code=>({Space:' ',Enter:'Enter',ShiftRight:'Shift',ShiftLeft:'Shift',Escape:'Escape',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'}[code]??code.replace(/^Key/,'').toLowerCase());
@@ -21,8 +22,9 @@ export function mappedKeys(input,id){
  if(input.a)out.add(p.a);if(input.b)out.add(p.b);
  return out;
 }
-export function createArcadeHost({canvas,screen,status,libraryButton,uiButton}){
+export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
  const storageKey='nexus-arcade-vr:last-game:v1';let games=[],selected=0,mode='loading',active=null,frame=null,previous=neutral(),held=new Set(),ui=false,error='',generation=0,video=null,stream=null,sourceCanvas=null;
+ const consoleView=onBack?createCabinetConsole({artFor}):null;
  const W=screen.canvas.width,H=screen.canvas.height;
  const setStatus=t=>status.textContent=t;
  function remember(){try{localStorage.setItem(storageKey,games[selected]?.id??'')}catch{}}
@@ -31,8 +33,8 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton}){
  function release(){for(const c of held)send('keyup',c);held.clear();previous=neutral()}
  function stopCapture(){if(stream)for(const t of stream.getTracks())t.stop();if(video){video.pause();video.srcObject=null}stream=null;video=null;sourceCanvas=null}
  function closeUI(){if(!ui)return;ui=false;if(frame)frame.classList.remove('original-game');uiButton.textContent='GAME UI';release();focus()}
- function unload(){release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
- function library(){unload();mode=games.length?'library':'loading';error='';setStatus(games.length?'W/S select · Enter launch · L library':'Loading catalog…');focus()}
+ function unload(){consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
+ function library(message=''){unload();mode=games.length?'library':'loading';error=typeof message==='string'?message:'';setStatus(games.length?'W/S select · Enter launch · L library':'Loading catalog…');focus()}
  function pick(index){selected=(index+games.length)%games.length;remember()}
  async function launch(id){
   const n=games.findIndex(g=>g.id===id);if(n<0)return;
@@ -47,7 +49,7 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton}){
     const w=current.contentWindow,d=current.contentDocument;
     if(!d||w.location.origin!==location.origin||!w.location.pathname.startsWith(new URL('./games/'+active.id+'/',location.href).pathname))throw Error('Unexpected game navigation');
     w.addEventListener('keydown',forward,true);w.addEventListener('keyup',forward,true);
-    function forward(e){if(ui||!e.isTrusted||!accepted.has(e.code))return;e.preventDefault();e.stopImmediatePropagation();window.dispatchEvent(new KeyboardEvent(e.type,{code:e.code,key:e.key,bubbles:true,cancelable:true}))}
+    function forward(e){if(onBack&&e.isTrusted&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)onBack();return}if(ui||!e.isTrusted||!accepted.has(e.code))return;e.preventDefault();e.stopImmediatePropagation();window.dispatchEvent(new KeyboardEvent(e.type,{code:e.code,key:e.key,bubbles:true,cancelable:true}))}
     mode='playing';uiButton.disabled=false;setStatus(active.title+' · '+(profiles[active.id]?.note??'Candidate controls · game UI for extra actions'));focus();
    }catch(e){mode='error';error=String(e.message);setStatus(error)}
   });
@@ -60,6 +62,20 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton}){
   if(c.schemaVersion!==1||!Array.isArray(c.games)||!c.games.length)throw Error('Invalid catalog');
   games=c.games;let last;try{last=localStorage.getItem(storageKey)}catch{}const n=games.findIndex(g=>g.id===(last||'NXA-000003'));selected=n<0?0:n;mode='library';setStatus('W/S select · Enter launch · L library');
  }).catch(e=>{mode='error';error=e.message;setStatus(error)});
+ function browse(input){
+  if(mode!=='library')return null;
+  if(input.y<-.2&&previous.y>=-.2)pick(selected-1);
+  if(input.y>.2&&previous.y<=.2)pick(selected+1);
+  const chosen=input.a&&!previous.a?games[selected]?.id:null;
+  previous={...input};return chosen;
+ }
+ function selectLibraryRow(u,v){
+  if(mode!=='library')return null;
+  const hit=consoleHit(u,v,selected,games.length);
+  if(hit?.action==='play')return games[hit.index]?.id;
+  if(hit?.action==='select')pick(hit.index);
+  return null;
+ }
  function tick(input){
   if(ui)return;
   const rising=(k)=>input[k]&&!previous[k];
@@ -86,9 +102,10 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton}){
    screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);return true;
   }catch{return false}
  }
- function paint(){
+ function paint(now=performance.now()){
   screen.fillStyle='#050b16';screen.fillRect(0,0,W,H);
-  if(mode==='playing'&&copyFrame())return;
+  if(mode==='playing'&&copyFrame()){consoleView?.handoff(screen,W,H,now,consoleView.accent(selected));return;}
+  if(consoleView&&games.length){consoleView.paint(screen,W,H,{games,selected,mode:mode==='playing'?'starting':mode,error,now});return;}
   const lw=960,lh=540;screen.save();screen.scale(W/lw,H/lh);
   screen.fillStyle='#66e4f2';screen.font='bold 34px system-ui';screen.fillText('NEXUS ARCADE',36,48);
   screen.font='17px system-ui';screen.fillStyle='#a6bbcf';screen.fillText(mode==='library'?'SELECT A GAME  /  '+games.length+' REGISTERED TITLES':mode.toUpperCase(),36,78);
@@ -96,9 +113,10 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton}){
    const begin=Math.max(0,Math.min(selected-3,games.length-8));
    for(let i=begin;i<Math.min(games.length,begin+8);i++){const y=101+(i-begin)*44;if(i===selected){screen.fillStyle='#173f56';screen.fillRect(26,y-4,lw-52,40);screen.fillStyle='#73edf8'}else screen.fillStyle='#b7cadc';screen.font=(i===selected?'bold ':'')+'25px system-ui';screen.fillText((i===selected?'›  ':'   ')+games[i].title,42,y+24,lw-90)}
    screen.fillStyle='#85a6bd';screen.font='20px system-ui';screen.fillText('W/S OR STICK: SELECT  ·  A: PLAY',36,473);
+   if(onBack)screen.fillText(error||'ESC / LEFT X: LEAVE CABINET',36,505,888);
   }else{screen.fillStyle='#b5c8d7';screen.font='25px system-ui';screen.fillText(active?.title??'Game catalog',36,145,lw-70);screen.font='19px system-ui';screen.fillText(error||'Waiting for live canvas. Desktop: GAME UI for original menus.',36,188,lw-70);screen.fillText('L / left Y: library',36,473)}
   screen.restore();
  }
  window.addEventListener('pagehide',unload);
- return {tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,held:[...held],canvasReady:!!sourceCanvas,error})};
+ return {browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,held:[...held],canvasReady:!!sourceCanvas,error})};
 }
