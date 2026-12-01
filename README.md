@@ -4,7 +4,7 @@ Browser-first 3D arcade showroom and WebXR client for the 15-title Nexus Arcade 
 
 **Canonical GitHub Pages deployment:** [https://luminarylabs-dev.github.io/NexusArcade-VR/](https://luminarylabs-dev.github.io/NexusArcade-VR/)
 
-The default root entry (`index.html` / `showroom.html`) is the R06 15-cabinet showroom. `cabinet.html` is retained as the older R03 single-cabinet fallback; it is not the default release experience.
+The public root and `showroom.html` both open the outdoor rooftop arcade. The rooftop has a central aquarium, 16 playable cabinet stations, and a skyline with 25 distinct building models. Every station uses the shared 15-title library. No route flag is needed. `cabinet.html` opens a standalone cabinet, not a second showroom.
 
 ## Runtime and asset pipeline
 
@@ -33,20 +33,20 @@ The build reads the pinned [NexusArcade-Games registry](https://github.com/Lumin
 ### WebXR
 
 - Requires a browser that supports `immersive-vr` and the `local-floor` feature.
-- Head tracking controls the view; the left thumbstick moves around the showroom.
+- Head tracking controls the view; the left thumbstick moves around the rooftop.
 - Point a controller at a nearby cabinet and pull its trigger to engage. While engaged, the left thumbstick maps to the game's joystick, right A/B map to the game's A/B actions, and left X releases the cabinet.
 - Controller rays can send pointer input to the cabinet screen. The desktop **GAMES** directory is not an in-world VR menu; VR selection uses the physical cabinet layout.
 - `?offline=1` bypasses shared-room connection and starts solo mode. Use it before entering VR if the shared-room service is unavailable; the reconnect/solo buttons are desktop UI.
 
 The WebXR code path is implemented, but no physical headset session, controller-ergonomics review or native OpenXR qualification is claimed.
 
-## R06 multiplayer preview
+## Rooftop multiplayer
 
-R06 adds automatic sequential rooms with a capacity of 16 members, including the peer-host browser, shared avatar state, cabinet occupancy and exclusive cabinet engagement. The deployed configuration is `peer-host-preview` with `peerjs-cloud-preview` signaling and `endpoint: null`.
+The rooftop uses automatic sequential rooms with a capacity of 16 members, including the peer-host browser, shared avatar state, cabinet occupancy and exclusive cabinet engagement. The deployed configuration is `peer-host-preview` with `peerjs-cloud-preview` signaling and `endpoint: null`.
 
 A managed HTTPS coordinator can be selected with `NEXUS_ROOM_ENDPOINT`; `Services/RoomCoordinator/start.mjs` is the service entrypoint, but no managed coordinator endpoint is deployed for the Pages site. The current preview therefore has browser-hosted room authority. If that host is lost, the room is fenced; seamless peer-host migration, trusted accounts, a durable hosted room service and a separately operated TURN service are not claimed.
 
-The 17-client and two-showroom browser proofs use a local PeerServer with actual PeerJS/WebRTC transport. They validate the peer gateway and cabinet authority path, not public PeerJS Cloud reachability or cross-WAN/NAT behavior. See [Validation/Multiplayer/README.md](Validation/Multiplayer/README.md) and the [R06 Pages qualification record](Validation/R06-pages-qualification.md).
+The earlier 17-client proof and rooftop two-client checks used PeerJS/WebRTC with controlled signaling or relay infrastructure. They validate the peer gateway and cabinet authority path, not public PeerJS Cloud reachability or cross-WAN/NAT behavior. See [Validation/Multiplayer/README.md](Validation/Multiplayer/README.md) and the [R06 Pages qualification record](Validation/R06-pages-qualification.md).
 
 ## Build and verification
 
@@ -60,11 +60,11 @@ node scripts/smoke.mjs
 
 `node scripts/build.mjs` creates `dist/` from the pinned engine, kit and game sources. `node scripts/smoke.mjs` requires Playwright and a staged `dist/`; it runs the browser showroom, representative game-input and local PeerJS/WebRTC checks. There is no root npm package manifest; use the direct Node commands above.
 
-The single GitHub Pages workflow is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). A push to `main` runs contract tests, builds and browser qualification before deploying the Pages artifact to the canonical URL above.
+The existing GitHub Pages workflow is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It packages the site on pushes to `main` and publishes `dist/`; qualification is a separate step before pushing. Match `showroom-build.json` to the release commit, then open the ordinary Pages entry point and launch and exit a cabinet.
 
 ## Validation boundaries
 
-- All 15 game entry pages are staged; the R06 browser run reported canvas readiness for all 15.
+- The 15 game entry pages are staged independently of the 16 cabinet stations. Cutover checks covered launching and leaving a session from each station, not completing every game.
 - Bumble Beez is the representative full gameplay/input qualification. The other titles have canvas-load evidence, not complete per-title control, save or progression certification.
 - The registry currently marks Knockout Circuit, The Long Haul and Stormbound: Shelter Run as `offlineReady: false`.
 - Game-owned browser storage is retained where each title supports it; universal cross-title save-state support is not claimed.
