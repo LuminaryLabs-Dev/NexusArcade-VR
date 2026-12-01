@@ -9,11 +9,11 @@ import {analyticShapeIntersection} from 'nexusengine/domains/physics/detection';
 import {createArcadeFocusKit} from '../../Kits/Arcade/focus-kit.mjs';
 import {engineRef,showroomHash,showroomBytes,isWithinRoom,roomOuterRadius} from '../../Project/Scenes/scene-contract.mjs';
 const actorId='showroom-player';
-export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEvent,start}={}){
+export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEvent,start,walkable=isWithinRoom,worldLimit=roomOuterRadius}={}){
  if(typeof loadModel!=='function'||typeof mountModel!=='function')throw Error('Missing browser provider');
- if(!start||!isWithinRoom(start[0],start[2]))throw Error('Invalid starting position');
+ if(!start||!walkable(start[0],start[2]))throw Error('Invalid starting position');
  const composition=compositionFor({player:{player:true,identity:true,character:true,camera:true,collider:true}});
- const config={'action-locomotion-kit':{actorId,speed:2.0,sprintSpeed:2.0,gravity:0,groundDrag:0,groundAcceleration:48,start:{x:start[0],y:0,z:start[2]},grounded:true},'world-contact-kit':{bounds:{minX:-roomOuterRadius,maxX:roomOuterRadius,minZ:-roomOuterRadius,maxZ:roomOuterRadius},groundOffset:0},'lifecycle-progression-kit':{items:[]}};
+ const config={'action-locomotion-kit':{actorId,speed:2.0,sprintSpeed:2.0,gravity:0,groundDrag:0,groundAcceleration:48,start:{x:start[0],y:0,z:start[2]},grounded:true},'world-contact-kit':{bounds:{minX:-worldLimit,maxX:worldLimit,minZ:-worldLimit,maxZ:worldLimit},groundOffset:0},'lifecycle-progression-kit':{items:[]}};
  const kits=composition.plan.order.filter(k=>factories[k.registryId]).map(k=>factories[k.registryId](config[k.registryId]??{}));
  const engine=createEngine({kits:[...kits,...createNetworkDomain(),createSharedMultiplayerKit(),createAssetRegistryKit(),createArcadeFocusKit({cabinetIds:cabinets.map(c=>c.id),publish:onEvent})]});
  const n=engine.n;
@@ -30,7 +30,7 @@ export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEve
  let operation=0,position=[...start];const radius=.22;
  function overlaps(point,obstacle){return analyticShapeIntersection({shapeA:{id:'player-collider',type:'sphere',radius},poseA:{position:[point[0],.65,point[2]]},shapeB:{id:obstacle.id,type:'box',halfExtents:obstacle.halfExtents},poseB:{position:obstacle.center}})?.intersects===true}
  function setPosition(p){position=[p[0],0,p[2]];n.actionLocomotion.update({position:{x:position[0],y:0,z:position[2]},velocity:{x:0,y:0,z:0},grounded:true});return [...position]}
- function blocked(p,obstacles){return !isWithinRoom(p[0],p[2],radius)||obstacles.some(o=>overlaps(p,o))}
+ function blocked(p,obstacles){return !walkable(p[0],p[2],radius)||obstacles.some(o=>overlaps(p,o))}
  function walk(dt,x,z,obstacles){const step=Number.isFinite(dt)?Math.max(0,Math.min(dt,.05)):0;if(step===0)return [...position];const intent=normalizeInputIntent({x,y:z});if(n.player.get(actorId)?.controlStatus!=='enabled')return [...position];const f=n.actionLocomotion.step({operationId:'showroom-move-'+(++operation),delta:step,input:{x:intent.x,z:intent.y,jump:false},contact:{grounded:true,groundHeight:0}}).result;const q=[f.position.x,0,f.position.z];if(blocked(q,obstacles)){const px=[q[0],0,position[2]],pz=[position[0],0,q[2]];return setPosition(!blocked(px,obstacles)?px:!blocked(pz,obstacles)?pz:position)}position=q;return [...position]}
  function setEngaged(value){if(value){n.player.disableControl(actorId);setPosition(position)}else n.player.enableControl(actorId)}
  const controller=n.camera.smoothing;controller.createController({id:'showroom-camera'});

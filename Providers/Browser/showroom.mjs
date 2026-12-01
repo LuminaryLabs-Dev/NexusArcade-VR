@@ -1,4 +1,8 @@
-import {detailCabinet,detailRoom} from './aquarium-art.mjs';
+import {roofSkyFar} from './skyline-basin.mjs';
+import {buildRooftop} from './rooftop-art.mjs';
+import {layoutRooftop,onRoof,roofSpawn,roofRadius,roofCabinetScale} from '../../Project/Scenes/rooftop-layout.mjs';
+import {createCabinetLods} from './cabinet-lod.mjs';
+import {detailCabinet} from './aquarium-art.mjs';
 import * as THREE from 'three';
 import {Peer} from 'peerjs';
 import {connectShowroom} from '../../Kits/Multiplayer/showroom-bridge.mjs';
@@ -6,7 +10,45 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createArcadeHost} from '../../arcade-host.mjs';
 import {createShowroomRuntime} from './engine-runtime.mjs';
-import {validateBindings,resolvePlayerSpawns,showroomHash,showroomBytes,compressedHash,compressedBytes,isWithinRoom,isNearCabinet,keyboardActions,joystickActions,zeroActions} from '../../Project/Scenes/scene-contract.mjs';
+import {validateBindings,showroomHash,showroomBytes,compressedHash,compressedBytes,isNearCabinet,keyboardActions,joystickActions,zeroActions} from '../../Project/Scenes/scene-contract.mjs';
+const walkable=onRoof;
+const roofQA=new URLSearchParams(location.search).get('roofQA')==='1';
+let proofCamera=null,roofMetrics=null;
+function convexFootprint(points){
+ const pts=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const half=seq=>{
+  const out=[];for(const p of seq){while(out.length>=2&&cross(out.at(-2),out.at(-1),p)<=1e-10)out.pop();out.push(p);}
+  out.pop();return out;
+ };
+ return half(pts).concat(half(pts.reverse()));
+}
+// Measure the visible hero meshes, before static batching and before LOD substitution.
+function roofGeometry(cabinet){
+ const v=new THREE.Vector3(),pts=[];let best=Infinity,point=null;
+ const update=(x,z)=>{const r=Math.hypot(x,z);if(r<best){best=r;point=[x,z]}};
+ cabinet.traverse(o=>{
+  if(!o.isMesh||!o.visible)return;
+  const p=o.geometry.getAttribute('position'),idx=o.geometry.index,buffer=[];
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const p2=[v.x,v.z];buffer.push(p2);pts.push(p2);}
+  for(let i=0;i<(idx?.count??buffer.length);i+=3){
+   const a=buffer[idx?idx.getX(i):i],b=buffer[idx?idx.getX(i+1):i+1],c=buffer[idx?idx.getX(i+2):i+2];
+   for(const [u,w] of [[a,b],[b,c],[c,a]]){
+    const dx=w[0]-u[0],dz=w[1]-u[1],den=dx*dx+dz*dz;
+    const t=den?Math.max(0,Math.min(1,-(u[0]*dx+u[1]*dz)/den)):0;
+    update(u[0]+t*dx,u[1]+t*dz);
+   }
+  }
+ });
+ const world=new THREE.Box3().setFromObject(cabinet,true);
+ return {point,radius:best,hull:convexFootprint(pts),scale:cabinet.scale.toArray(),height:world.max.y-world.min.y};
+}
+function outerRadius(items){
+ const v=new THREE.Vector3();let r=0;
+ for(const o of items){const p=o.geometry.getAttribute('position');
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);r=Math.max(r,Math.hypot(v.x,v.z));}}
+ return r;
+}
 const $=s=>document.querySelector(s),canvas=$('#world'),status=$('#status'),hint=$('#hint'),loading=$('#loading'),engageButton=$('#engage'),directory=$('#directory'),directoryButton=$('#directory-button'),gameUI=$('#gameui'),xrButton=$('#xr');
 const keys=new Set(),accepted=new Set(['KeyW','KeyA','KeyS','KeyD','Enter','NumpadEnter','ShiftRight','Escape']);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -18,14 +60,14 @@ function netStatus(state,message){netState=state;netLabel.textContent=message;so
 function applyRemote(avatars){const wanted=new Set(avatars.map(a=>a.id));for(const [id,mesh] of remoteAvatars)if(!wanted.has(id)){scene.remove(mesh);mesh.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});remoteAvatars.delete(id)}for(const a of avatars){const state=a.state;if(!state||!Array.isArray(state.position))continue;let mesh=remoteAvatars.get(a.id);if(!mesh){mesh=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.65,4,8),new THREE.MeshStandardMaterial({color:0x6f8da0}));body.position.y=.85;mesh.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),new THREE.MeshStandardMaterial({color:0xd9ae76}));head.position.y=1.55;mesh.add(head);mesh.userData.head=head;mesh.userData.hands=['left','right'].map(()=>{const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshStandardMaterial({color:0xd9ae76}));mesh.add(hand);return hand});scene.add(mesh);remoteAvatars.set(a.id,mesh)}mesh.position.fromArray(state.position);mesh.quaternion.fromArray(state.rotation);const local=v=>vec(v).sub(mesh.position).applyQuaternion(mesh.quaternion.clone().invert());const head=mesh.userData.head;head.position.copy(state.headPosition?.some(v=>v!==0)?local(state.headPosition):new THREE.Vector3(0,1.55,0));if(state.headRotation)head.quaternion.copy(mesh.quaternion.clone().invert().multiply(new THREE.Quaternion(...state.headRotation)));mesh.userData.hands.forEach((hand,i)=>{const key=i===0?'leftHandPosition':'rightHandPosition';hand.visible=state.xr===true&&state[key]?.some(v=>v!==0);if(hand.visible)hand.position.copy(local(state[key]));});}}
 function applyOccupancy(records){const next=new Set(records.filter(r=>r.owner&&!r.local).map(r=>r.id));const changed=next.size!==occupied.size||[...next].some(id=>!occupied.has(id));occupied.clear();for(const id of next)occupied.add(id);for(const entry of records){const model=models.get(entry.id);if(model&&model!==active){const bits=entry.controls.buttons;animateModel(model,{x:entry.controls.joystick[0],y:entry.controls.joystick[1],a:!!(bits&1),b:!!(bits&2),xButton:!!(bits&4),yButton:!!(bits&8)})}}if(changed&&ready){for(const c of cabinets){const b=document.querySelector('[data-game="'+c.id+'"]');if(b)b.textContent=c.title+(occupied.has(c.id)?' · occupied':'');}syncUI();}}
 function netLost(reason){engageGeneration++;if(active)release('network-authority-lost');applyRemote([]);applyOccupancy([]);for(const m of models.values())if(m!==active)animateModel(m);netStatus('failed','Room interrupted · '+reason);}
-async function startNetwork(){if(new URLSearchParams(location.search).get('offline')==='1'){netStatus('solo','Solo mode');return;}netStatus('connecting','Finding shared arcade room…');try{const configuration=await json('./multiplayer-config.json');const joined=await connectShowroom({service:runtime.engine.n.sharedMultiplayer,configuration,Peer,cabinets,spawnPosition,onStatus:message=>{if(netState!=='failed'&&netState!=='solo')netLabel.textContent=message;},onOccupancy:applyOccupancy,onRemoteState:applyRemote,onLost:netLost});if(networkClosed||netState==='failed'||netState==='solo'){await joined?.close().catch(()=>{});return;}if(!joined)throw Error('Networking disabled');multiplayer=joined;const s=joined.state();netStatus('joined',`Room ${String(s.room.index).padStart(4,'0')} · ${s.room.count}/16 · peer-host preview`);}catch(e){if(!networkClosed&&netState!=='solo')netLost(String(e.message??e));}}
+async function startNetwork(){if(new URLSearchParams(location.search).get('offline')==='1'){netStatus('solo','Solo mode');return;}netStatus('connecting','Finding shared arcade room…');try{const configuration=await json('./multiplayer-config.json');const joined=await connectShowroom({service:runtime.engine.n.sharedMultiplayer,configuration,Peer,cabinets,spawnPosition,isWalkable:onRoof,onStatus:message=>{if(netState!=='failed'&&netState!=='solo')netLabel.textContent=message;},onOccupancy:applyOccupancy,onRemoteState:applyRemote,onLost:netLost});if(networkClosed||netState==='failed'||netState==='solo'){await joined?.close().catch(()=>{});return;}if(!joined)throw Error('Networking disabled');multiplayer=joined;const s=joined.state();netStatus('joined',`Room ${String(s.room.index).padStart(4,'0')} · ${s.room.count}/16`);}catch(e){if(!networkClosed&&netState!=='solo')netLost(String(e.message??e));}}
 soloButton.onclick=()=>{const old=multiplayer;multiplayer=null;void old?.close().catch(()=>{});applyRemote([]);applyOccupancy([]);netStatus('solo','Solo mode · multiplayer unavailable');};retryButton.onclick=()=>location.reload();
 const screenCanvas=document.createElement('canvas');screenCanvas.width=1920;screenCanvas.height=1080;
 const screen=screenCanvas.getContext('2d',{alpha:false});
 const liveTexture=new THREE.CanvasTexture(screenCanvas);liveTexture.colorSpace=THREE.SRGBColorSpace;liveTexture.flipY=false;liveTexture.generateMipmaps=false;liveTexture.minFilter=THREE.LinearFilter;liveTexture.magFilter=THREE.LinearFilter;
 const liveMaterial=new THREE.MeshBasicMaterial({map:liveTexture,toneMapped:false});
 const forward=new THREE.Vector3(),right=new THREE.Vector3(),lookTarget=new THREE.Vector3();
-const ray=new THREE.Ray();const xrPointers=new Set(),cabinetArt=new Map();
+const ray=new THREE.Ray(),lodEye=new THREE.Vector3();let forcedLod=null;const xrPointers=new Set(),cabinetArt=new Map();
 function fail(e){error=String(e?.message??e);$('#load-detail').textContent=error;loading.hidden=false;status.textContent='Showroom unavailable';console.error(e)}
 async function json(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('Cannot load '+url);return r.json()}
 async function digest(bytes){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -39,24 +81,47 @@ function named(gltf,root,name){let found=null;root.traverse(o=>{if(originalName(
 function prefix(gltf,root,name){let found=null;root.traverse(o=>{if(originalName(gltf,o).startsWith(name)){if(found)throw Error('Duplicate imported control '+name);found=o}});return found}
 function addObstacle(root,id){const box=new THREE.Box3().setFromObject(root);if(box.isEmpty())throw Error('Invalid collision bounds '+id);obstacles.push({id,center:box.getCenter(new THREE.Vector3()).toArray(),halfExtents:box.getSize(new THREE.Vector3()).multiplyScalar(.5).toArray()});return box}
 function materialMatches(mesh,name){return mesh.isMesh&&[mesh.material].flat().some(m=>m?.name===name)}
-function mergeStatic(root,dynamic){
+function mergeStatic(root,dynamic,target=scene){
  // Preserve the accepted scene's exact vertices, UVs and materials. Only combine
  // compatible static draw submissions. Dynamic screen and controls stay separate.
- const groups=new Map();let before=0,merged=0;root.updateMatrixWorld(true);
- root.traverse(o=>{if(!o.isMesh||!o.visible)return;before++;if(dynamic.has(o)||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent||o.geometry.morphAttributes.position?.length)return;const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().map(k=>k+':'+g.attributes[k].itemSize+':'+g.attributes[k].array.constructor.name+':'+g.attributes[k].normalized).join(',')+'|'+Boolean(g.index);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
- for(const items of groups.values()){if(items.length<2)continue;const parts=items.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld));let combined;try{combined=mergeGeometries(parts,false)}catch{}for(const p of parts)p.dispose();if(!combined)continue;const mesh=new THREE.Mesh(combined,items[0].material);mesh.name='StaticBatch_'+merged;mesh.castShadow=false;mesh.receiveShadow=false;scene.add(mesh);for(const item of items)item.removeFromParent();merged+=items.length-1;}
+ const groups=new Map();let before=0,merged=0;root.updateMatrixWorld(true);target.updateMatrixWorld(true);const inverse=target.matrixWorld.clone().invert();
+ root.traverse(o=>{if(!o.isMesh)return;for(let node=o;node;node=node.parent)if(!node.visible)return;before++;if(dynamic.has(o)||o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent||o.geometry.morphAttributes.position?.length)return;const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().map(k=>k+':'+g.attributes[k].itemSize+':'+g.attributes[k].array.constructor.name+':'+g.attributes[k].normalized).join(',')+'|'+Boolean(g.index);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
+ for(const items of groups.values()){if(items.length<2)continue;const parts=items.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));let combined;try{combined=mergeGeometries(parts,false)}catch{}for(const p of parts)p.dispose();if(!combined)continue;const mesh=new THREE.Mesh(combined,items[0].material);mesh.name='StaticBatch_'+merged;mesh.castShadow=false;mesh.receiveShadow=false;target.add(mesh);for(const item of items)item.removeFromParent();merged+=items.length-1;}
  return {originalMeshes:before,mergedDrawsSaved:merged,remainingMeshes:before-merged};
 }
 async function mountModel(gltf){
  const root=gltf.scene;root.updateMatrixWorld(true);scene.add(root);const dynamic=new Set();
- const original=n=>named(gltf,root,n);
- const lounge=[];root.traverse(o=>{if(/^Outer(LoungeBack|LoungeSeat|SocialTable)_/.test(originalName(gltf,o)))lounge.push(o)});
- // The back row occupies the former loose lounge ring; keep the aisles open.
- for(const prop of lounge)prop.removeFromParent();
- roomFinish=detailRoom(root,original,cabinets);
+ const original=n=>named(gltf,root,n);const lodBatches=[];
+ {
+  original('NexusArcadeCircularRoom')?.removeFromParent();
+  original('NexusArcadeWordmark.001')?.removeFromParent();
+  for(const c of cabinets.filter(c=>c.copyFrom)){
+   const source=original(c.copyFrom);if(!source)throw Error('Missing shared-library cabinet model');
+   const clone=source.clone(true);
+   const map=(a,b)=>{
+    const association=gltf.parser.associations.get(a);
+    if(association)gltf.parser.associations.set(b,association);
+    a.children.forEach((child,i)=>map(child,b.children[i]));
+   };
+   map(source,clone);gltf.parser.associations.delete(clone);
+   clone.name=c.cabinetNode;root.add(clone);
+  }
+  const eligible=new Set(cabinets.map(c=>c.cabinetNode));
+  for(const o of [...root.children])if(/^Cabinet_NXA-/.test(originalName(gltf,o))&&!eligible.has(originalName(gltf,o)))o.removeFromParent();
+  roomFinish=buildRooftop(root,original,cabinets,{addObstacle,dynamic});
+  if(roofQA){
+   root.updateMatrixWorld(true);
+   roofMetrics={tankRadius:outerRadius([original('AquariumStonePlinth'),...roomFinish.tankFittings]),cabinets:[]};
+  }
+ }
  for(const c of cabinets){const cabinet=named(gltf,root,c.cabinetNode);if(!cabinet)throw Error('Missing cabinet '+c.id);
   cabinet.position.fromArray(c.position);cabinet.rotation.set(0,c.rotation,0);
+  cabinet.scale.multiplyScalar(roofCabinetScale);
   detailCabinet(cabinet);cabinet.updateMatrixWorld(true);
+  if(roofMetrics){
+   const m=roofGeometry(cabinet);
+   roofMetrics.cabinets.push({id:c.id,...m,clearance:m.radius-roofMetrics.tankRadius});
+  }
   const halo=original('CabinetFloorHalo_'+c.id),mark=original('CabinetApproachMarker_'+c.id);
   if(halo)halo.position.set(c.position[0],halo.position.y,c.position[2]);
   if(mark){mark.position.set(c.anchor[0],mark.position.y,c.anchor[2]);mark.rotation.set(0,c.rotation,0);}
@@ -67,10 +132,15 @@ async function mountModel(gltf){
   const marquee=prefix(gltf,cabinet,'MarqueeArtwork.');
   const art=marquee?.material?.map?.image??marquee?.material?.emissiveMap?.image;
   if(art)cabinetArt.set(c.id,art);
-  models.set(c.id,{c,cabinet,display,attract:display.material,tilt,buttons,bounds,center,front:vec(c.anchor).sub(vec(c.position)).setY(0).normalize()});
+  let side=null;
+  cabinet.traverse(o=>{if(!side&&materialMatches(o,c.id+' side'))side=o.material?.map?.image??null;});
+  lodBatches.push(mergeStatic(cabinet,dynamic,cabinet));
+  cabinet.traverse(o=>{if(o.isMesh)dynamic.add(o)});
+  const lod=createCabinetLods(cabinet,{marquee:art,display:display.material?.map?.image??display.material?.emissiveMap?.image,side});
+  models.set(c.id,{c,cabinet,display,lod,attract:display.material,tilt,buttons,bounds,center,front:vec(c.anchor).sub(vec(c.position)).setY(0).normalize()});
  }
  for(const o of root.children){const name=originalName(gltf,o);if(/^(Stool_|Lounge bench|Lounge table|Planter|Reception|Queue barrier|Alcove_|Open entrance door)/.test(name))addObstacle(o,'obstacle-'+obstacles.length)}
- geometryStats=mergeStatic(root,dynamic);if(models.size!==15)throw Error('Not all cabinet bindings resolved');
+ geometryStats={...mergeStatic(root,dynamic),cabinetBatches:lodBatches.reduce((n,m)=>n+m.mergedDrawsSaved,0)};if(models.size!==cabinets.length)throw Error('Not all cabinet bindings resolved');
 }
 function animateModel(m,a=zeroActions()){if(!m)return;m.tilt.rotation.x=a.y*.20;m.tilt.rotation.z=-a.x*.20;for(const [k,v] of Object.entries(m.buttons)){v.cap.position.copy(v.home);if(a[k])v.cap.position.y-=.0045}}
 function cameraLookAt(point){const d=vec(point).sub(camera.getWorldPosition(new THREE.Vector3()));yaw=Math.atan2(-d.x,-d.z);pitch=Math.atan2(d.y,Math.hypot(d.x,d.z));camera.rotation.set(pitch,yaw,0,'YXZ')}
@@ -80,7 +150,7 @@ function syncUI(){
  engageButton.disabled=!ready||engagePending||(!active&&(!['joined','solo'].includes(netState)||!selected||occupied.has(selected.c.id)||!isNearCabinet(runtime.position(),selected.c)));
  engageButton.textContent=active?(phase==='library'?'LEAVE CABINET':'BACK TO LIBRARY'):'OPEN CABINET';
  engageButton.setAttribute('aria-pressed',String(Boolean(active)));
- if(!active&&ready){hint.textContent='WASD walk · drag to look · click nearby cabinet';status.textContent=m?'Cabinet '+(cabinets.indexOf(m.c)+1)+' · all games available':'Explore the showroom · 15 cabinets'}
+ if(!active&&ready){hint.textContent='WASD walk · drag to look · click nearby cabinet';status.textContent=m?'Cabinet '+(cabinets.indexOf(m.c)+1)+' · all games available':'Open rooftop · '+cabinets.length+' cabinets'}
  else if(phase==='library'){hint.textContent='W/S browse · Enter play · Esc leave cabinet';status.textContent=launchError||'Choose a game on the cabinet screen'}
  else if(active)hint.textContent='WASD joystick · Enter A · Right Shift B · Esc back to library · Scroll zoom';
 }
@@ -102,7 +172,7 @@ function engage(m){if(!ready||active||engagePending||!m||occupied.has(m.c.id)||!
 function engageLocal(m){if(!ready||active||!m||!isNearCabinet(runtime.position(),m.c)||host.state().count!==15)return false;selected=m;runtime.focus.engage(m.c.id,{selected:true,inRange:true,library:true});runtime.setEngaged(true);active=m;m.display.material=liveMaterial;host.library();if(!session){cameraLookAt(m.center.toArray());camera.fov=32;camera.updateProjectionMatrix()}syncUI();canvas.focus({preventScroll:true});return true}
 function selectRay(origin,direction){ray.set(origin,direction);let best=null,dist=Infinity;for(const m of models.values()){const hit=ray.intersectBox(m.bounds,new THREE.Vector3());if(!hit)continue;const d=hit.distanceTo(origin);if(d<dist){best=m;dist=d}}return best&&isNearCabinet(runtime.position(),best.c)&&dist<2.5?best:null}
 function clickCabinet(clientX,clientY){const bounds=canvas.getBoundingClientRect();const p=new THREE.Vector2((clientX-bounds.left)/bounds.width*2-1,1-(clientY-bounds.top)/bounds.height*2),r=new THREE.Raycaster();r.setFromCamera(p,camera);const m=selectRay(r.ray.origin,r.ray.direction);if(m&&choose(m))engage(m);}
-function approach(m){if(session||active)return;const p=vec(m.c.anchor).addScaledVector(m.front,.15);if(!isWithinRoom(p.x,p.z))return;const newPosition=runtime.setPosition(p.toArray());rig.position.fromArray(newPosition);cameraLookAt(m.center.toArray());choose(m);directory.hidden=true;directoryButton.setAttribute('aria-expanded','false');canvas.focus({preventScroll:true})}
+function approach(m){if(session||active)return;const p=vec(m.c.anchor).addScaledVector(m.front,.15);if(!walkable(p.x,p.z)||!runtime.canStand(p.x,p.z,obstacles))return;const newPosition=runtime.setPosition(p.toArray());rig.position.fromArray(newPosition);cameraLookAt(m.center.toArray());choose(m);directory.hidden=true;directoryButton.setAttribute('aria-expanded','false');canvas.focus({preventScroll:true})}
 function directoryToggle(){if(active)release('directory');directory.hidden=!directory.hidden;directoryButton.setAttribute('aria-expanded',String(!directory.hidden))}
 function sendScreenPointer(origin,direction,type){if(!active)return;const r=new THREE.Raycaster(origin,direction,0,3);const hit=r.intersectObject(active.display,true)[0];if(!hit?.uv)return;const phase=runtime.focus.snapshot().phase;if(phase==='library'){if(type==='pointerdown')play(host.selectLibraryRow(hit.uv.x,hit.uv.y));return}if(phase!=='playing')return;const f=host.frame();if(!f?.contentDocument)return;const d=f.contentDocument,w=f.contentWindow,c=[...d.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(!c)return;const rect=c.getBoundingClientRect(),clientX=rect.left+hit.uv.x*rect.width,clientY=rect.top+hit.uv.y*rect.height;const target=d.elementFromPoint(clientX,clientY)||c;try{target.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true,clientX,clientY,button:0,buttons:type==='pointerup'?0:1}));if(type==='pointerdown')target.dispatchEvent(new w.MouseEvent('mousedown',{bubbles:true,clientX,clientY,button:0,buttons:1}));if(type==='pointerup')target.dispatchEvent(new w.MouseEvent('click',{bubbles:true,clientX,clientY,button:0}))}catch{}}
 function inputs(){if(session){const v=joystickActions(session.inputSources);if(v.release&&!lastXRRelease&&active)back();lastXRRelease=v.release;return v.actions}return keyboardActions(keys)}
@@ -115,14 +185,17 @@ function update(t){if(!runtime||!ready)return;const dt=lastFrame?Math.min(.05,Ma
  if(multiplayer&&netState==='joined'){const view=session?renderer.xr.getCamera(camera):camera;const pose={position:runtime.position(),rotation:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw).toArray(),headPosition:view.getWorldPosition(new THREE.Vector3()).toArray(),headRotation:view.getWorldQuaternion(new THREE.Quaternion()).toArray(),xr:!!session};for(let i=0;i<2;i++){const g=renderer.xr.getController(i),src=session?.inputSources?.[i];if(src?.handedness==='left'||src?.handedness==='right'){const hand=src.handedness;pose[hand+'HandPosition']=g.getWorldPosition(new THREE.Vector3()).toArray();pose[hand+'HandRotation']=g.getWorldQuaternion(new THREE.Quaternion()).toArray()}}const action=routed.target==='cabinet'?routed.actions:zeroActions();multiplayer.frame(t,pose,active?{x:action.x,y:action.y,buttons:Number(action.a)+2*Number(action.b)+4*Number(action.xButton)+8*Number(action.yButton)}:null)}
  runtime.tick(dt);
  if(!session){const eye=camera.getWorldPosition(new THREE.Vector3()),target=eye.clone().add(camera.getWorldDirection(forward));runtime.cameraPose(eye.toArray(),target.toArray(),camera.fov)}
- roomFinish?.update(t);renderer.render(scene,camera);renderStats={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame:frameCount};
+ const view=session?renderer.xr.getCamera(camera):camera;(proofCamera??view).getWorldPosition(lodEye);
+ for(const m of models.values())m.lod.update(lodEye.distanceTo(m.center),m===active,forcedLod);
+ roomFinish?.update(t,proofCamera??view);renderer.render(scene,proofCamera??camera);renderStats={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame:frameCount};
 }
 function resize(){if(!renderer||session)return;const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5,2560/Math.max(1,w),1440/Math.max(1,h)));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 async function startXR(){if(!ready||!navigator.xr||session)return;release('enter-xr');resetInput();try{const xr=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor'],optionalFeatures:['bounded-floor']});session=xr;xr.addEventListener('end',()=>{release('xr-end');session=null;lastXRRelease=false;camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.rotation.set(0,0,0);resetInput();resize();syncUI()},{once:true});xr.addEventListener('visibilitychange',()=>{if(xr.visibilityState!=='visible'){release('xr-visibility');resetInput()}});camera.position.set(0,0,0);camera.rotation.set(0,0,0);rig.rotation.y=yaw;renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(xr);directory.hidden=true;status.textContent='WebXR · point and trigger to engage · left X to leave'}catch(e){status.textContent='VR unavailable: '+e.message;if(session)await session.end().catch(()=>{});session=null;camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.rotation.set(0,0,0);resize()}}
-async function start(){const [layout,bindings,catalog]=await Promise.all([json('./showroom-layout.json'),json('./showroom-bindings.json'),json('./catalog.json')]);cabinets=validateBindings(layout,bindings,catalog);spawnPosition=resolvePlayerSpawns(layout,bindings)[0].position;
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:false});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.xr.enabled=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x11151b);rig=new THREE.Group();camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.025,50);camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.add(camera);scene.add(rig);
- scene.add(new THREE.HemisphereLight(0xd3e6ef,0x807365,1.72));const fill=new THREE.DirectionalLight(0xfde1b1,2.45);fill.position.set(0,5,4);scene.add(fill);for(const x of [-4,0,4]){const l=new THREE.PointLight(0xffd7a3,26,8,2);l.position.set(x,2.9,-1);scene.add(l)}
- host=createArcadeHost({canvas,screen,status,libraryButton:$('#library'),uiButton:gameUI,onBack:back,artFor:id=>cabinetArt.get(id)});runtime=await createShowroomRuntime(cabinets,{loadModel,mountModel,start:spawnPosition});rig.position.fromArray(runtime.position());
+async function start(){const [layout,bindings,catalog]=await Promise.all([json('./showroom-layout.json'),json('./showroom-bindings.json'),json('./catalog.json')]);cabinets=layoutRooftop(validateBindings(layout,bindings,catalog));spawnPosition=roofSpawn;
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:false});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.xr.enabled=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x11151b);rig=new THREE.Group();camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.025,roofSkyFar);camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.add(camera);scene.add(rig);
+ document.querySelector('header small').textContent='ROOFTOP ARCADE';
+ scene.add(new THREE.HemisphereLight(0xa5c1f5,0x73747e,2.32));const fill=new THREE.DirectionalLight(0xffd0a4,2.07);fill.position.set(-21,16,-14);scene.add(fill);for(const x of [-4,0,4]){const l=new THREE.PointLight(0xffd7a3,26,8,2);l.position.set(x,2.9,-1);scene.add(l)}
+ host=createArcadeHost({canvas,screen,status,libraryButton:$('#library'),uiButton:gameUI,onBack:back,artFor:id=>cabinetArt.get(id)});runtime=await createShowroomRuntime(cabinets,{loadModel,mountModel,start:spawnPosition,walkable,worldLimit:roofRadius});rig.position.fromArray(runtime.position());
  for(const c of cabinets){const button=document.createElement('button');button.textContent=c.title;button.dataset.game=c.id;button.onclick=()=>approach(models.get(c.id));$('#game-list').append(button)}
  for(let i=0;i<2;i++){const c=renderer.xr.getController(i);rig.add(c);c.addEventListener('selectstart',()=>{const o=c.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(0,0,-1).applyQuaternion(c.getWorldQuaternion(new THREE.Quaternion()));if(active){if(runtime.focus.snapshot().phase==='playing')xrPointers.add(c);sendScreenPointer(o,d,'pointerdown')}else{const m=selectRay(o,d);if(m)engage(m)}});c.addEventListener('selectend',()=>{if(xrPointers.delete(c)&&active&&runtime.focus.snapshot().phase==='playing')sendScreenPointer(c.getWorldPosition(new THREE.Vector3()),new THREE.Vector3(0,0,-1).applyQuaternion(c.getWorldQuaternion(new THREE.Quaternion())),'pointerup')})}
  ready=true;loading.hidden=true;directoryButton.disabled=false;resize();syncUI();renderer.setAnimationLoop(update);void startNetwork();if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>xrButton.disabled=!ok).catch(()=>{});window.addEventListener('resize',resize);
@@ -133,5 +206,23 @@ addEventListener('keydown',e=>key(e,true),true);addEventListener('keyup',e=>key(
 canvas.addEventListener('pointerdown',e=>{if(!ready||e.button!==0||session)return;drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true})});canvas.addEventListener('pointermove',e=>{if(!drag||session)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved&&!active){yaw-=e.movementX*.003;pitch=clamp(pitch-e.movementY*.003,-1.1,1.1);camera.rotation.set(pitch,yaw,0,'YXZ')}});canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&!session){if(!active)clickCabinet(e.clientX,e.clientY);else{const b=canvas.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),camera);sendScreenPointer(r.ray.origin,r.ray.direction,'pointerdown');sendScreenPointer(r.ray.origin,r.ray.direction,'pointerup')}}drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
 canvas.addEventListener('wheel',e=>{if(!active||session)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.65,1.75);camera.fov=clamp(32/zoom,22,58);camera.updateProjectionMatrix()},{passive:false});
 window.addEventListener('pagehide',()=>{networkClosed=true;if(active||engagePending)release('pagehide');void multiplayer?.close().catch(()=>{});renderer?.setAnimationLoop(null);renderer?.dispose()});
-window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),state:()=>({ready,error,network:{status:netState,count:multiplayer?.state()?.room.count??0,room:multiplayer?.state()?.room.id??null,avatars:remoteAvatars.size,occupied:[...occupied]},selected:selected?.c.id??null,active:active?.c.id??null,bindings:models.size,cabinetLayout:cabinets.map(c=>({id:c.id,position:c.position,anchor:c.anchor,yaw:c.rotation})),engine:runtime?.evidence(),position:runtime?.position(),texture:[screenCanvas.width,screenCanvas.height],host:host?.state(),geometry:geometryStats,render:renderStats,zoom,cameraFov:camera?.fov,buttons:active?Object.fromEntries(Object.entries(active.buttons).map(([k,v])=>[k,v.cap.position.y-v.home.y])):null,joystick:active?[active.tilt.rotation.x,active.tilt.rotation.z]:[0,0],xr:!!session,activeFrames:document.querySelectorAll('iframe.arcade-game').length})};
+window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),state:()=>({ready,error,network:{status:netState,count:multiplayer?.state()?.room.count??0,room:multiplayer?.state()?.room.id??null,avatars:remoteAvatars.size,occupied:[...occupied]},selected:selected?.c.id??null,active:active?.c.id??null,bindings:models.size,lods:[...models.values()].map(m=>({id:m.c.id,level:m.lod.level(),triangles:m.lod.triangles()})),cabinetLayout:cabinets.map(c=>({id:c.id,position:c.position,anchor:c.anchor,yaw:c.rotation,group:c.group,slot:c.slot})),engine:runtime?.evidence(),position:runtime?.position(),texture:[screenCanvas.width,screenCanvas.height],host:host?.state(),geometry:geometryStats,render:renderStats,zoom,cameraFov:camera?.fov,buttons:active?Object.fromEntries(Object.entries(active.buttons).map(([k,v])=>[k,v.cap.position.y-v.home.y])):null,joystick:active?[active.tilt.rotation.x,active.tilt.rotation.z]:[0,0],xr:!!session,activeFrames:document.querySelectorAll('iframe.arcade-game').length})};
+if(roofQA){
+ window.showroomQA.forceSkylineTier=tier=>roomFinish?.forceSkylineTier(tier);
+ window.showroomQA.city=()=>roomFinish?.cityEvidence();
+ window.showroomQA.skyline=()=>roomFinish?.skylineEvidence();
+ window.showroomQA.roofGeometry=()=>roofMetrics;
+ window.showroomQA.overview=(on,tight=false)=>{
+  if(!on){proofCamera=null;return;}
+  const r=tight?9.5:25;proofCamera=new THREE.OrthographicCamera(-r*camera.aspect,r*camera.aspect,r,-r,.05,100);
+  proofCamera.position.set(0,48,0);proofCamera.up.set(0,0,-1);proofCamera.lookAt(0,0,0);
+ };
+ window.showroomQA.roofLook=(eye,target)=>{
+  proofCamera=new THREE.PerspectiveCamera(65,camera.aspect,.5,roofSkyFar);
+  proofCamera.position.fromArray(eye);proofCamera.lookAt(...target);
+ };
+}
+if(new URLSearchParams(location.search).get('lodQA')==='1'){
+ window.showroomQA.forceLod=level=>{if(level!==null&&(!Number.isInteger(level)||level<0||level>3))throw Error('Invalid comparison LOD');forcedLod=level;};
+}
 start().catch(fail);

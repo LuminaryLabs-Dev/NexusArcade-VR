@@ -53,52 +53,7 @@ export function detailCabinet(cabinet){
   for(const side of [-1,1])mesh(g,vent,slot,side*.073,.562+lane*.012,.400);
  return g;
 }
-function floorFinish(){
- const art=document.createElement('canvas');art.width=256;art.height=256;
- const c=art.getContext('2d');c.clearRect(0,0,256,256);
- const fill=c.createRadialGradient(128,128,18,128,128,127);
- fill.addColorStop(0,'#020609a0');fill.addColorStop(.6,'#02060950');fill.addColorStop(1,'#02060900');
- c.fillStyle=fill;c.fillRect(0,0,256,256);
- const tex=new T.CanvasTexture(art);tex.colorSpace=T.SRGBColorSpace;
- return new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
-}
-export function detailRoom(root,named,cabinets){
- const g=new T.Group();g.name='AquariumRoomFinish';root.add(g);
- const beamGeo=rounded(.73,.45,10.6,.075),ribGeo=box(.015,.035,9.9);
- const baseboard=rounded(2.0,.22,.22,.032),panel=rounded(1.8,2.52,.24,.06);
- const square=box(.22,.006,.10),inset=box(.049,.009,.81),strip=box(.014,.035,2.95),bracket=rounded(.46,.74,.24,.042);
- const shade=floorFinish();
- const contact=new T.InstancedMesh(new T.PlaneGeometry(1.6,1.5),shade,cabinets.length);
- const instance=new T.Object3D();
- for(const [i,c] of cabinets.entries()){
-  instance.position.set(c.position[0],.011,c.position[2]);instance.rotation.set(-Math.PI/2,0,c.rotation);
-  instance.updateMatrix();contact.setMatrixAt(i,instance.matrix);
- }
- contact.instanceMatrix.needsUpdate=true;g.add(contact);
- for(let q=0;q<4;q++){
-  const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
-  mesh(g,beamGeo,pillar,x*8.35,4.9,z*8.35).rotation.y=a;
-  for(const d of [-.255,.255]){
-   const m=mesh(g,ribGeo,softWhite,x*8.35+z*d,4.66,z*8.35-x*d);m.rotation.y=a;
-  }
-  for(const r of [4.17,5.05,6.0,7.0,8.0,9.0,10.1,11.25,12.5]){
-   const m=mesh(g,square,r<5?aqua:goldline,x*r,.018,z*r);m.rotation.y=a;
-  }
- }
- for(let i=0;i<16;i++){
-  const a=(i+.5)*Math.PI/8,x=Math.sin(a),z=Math.cos(a);
-  mesh(g,panel,masonry,13.56*x,1.73,13.56*z).rotation.y=a;
-  const key=mesh(g,strip,softWhite,13.40*x,3.20,13.40*z);key.rotation.set(Math.PI/2,a,0,'YXZ');
-  mesh(g,bracket,pillar,13.51*x,4.03,13.51*z).rotation.y=a;
-  mesh(g,baseboard,edge,13.50*x,.15,13.50*z).rotation.y=a;
- }
- for(const c of cabinets){
-  for(const side of [-1,1]){
-   const fx=Math.sin(c.rotation),fz=Math.cos(c.rotation);
-   const m=mesh(g,inset,brass,c.anchor[0]-fz*side*.60,.014,c.anchor[2]+fx*side*.60);
-   m.rotation.y=c.rotation;
-  }
- }
+export function detailAquarium(g,named){
  const glass=named('AquariumGlassCylinder');
  if(glass?.isMesh){
   glass.material=new T.ShaderMaterial({
@@ -118,11 +73,11 @@ export function detailRoom(root,named,cabinets){
  const top=named('AquariumWaterSurface');
  if(top?.isMesh){top.material=top.material.clone();top.material.transparent=true;top.material.opacity=.36;top.material.depthWrite=false;}
  const tankBase=named('AquariumStonePlinth');if(tankBase?.isMesh)tankBase.material=masonry;
- const hardware=box(.14,.18,.058), bolts=new T.CylinderGeometry(.016,.016,.021,8);
+ const hardware=box(.14,.18,.058), bolts=new T.CylinderGeometry(.016,.016,.021,8),fittings=[];
  for(let i=0;i<12;i++){
   const a=(i+.5)*Math.PI/6,x=Math.sin(a),z=Math.cos(a);
-  mesh(g,hardware,gunmetal,2.684*x,.195,2.684*z).rotation.y=a;
-  const rivet=mesh(g,bolts,brass,2.72*x,.185,2.72*z);rivet.rotation.set(Math.PI/2,0,0);rivet.rotateOnWorldAxis(new T.Vector3(0,1,0),a);
+  const plate=mesh(g,hardware,gunmetal,2.684*x,.195,2.684*z);plate.rotation.y=a;
+  const rivet=mesh(g,bolts,brass,2.72*x,.185,2.72*z);rivet.rotation.set(Math.PI/2,0,0);rivet.rotateOnWorldAxis(new T.Vector3(0,1,0),a);fittings.push(plate,rivet);
  }
- return {update(t){if(glass?.material?.uniforms?.t)glass.material.uniforms.t.value=t*.001;}};
+ return {fittings,update(t){if(glass?.material?.uniforms?.t)glass.material.uniforms.t.value=t*.001;}};
 }
