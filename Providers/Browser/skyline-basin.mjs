@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {skylineBuildings,cityLots,avenueX,roofSkyFar} from '../../Project/Scenes/skyline-layout.mjs';
 import {skylineScreenHeight,chooseSkylineLod} from '../../Project/Scenes/skyline-lod.mjs';
 import {buildings as architectureData} from '../../Project/Scenes/skyline-architecture-data.mjs';
 import {architectureTexture} from './skyline-architecture-appearance.mjs';
 export {roofSkyFar};
 
-function texture(style){
+function districtLotTexture(){
+ const style=3;
  const a=document.createElement('canvas');a.width=a.height=384;const c=a.getContext('2d');
  const [wall,groove,dim,warm]=[
    ['#596377','#384356','#687b8a','#c3a279'],
@@ -48,45 +48,14 @@ function texture(style){
  }
  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;
 }
-function shapedPart(w,h,d,type){
- if(!type)return new T.BoxGeometry(w,h,d);
- // Independent hand-drawn outlines in normalized local coordinates.
- const profiles={
-  'cut-corner':{axis:'y',p:[[-.5,-.5],[.5,-.5],[.5,.18],[.44,.33],[.33,.46],[.16,.5],[-.5,.5]]},
-  'vault':{axis:'z',p:[[-.5,-.5],[.5,-.5],[.5,-.22],[.37,.19],[.20,.41],[0,.5],[-.20,.41],[-.37,.19],[-.5,-.22]]},
-  'pitched':{axis:'z',p:[[-.5,-.5],[.5,-.5],[0,.5]]},
-  'top-slope':{axis:'z',p:[[-.5,-.5],[.5,-.5],[.5,-.06],[-.24,.5],[-.5,.5]]}
- };
- const {axis,p}=profiles[type];const pos=[],uv=[],ind=[];
- function push(x,a,k){
-  if(axis==='y')pos.push(x*w,k*h,a*d);else pos.push(x*w,a*h,k*d);
- }
- for(let j=0;j<p.length;j++){
-  const [x,y]=p[j],[a,b]=p[(j+1)%p.length],o=pos.length/3;
-  push(x,y,-.5);push(a,b,-.5);push(a,b,.5);push(x,y,.5);
-  uv.push(0,0,1,0,1,1,0,1);ind.push(o,o+1,o+2,o,o+2,o+3);
- }
- for(const cap of [-.5,.5]){
-  const o=pos.length/3;
-  for(const [x,y] of p){push(x,y,cap);uv.push(x+.5,y+.5);}
-  for(let i=1;i<p.length-1;i++)ind.push(o,o+i,o+i+1);
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();return g;
-}
-function shell(parts){
- const pieces=parts.map(([x,y,z,w,h,d,kind,form])=>{
-  const mesh=shapedPart(w,h,d,form),uv=mesh.attributes.uv;
-  for(let i=0;i<uv.count;i++){
-   const a=uv.getX(i),b=uv.getY(i),top=!form&&i>=8&&i<16;
-   const bounds=kind==='glass'?[.945,.985,.77,.90]:kind==='copper'?[.875,.985,.941,.982]:kind==='plant'?[.878,.928,.80,.89]:kind==='marquee'?[.87,.99,.03,.32]:kind==='light'?[.87,.99,.38,.49]:top||kind==='trim'?[.87,.99,.54,.72]:[.005,.823,.016,.98];
-   uv.setXY(i,bounds[0]+a*(bounds[1]-bounds[0]),bounds[2]+b*(bounds[3]-bounds[2]));
-  }
-  return mesh.translate(x,y+h/2,z);
- });
- const geo=mergeGeometries(pieces);pieces.forEach(m=>m.dispose());
- const n=geo.attributes.normal,c=[];
- for(let i=0;i<n.count;i++){
+// The generic mid-distance lot is the only box still authored by this
+// provider. The landmark and district families use reviewed mesh data.
+function districtLotGeometry(){
+ const geo=new T.BoxGeometry(1,1,1),uv=geo.attributes.uv,n=geo.attributes.normal,c=[];
+ for(let i=0;i<uv.count;i++){
+  const u=uv.getX(i),v=uv.getY(i),top=i>=8&&i<16;
+  const [x0,x1,y0,y1]=top?[.87,.99,.54,.72]:[.005,.823,.016,.98];
+  uv.setXY(i,x0+u*(x1-x0),y0+v*(y1-y0));
   const x=n.getX(i),y=n.getY(i),z=n.getZ(i);
   const exposure=.74+Math.max(0,-.56*x+.38*y+.55*z)*.21+Math.max(0,y)*.06;
   c.push(exposure,exposure*.99,Math.min(1,exposure*1.057));
@@ -170,7 +139,7 @@ export function buildBasin(parent,dynamic){
  ridge(g,'Long mountain range',430,[[-88,-45,-2],[-77,-17,5],[-65,2,-13],[-55,18,8],[-45,30,-5],[-40,24,4],[-33,41,8],[-29,59,-6],[-27,52,-8],[-24,42,-13],[-20,39,-3],[-14,28,12],[-9,36,-9],[-3,47,-17],[2,43,-7],[7,53,12],[13,47,20],[16,54,3],[18,65,-14],[20,58,-9],[22,50,-8],[29,38,7],[35,41,-12],[43,30,15],[51,25,-4],[59,14,9],[69,2,-4],[78,-14,21],[87,-45,10]],[0x4e4f68,0x575b76,0x626b89]);
  ridge(g,'Near foothills',300,[[-82,-45,8],[-73,-22,12],[-62,-10,-9],[-54,-14,5],[-43,-1,9],[-35,1,-7],[-28,-9,-13],[-20,-4,-4],[-11,7,10],[-7,10,-3],[-2,7,-8],[4,-5,5],[9,3,12],[16,1,-10],[24,9,2],[31,13,-12],[38,5,-5],[44,9,10],[51,-3,6],[61,-8,-11],[69,-17,10],[79,-45,7]],[0x3f4258,0x474a66,0x555a75]);
 
- const mats=Array.from({length:12},(_,i)=>basinAir(new T.MeshBasicMaterial({map:texture(i),side:T.DoubleSide,vertexColors:true})));
+ const districtLotMaterial=basinAir(new T.MeshBasicMaterial({map:districtLotTexture(),side:T.DoubleSide,vertexColors:true}));
  const authored=skylineBuildings;
  const models=authored.map(p=>{
   const group=new T.Group();group.name=p.id;group.position.set(p.x,p.y,p.z);group.rotation.y=p.angle??(p.z>0?Math.PI:0);g.add(group);
@@ -187,7 +156,7 @@ export function buildBasin(parent,dynamic){
  });
  const occupied=new Set(authored.filter(p=>p.lot).map(p=>p.lot.join(',')));
  const mid=cityLots.filter(([x,z])=>!occupied.has([x,z].join(','))).map(([x,z,w,d,h],i)=>[x,groundY(z)-.5+h/2,z,w,h,d, i<8?0:.12*(i%3-1)]);
- instances(g,mid,mats[3],shell([[0,-.5,0,1,1,1]]),'Blockout lots');
+ instances(g,mid,districtLotMaterial,districtLotGeometry(),'Blockout lots');
  const archetypes=['black-glass-slab','brick-exchange','parkside-flats'];
  // District buildings are seen well beyond the foreground LOD distances.
  // Take the reviewed envelope itself, with its UVs intact; omit doors, trims,
