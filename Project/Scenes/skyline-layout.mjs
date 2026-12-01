@@ -1,25 +1,30 @@
-// Positions and tiers are authored independently. All dimensions are metres.
-// Parts: [local x, base y, local z, width, height, depth, optional surface].
+// Coordinates and orientation only. Meshes live in skyline-architecture-data.
 export const skylineBuildings=[
- {id:'stepped-office',x:-25,z:-34,y:-26,atlas:0,near:[
-  [0,0,0,13,16,11],[.4,16,0,10,10,9],[1,26,0,7.5,7,7],
-  [1.8,33,0,5,4,4],[1.8,37,0,2.8,1.3,2.3,'trim'],
-  [0,15.7,0,13.26,.4,11.26,'trim'],[.4,25.7,0,10.24,.35,9.24,'trim'],
-  [-4.9,0,5.51,.35,15.6,.26,'trim'],[5.0,0,5.51,.35,15.6,.26,'trim']
- ],far:[[0,0,0,13,16,11],[.4,16,0,10,10,9],[1,26,0,7.5,7,7],[1.8,33,0,5,4,4],[1.8,37,0,2.8,1.3,2.3,'trim']]},
- {id:'corner-theater',x:6,z:-36,y:-24,atlas:1,near:[
-  [0,0,0,13,21,10],[1,21,0,10,2,8],[-2.8,23,1.1,2,1.5,3,'trim'],
-  [0,13.5,5.32,11.8,.46,2.1,'light'],[0,13.98,5.42,10.9,1.18,1.55,'marquee'],
-  [4.2,15.2,5.23,.55,5,.56,'light'],[-5.1,0,4.93,1,13.4,.53,'trim'],
-  [4.3,0,4.93,1,13.4,.53,'trim']
- ],far:[[0,0,0,13,21,10],[1,21,0,10,2,8],[-2.8,23,1.1,2,1.5,3,'trim'],[0,13.5,5.42,11.8,1.66,2.1,'marquee'],[4.2,15.2,5.23,.55,5,.56,'light']]},
- {id:'twin-residential',x:24,z:-48,y:-29,atlas:2,near:[
-  [0,0,0,17,13,10,'trim'],[-5,13,0,6,28,7],[5,13,-.4,6,24,7],
-  [-5,41,0,4,2.2,5,'trim'],[5,37,-.4,4,2,5,'trim'],
-  [-5,25,0,6.5,.30,7.5,'trim'],[5,22,-.4,6.5,.30,7.5,'trim'],
-  [-5,33,0,6.5,.30,7.5,'trim'],[5,30,-.4,6.5,.30,7.5,'trim'],
-  [-5.7,13,3.52,1,24,.22,'trim'],[5.7,13,3.13,1,20,.22,'trim']
- ],far:[[0,0,0,17,13,10,'trim'],[-5,13,0,6,28,7],[5,13,-.4,6,24,7],[-5,41,0,4,2.2,5,'trim'],[5,37,-.4,4,2,5,'trim']]}
+ {"id":"stepped-office","x":-25,"z":-34,"y":-26},
+ {"id":"corner-theater","x":6,"z":-36,"y":-24},
+ {"id":"twin-residential","x":24,"z":-48,"y":-29},
+ {"id":"broadcast-crown","x":-43,"z":-67,"y":-26,"lot":[-43,-67]},
+ {"id":"split-top-offices","x":-60,"z":-45,"y":-25,"lot":[-60,-45]},
+ {"id":"lantern-tower","x":51,"z":-22,"y":-24,"lot":[51,-22]},
+ {"id":"rounded-corner-block","x":49,"z":-53,"y":-26,"lot":[49,-53]},
+ {"id":"narrow-boutique-hotel","x":22,"z":53,"y":-25,"lot":[22,53]},
+ {"id":"glass-galleria","x":-19,"z":51,"y":-24,"lot":[-19,51]},
+ {"id":"art-deco-apartments","x":-38,"z":35,"y":-24,"lot":[-38,35]},
+ {"id":"black-glass-slab","x":-44,"z":-98,"y":-27,"lot":[-44,-98]},
+ {"id":"brick-exchange","x":-28,"z":-64,"y":-26,"lot":[-28,-64]},
+ {"id":"needle-apartments","x":17,"z":-67,"y":-27,"lot":[17,-67]},
+ {"id":"silver-setback","x":35,"z":-68,"y":-26,"lot":[35,-68]},
+ {"id":"courtyard-hotel","x":56,"z":-73,"y":-26,"lot":[56,-73]},
+ {"id":"offset-stack","x":67,"z":12,"y":-24,"lot":[67,12]},
+ {"id":"terraced-residences","x":43,"z":38,"y":-24,"lot":[43,38]},
+ {"id":"copper-cap","x":48,"z":59,"y":-24,"angle":3.141592653589793},
+ {"id":"attached-twin-blocks","x":70,"z":37,"y":-24,"angle":-2.15},
+ {"id":"streetfront-row","x":-3,"z":69,"y":-24,"angle":3.141592653589793},
+ {"id":"parkside-flats","x":-53,"z":54,"y":-24,"angle":2.3},
+ {"id":"diagonal-glass-tower","x":-54,"z":-24,"y":-24,"angle":0.63,"lot":[-54,-24]},
+ {"id":"recessed-office-block","x":-70,"z":5,"y":-24,"angle":1.47,"lot":[-70,5]},
+ {"id":"cornice-house","x":-43,"z":-43,"y":-25,"lot":[-43,-43]},
+ {"id":"beacon-spire","x":-72,"z":-88,"y":-27}
 ];
 export const cityLots=[
  [-43,-43,12,12,21],[-60,-45,12,9,32],[-43,-67,12,14,39],[-28,-64,9,13,22],

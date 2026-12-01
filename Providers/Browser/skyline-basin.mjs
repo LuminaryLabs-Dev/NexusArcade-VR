@@ -1,9 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {skylineBuildings,cityLots,avenueX,roofSkyFar} from '../../Project/Scenes/skyline-layout.mjs';
-import {skylineLandmarks} from '../../Project/Scenes/skyline-landmarks.mjs';
-import {skylineBlocks} from '../../Project/Scenes/skyline-blocks.mjs';
-import {skylineFinalBlocks} from '../../Project/Scenes/skyline-final-blocks.mjs';
 import {skylineScreenHeight,chooseSkylineLod} from '../../Project/Scenes/skyline-lod.mjs';
 import {buildings as architectureData} from '../../Project/Scenes/skyline-architecture-data.mjs';
 import {architectureTexture} from './skyline-architecture-appearance.mjs';
@@ -174,7 +171,7 @@ export function buildBasin(parent,dynamic){
  ridge(g,'Near foothills',300,[[-82,-45,8],[-73,-22,12],[-62,-10,-9],[-54,-14,5],[-43,-1,9],[-35,1,-7],[-28,-9,-13],[-20,-4,-4],[-11,7,10],[-7,10,-3],[-2,7,-8],[4,-5,5],[9,3,12],[16,1,-10],[24,9,2],[31,13,-12],[38,5,-5],[44,9,10],[51,-3,6],[61,-8,-11],[69,-17,10],[79,-45,7]],[0x3f4258,0x474a66,0x555a75]);
 
  const mats=Array.from({length:12},(_,i)=>basinAir(new T.MeshBasicMaterial({map:texture(i),side:T.DoubleSide,vertexColors:true})));
- const authored=[...skylineBuildings,...skylineLandmarks,...skylineBlocks,...skylineFinalBlocks];
+ const authored=skylineBuildings;
  const models=authored.map(p=>{
   const group=new T.Group();group.name=p.id;group.position.set(p.x,p.y,p.z);group.rotation.y=p.angle??(p.z>0?Math.PI:0);g.add(group);
   const architecture=architectureData[p.id];
