@@ -32,9 +32,9 @@ test('staggered groups contain an opposite rear pair and two staggered side posi
  for(const [x,z] of [[0,0],[19.55,0],[-19.55,0],[0,19.55],[0,-19.55],[NaN,4]])assert(!onRoof(x,z,.22));
 });
 
-test('compact rooftop retains 16 outward-facing cabinets at 150% with room to approach',()=>{
+test('compact rooftop retains 16 outward-facing cabinets at 1.90 m with room to approach',()=>{
  const seats=layoutRooftop(base);
- assert.equal(roofCabinetScale,1.5);
+ assert.equal(roofCabinetScale,1.085);
  assert.equal(roofRadius,20);
  assert(onRoof(13,13,.22));
  assert(!onRoof(14,14,.22));

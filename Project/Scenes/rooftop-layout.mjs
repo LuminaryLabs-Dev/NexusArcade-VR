@@ -1,8 +1,8 @@
 export const roofRadius=20;
 export const roofRailRadius=19.84;
 export const roofSpawn=Object.freeze([0,0,16.25]);
-export const roofCabinetScale=1.5;
-// Hero cabinet dimensions from the pinned showroom mesh at 150% scale.
+export const roofCabinetScale=1.085;
+// Cluster positions are retained from the 150% layout; cabinets now stand 1.90 m tall.
 export const cabinetSeam=.04;
 const rear=.59025,halfWidth=.5115;
 // The rear shell is asymmetric: its two furthest corners do not face one another.
