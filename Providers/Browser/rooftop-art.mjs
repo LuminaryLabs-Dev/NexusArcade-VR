@@ -7,8 +7,8 @@ import {detailAquarium} from './aquarium-art.mjs';
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
 const alloy=mat(0x7c889a,.39,.65),warm=mat(0x735748,.53,.4),concrete=mat(0x3c454f),plant=mat(0x294c43);
-const cyan=new T.MeshBasicMaterial({color:0x43bcb6}),amber=new T.MeshBasicMaterial({color:0xe4b471});
-const glass=new T.MeshBasicMaterial({color:0x7daeb9,transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false});
+const cyan=new T.MeshStandardMaterial({color:0x43bcb6,emissive:0x1c6f71,emissiveIntensity:.42,roughness:.32,metalness:.4}),amber=new T.MeshStandardMaterial({color:0xe4b471,emissive:0x8a4e1c,emissiveIntensity:.24,roughness:.38,metalness:.42});
+const glass=new T.MeshPhysicalMaterial({color:0x7daeb9,transparent:true,opacity:.16,roughness:.12,metalness:.08,clearcoat:.9,clearcoatRoughness:.08,side:T.DoubleSide,depthWrite:false});
 const box=(x,y,z)=>new T.BoxGeometry(x,y,z);
 const capsule=(x,y,z,r=.015)=>new RoundedBoxGeometry(x,y,z,1,r);
 function put(g,geo,m,x,y,z,angle=0){
@@ -45,29 +45,53 @@ function sky(g){
 function planters(g,x,z,angle){
  const o=new T.Group();o.position.set(x,0,z);o.rotation.y=angle;g.add(o);
  put(o,capsule(1.48,.40,.62,.042),concrete,0,.2,0);
- const sprig=new T.ConeGeometry(.16,.37,5);
- for(let i=0;i<6;i++)put(o,sprig,plant,(i-2.5)*.21,.47,(i%2-.5)*.20,i);
+ detailPlanter(g,x,z,angle);
  return o;
+}
+function deckSurfaceMaterial(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const c=canvas.getContext('2d');
+ const roughCanvas=document.createElement('canvas');roughCanvas.width=roughCanvas.height=256;const r=roughCanvas.getContext('2d');
+ const bumpCanvas=document.createElement('canvas');bumpCanvas.width=bumpCanvas.height=256;const b=bumpCanvas.getContext('2d');
+ const palette=['#6c7987','#74818d','#697684','#7b8792','#707d89'];let seed=2969;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ c.fillStyle='#65717f';c.fillRect(0,0,512,512);r.fillStyle='#d7d7d7';r.fillRect(0,0,256,256);b.fillStyle='#808080';b.fillRect(0,0,256,256);
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+  const x=col*128,y=row*128,g=c.createLinearGradient(x,y,x+128,y+128);g.addColorStop(0,palette[(row*3+col*2)%palette.length]);g.addColorStop(.55,'#687785');g.addColorStop(1,'#566575');
+  c.fillStyle=g;c.fillRect(x+2,y+2,124,124);c.strokeStyle='#283542';c.lineWidth=3;c.strokeRect(x+1.5,y+1.5,125,125);c.strokeStyle='#a7b2bd';c.lineWidth=1;c.strokeRect(x+5,y+5,118,118);
+  c.strokeStyle='#9aa6b0';c.globalAlpha=.16;for(let line=0;line<12;line++){const yy=y+12+line*8+rand()*2;c.beginPath();c.moveTo(x+9,yy);c.lineTo(x+118,yy+(rand()-.5)*2);c.stroke();}c.globalAlpha=1;
+  r.fillStyle='#d0d0d0';r.fillRect(col*64+1,row*64+1,62,62);r.fillStyle='#f0f0f0';r.fillRect(col*64,row*64,64,1);r.fillRect(col*64,row*64,1,64);
+  b.fillStyle='#686868';b.fillRect(col*64,row*64,64,1);b.fillRect(col*64,row*64,1,64);b.fillStyle='#999999';b.fillRect(col*64+2,row*64+2,60,1);
+ }
+ for(let i=0;i<1800;i++){const x=rand()*512,y=rand()*512;c.fillStyle=rand()>.5?'#d7e0e91a':'#202a341c';c.fillRect(x,y,1+rand()*2,1);}
+ const map=new T.CanvasTexture(canvas),roughnessMap=new T.CanvasTexture(roughCanvas),bumpMap=new T.CanvasTexture(bumpCanvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;roughnessMap.anisotropy=bumpMap.anisotropy=4;
+ for(const t of [map,roughnessMap,bumpMap]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,8);}
+ return new T.MeshStandardMaterial({map,roughnessMap,bumpMap,roughness:.78,metalness:.18,bumpScale:.012});
+}
+function buildDeckDetails(g){
+ const panelMaterial=mat(0x3b4855,.46,.62),insetMaterial=mat(0x202c37,.56,.48),screwMaterial=mat(0xaab4bf,.28,.82);
+ const panels=new T.InstancedMesh(capsule(.46,.018,.28,.018),panelMaterial,16),insets=new T.InstancedMesh(box(.24,.004,.012),insetMaterial,16),screws=new T.InstancedMesh(new T.CylinderGeometry(.008,.008,.008,8),screwMaterial,64);
+ const cursor=new T.Object3D(),axis=new T.Vector3(0,1,0);
+ for(let i=0;i<16;i++){const a=(i+.5)*Math.PI*2/16,r=18.08,x=Math.sin(a)*r,z=Math.cos(a)*r;cursor.position.set(x,.014,z);cursor.rotation.set(0,a,0);cursor.updateMatrix();panels.setMatrixAt(i,cursor.matrix);cursor.position.set(x,.025,z);cursor.updateMatrix();insets.setMatrixAt(i,cursor.matrix);let k=i*4;
+  for(const sx of [-.17,.17])for(const sz of [-.085,.085]){const p=new T.Vector3(sx,.025,sz).applyAxisAngle(axis,a).add(new T.Vector3(x,0,z));cursor.position.copy(p);cursor.rotation.set(0,0,0);cursor.updateMatrix();screws.setMatrixAt(k++,cursor.matrix);}
+ }
+ panels.instanceMatrix.needsUpdate=true;insets.instanceMatrix.needsUpdate=true;screws.instanceMatrix.needsUpdate=true;panels.name='Flush rooftop service panels';insets.name='Recessed service slots';screws.name='Service panel fasteners';g.add(panels,insets,screws);
+ const railGlow=put(g,new T.TorusGeometry(roofRailRadius,.012,5,160),new T.MeshStandardMaterial({color:0x2b7377,emissive:0x1c7a80,emissiveIntensity:.32,roughness:.34,metalness:.38}),0,1.17,0);railGlow.rotation.x=-Math.PI/2;railGlow.name='Subtle perimeter handrail light';
+ const ringMaterial=mat(0x687888,.42,.62);for(const [inner,outer] of [[17.18,17.205],[14.92,14.945]]){const ring=put(g,new T.RingGeometry(inner,outer,160),ringMaterial,0,.006,0);ring.rotation.x=-Math.PI/2;}
+}
+function detailPlanter(g,x,z,angle){
+ const foliage=new T.Group();foliage.position.set(x,0,z);foliage.rotation.y=angle;g.add(foliage);
+ put(foliage,capsule(1.54,.045,.68,.025),mat(0x77828b,.42,.52),0,.405,0);put(foliage,capsule(1.34,.026,.48,.02),mat(0x342f2a,.96,.01),0,.438,0);
+ const leaves=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({color:0xffffff,roughness:.84,vertexColors:true}),14),cursor=new T.Object3D(),colors=[0x315a4b,0x426e57,0x66836a,0x244a40],variant=Math.abs(Math.round(x*17+z*11))%4;
+ for(let i=0;i<14;i++){const a=i*2.3999632297+variant*.43,rad=.08+(i%4)*.055,h=.22+((i+variant)%4)*.065;cursor.position.set(Math.cos(a)*rad,.46+h*.48,Math.sin(a)*rad*.42);cursor.scale.set(.058+(i%3)*.008,h,.022+(i%2)*.005);cursor.rotation.set(Math.cos(a)*.34,a,Math.sin(a)*.28);cursor.updateMatrix();leaves.setMatrixAt(i,cursor.matrix);leaves.setColorAt(i,new T.Color(colors[(i+variant)%colors.length]));}
+ leaves.instanceMatrix.needsUpdate=true;if(leaves.instanceColor)leaves.instanceColor.needsUpdate=true;leaves.name='Varied broad-leaf planter foliage';foliage.add(leaves);
+ const uplight=mat(0x8a6846,.38,.55);uplight.emissive.setHex(0x8c5525);uplight.emissiveIntensity=.28;const geo=new T.CylinderGeometry(.028,.036,.026,8);for(const sx of [-.56,.56])for(const sz of [-.19,.19])put(foliage,geo,uplight,sx,.455,sz);
 }
 function buildRoundDeck(g){
  const segments=160;
  const core=new T.CylinderGeometry(roofRadius,roofRadius,14,segments,1,true);
  put(g,core,body,0,-7.36,0);
  put(g,new T.CylinderGeometry(roofRadius,roofRadius,.42,segments,1,true),alloy,0,-.21,0);
- const tile=document.createElement('canvas');tile.width=tile.height=128;
- const c=tile.getContext('2d'),pixels=c.createImageData(128,128);
- let noise=2969;
- for(let y=0;y<128;y++)for(let x=0;x<128;x++){
-  noise=(Math.imul(noise,1664525)+1013904223)>>>0;
-  const edge=Math.min(x,y,127-x,127-y);
-  const n=edge<1?0.42:edge<2?.78:.93+(noise%140)/2000;
-  const at=4*(x+y*128);
-  pixels.data.set([104*n,118*n,138*n,255],at);
- }
- c.putImageData(pixels,0,0);
- const map=new T.CanvasTexture(tile);map.colorSpace=T.SRGBColorSpace;
- map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(20,20);map.anisotropy=4;
- const top=put(g,new T.CircleGeometry(roofRadius,segments),new T.MeshStandardMaterial({map,roughness:.9}),0,.001,0);
+ const top=put(g,new T.CircleGeometry(roofRadius,segments),deckSurfaceMaterial(),0,.001,0);
  top.rotation.x=-Math.PI/2;
  function annulus(inner,outer,y,m){const mesh=put(g,new T.RingGeometry(inner,outer,segments),m,0,y,0);mesh.rotation.x=-Math.PI/2;return mesh}
  annulus(18.98,19.86,.003,seam);
@@ -93,6 +117,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const skydome=sky(g),basin=buildBasin(g,dynamic);
  buildRoundDeck(g);
+ buildDeckDetails(g);
  for(let q=0;q<4;q++){
   const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
   for(const r of [5.1,6.9,9.1,11.2,13.2,15.2,17.2]){

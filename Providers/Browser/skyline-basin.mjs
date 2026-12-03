@@ -79,14 +79,14 @@ function instances(parent,items,m,geometry=box,name=''){
 }
 const color=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
 function basinAir(m){
- // Grade only the exterior/distant objects. Work in linear color before tone mapping.
+ // Grade exterior materials and emissive windows together in linear color.
  m.onBeforeCompile=shader=>{
   shader.vertexShader='varying float vBasinDepth;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvBasinDepth=length(mvPosition.xyz);');
   shader.fragmentShader='varying float vBasinDepth;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     float basinHaze=smoothstep(44.,330.,vBasinDepth);
-    diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.094,.103,.157), basinHaze*.61);`);
+    diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.094,.103,.157), basinHaze*.61);`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n    totalEmissiveRadiance *= (1.0 - basinHaze * .72);');
  };
- m.customProgramCacheKey=()=> 'rooftop-basin-haze-v1';return m;
+ m.customProgramCacheKey=()=> 'rooftop-basin-haze-v2';return m;
 }
 const groundY=z=>-24+Math.min(0,z+26)*.045-Math.max(0,z-110)*.036;
 function terrain(parent){
@@ -139,15 +139,17 @@ export function buildBasin(parent,dynamic){
  ridge(g,'Long mountain range',430,[[-88,-45,-2],[-77,-17,5],[-65,2,-13],[-55,18,8],[-45,30,-5],[-40,24,4],[-33,41,8],[-29,59,-6],[-27,52,-8],[-24,42,-13],[-20,39,-3],[-14,28,12],[-9,36,-9],[-3,47,-17],[2,43,-7],[7,53,12],[13,47,20],[16,54,3],[18,65,-14],[20,58,-9],[22,50,-8],[29,38,7],[35,41,-12],[43,30,15],[51,25,-4],[59,14,9],[69,2,-4],[78,-14,21],[87,-45,10]],[0x4e4f68,0x575b76,0x626b89]);
  ridge(g,'Near foothills',300,[[-82,-45,8],[-73,-22,12],[-62,-10,-9],[-54,-14,5],[-43,-1,9],[-35,1,-7],[-28,-9,-13],[-20,-4,-4],[-11,7,10],[-7,10,-3],[-2,7,-8],[4,-5,5],[9,3,12],[16,1,-10],[24,9,2],[31,13,-12],[38,5,-5],[44,9,10],[51,-3,6],[61,-8,-11],[69,-17,10],[79,-45,7]],[0x3f4258,0x474a66,0x555a75]);
 
- const districtLotMaterial=basinAir(new T.MeshBasicMaterial({map:districtLotTexture(),side:T.DoubleSide,vertexColors:true}));
+ const districtLotMaterial=basinAir(new T.MeshStandardMaterial({map:districtLotTexture(),side:T.DoubleSide,vertexColors:true,roughness:.92,metalness:.04}));
  const authored=skylineBuildings;
  const models=authored.map(p=>{
   const group=new T.Group();group.name=p.id;group.position.set(p.x,p.y,p.z);group.rotation.y=p.angle??(p.z>0?Math.PI:0);g.add(group);
   const architecture=architectureData[p.id];
   if(!architecture)throw Error('Missing reviewed skyline model '+p.id);
-  const m=basinAir(new T.MeshBasicMaterial({map:architectureTexture(architecture,p.id,5),side:T.DoubleSide,vertexColors:true}));
-  const near=new T.Mesh(bakedGeometry(architecture.geometry.near),m);
-  const far=new T.Mesh(bakedGeometry(architecture.geometry.far),m);
+  const maps=architectureTexture(architecture,p.id,5);
+  const nearMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:.28,roughnessMap:maps.roughnessMap,roughness:.76,metalness:.16,bumpMap:maps.bumpMap,bumpScale:.012,side:T.DoubleSide,vertexColors:true}));
+  const farMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:.18,roughnessMap:maps.roughnessMap,roughness:.80,metalness:.12,side:T.DoubleSide,vertexColors:true}));
+  const near=new T.Mesh(bakedGeometry(architecture.geometry.near),nearMaterial);
+  const far=new T.Mesh(bakedGeometry(architecture.geometry.far),farMaterial);
   near.name='authored-near';far.name='authored-far';dynamic.add(near);dynamic.add(far);group.add(near,far);near.visible=false;
   near.geometry.computeBoundingBox();far.geometry.computeBoundingBox();
   const bounds=near.geometry.boundingBox,farBounds=far.geometry.boundingBox;
