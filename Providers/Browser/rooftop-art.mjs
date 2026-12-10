@@ -3,7 +3,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {roofCenters,roofCabinetScale,roofRadius,roofRailRadius} from '../../Project/Scenes/rooftop-layout.mjs';
 import {buildBasin} from './skyline-basin.mjs';
 import {detailAquarium} from './aquarium-art.mjs';
-import {buildM01Gardens,buildM01Fish,addM01SignFrame} from './m01-environment.mjs';
+import {buildM01Gardens,buildM01Fish} from './m01-environment.mjs';
+import {addGroundedBench,addMountedSign} from './m02-environment-meshes.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -142,7 +143,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
  }
  // Benches stay on the perimeter, tangent to the new circle.
  for(const [x,z,angle] of [[-6.1,-16.4,-.36],[6.1,-16.4,.36],[-16.4,4.8,1.86],[16.4,-4.8,1.86]]){
-  const b=put(g,capsule(1.75,.16,.55,.04),warm,x,.45,z,angle);addObstacle(b,'bench-'+x+'-'+z);
+  const b=addGroundedBench(g,x,z,angle);addObstacle(b,'bench-'+x+'-'+z);
   const p=planters(g,x+Math.cos(angle)*1.85,z-Math.sin(angle)*1.85,angle);addObstacle(p,'planter-'+x+'-'+z);
  }
  // Elevator occupies only the arrival edge, not the roof span.
@@ -153,8 +154,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
  put(elevator,box(.17,.29,.09),concrete,1.77,1.13,-1.15);
  put(elevator,box(.046,.052,.019),amber,1.77,1.17,-1.21);
  put(elevator,box(3.02,.024,.35),alloy,0,.012,-1.26);
- addM01SignFrame(elevator,0,2.96,-1.126,Math.PI,3.92,.59);
- put(elevator,new T.PlaneGeometry(3.92,.59),signs('NEXUS ARCADE'),0,2.96,-1.126).rotation.y=Math.PI;
+ addMountedSign(elevator,0,2.96,-1.101,Math.PI,3.92,.59,signs('NEXUS ARCADE'));
  addObstacle(elevator,'elevator');
  const drainRim=box(.54,.012,.52),drainSlat=box(.026,.016,.45);
  for(const [x,z] of [[-3.5,16.8],[3.5,16.8],[-15,0],[15,0],[0,-15]]){
@@ -185,8 +185,8 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
   const marker=new T.Group();marker.position.set(sx,0,sz);g.add(marker);
   put(marker,box(.08,1.1,.08),alloy,0,.55,0);
   put(marker,box(.54,.065,.30),body,0,.05,0,y);
-  addM01SignFrame(marker,0,1.05,0,y,1.45,.32);
-  put(marker,new T.PlaneGeometry(1.45,.32),signs(names[group],384),0,1.05,0,y);
+  const postFace=.04*(Math.abs(Math.sin(y))+Math.abs(Math.cos(y)));
+  addMountedSign(marker,Math.sin(y)*postFace,1.05,Math.cos(y)*postFace,y,1.45,.32,signs(names[group],384));
   addObstacle(marker,'cross-sign-'+group);
   const badge=put(g,new T.CircleGeometry(1.87,64),seam,x,.008,z);badge.rotation.x=-Math.PI/2;
   const trim=put(g,new T.RingGeometry(1.85,1.87,64),warm,x,.011,z);trim.rotation.x=-Math.PI/2;
