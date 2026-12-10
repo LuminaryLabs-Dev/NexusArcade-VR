@@ -1,0 +1,27 @@
+{
+  "bench.glb.gz": {
+    "bytes": 12457,
+    "sha256": "251c3cb6bf48c17204cbfdd5349c2239b0706199d2d36d4fd7115d8cd38f0303",
+    "git_blob_sha1": "702f3b590fcad0d9e12b21ca75e6127bb2f2f391"
+  },
+  "botanical-0.glb.gz": {
+    "bytes": 2283113,
+    "sha256": "5af13619ade54abdef81d54f18cc4459dd288a36382cb85d8dad48a28e30a375",
+    "git_blob_sha1": "628f99458ca302a20e432134093de19563754a76"
+  },
+  "botanical-1.glb.gz": {
+    "bytes": 760778,
+    "sha256": "30788e135266289731749c7640dda72cc2238d76a175abc3c901cf66ddd8e5ef",
+    "git_blob_sha1": "8626541d35e8709fc59625defdae9389c837455f"
+  },
+  "botanical-2.glb.gz": {
+    "bytes": 2182115,
+    "sha256": "ddc716957a22515efe5366671a35b83e4f7631a130a61998e769734b0683d4a5",
+    "git_blob_sha1": "c165c0fbb3c27e4076ec9d793c0bf2ac019bd3bc"
+  },
+  "botanical-3.glb.gz": {
+    "bytes": 1485083,
+    "sha256": "36a20d99b8034fc604a8f8a0905ba16f23af6380e618b829df54e0dc73659297",
+    "git_blob_sha1": "4a3cd27b7ba00c098e77e28dca566212337191c8"
+  }
+}
