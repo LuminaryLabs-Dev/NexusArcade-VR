@@ -1,27 +1,27 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import manifest from '../../Assets/ProductionSource/M04/asset-manifest.json';
+import {getSkyData,STAR_FACE_SIZE,NOISE_FACE_SIZE} from '../../Project/Scenes/m04-sky-cache.mjs';
 import {createAtmosphereClock,createHorrorEntry,horrorGameUrl} from '../../Project/Scenes/m04-policy.mjs';
 const root='./assets/m04/';
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 async function bytes(file,signal){const r=await fetch(root+file,{signal});if(!r.ok)throw Error('M04 asset HTTP '+r.status+' '+file);const b=await r.arrayBuffer(),m=manifest.files[file];if(!m||b.byteLength!==m.bytes||await digest(b)!==m.sha256)throw Error('M04 asset integrity '+file);return b;}
 async function glb(file,signal){const b=await bytes(file,signal),data=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return (await new GLTFLoader().parseAsync(data,'')).scene;}
-async function texture(signal){const b=await bytes('night-sky.webp',signal),u=URL.createObjectURL(new Blob([b],{type:'image/webp'}));try{const t=await new T.TextureLoader().loadAsync(u);if(t.image.width!==4096||t.image.height!==2048)throw Error('M04 skybox dimensions');t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;return t;}finally{URL.revokeObjectURL(u);}}
-export async function loadM04(){const c=new AbortController(),timer=setTimeout(()=>c.abort(),25000);try{const [elevator,skyline,skyTexture]=await Promise.all([glb('elevator.glb.gz',c.signal),glb('skyline.glb.gz',c.signal),texture(c.signal)]);return createM04(elevator,skyline,skyTexture);}finally{c.abort();clearTimeout(timer);}}
-export function atmosphereMaterial(texture){return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0},sun:{value:new T.Vector3(1,0,0)},day:{value:0},night:{value:1},twilight:{value:0},stars:{value:1},nightMap:{value:texture}},vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
-uniform float t,day,night,twilight,stars;uniform vec3 sun;uniform sampler2D nightMap;varying vec3 dir;
-float hash(vec3 n){return fract(sin(dot(n,vec3(127.1,311.7,74.7)))*43758.5453);}
-float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+let skyTextures;
+function proceduralTextures(){if(skyTextures)return skyTextures;const data=getSkyData();const cube=(faces,size)=>{const images=faces.map(pixels=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');if(!ctx)throw Error('M04 procedural cube canvas unavailable');ctx.putImageData(new ImageData(pixels,size,size),0,0);return canvas;});const t=new T.CubeTexture(images);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;};return skyTextures={stars:cube(data.stars,STAR_FACE_SIZE),noise:cube(data.noise,NOISE_FACE_SIZE)};}
+export async function loadM04(){const c=new AbortController(),timer=setTimeout(()=>c.abort(),25000);try{const [elevator,skyline]=await Promise.all([glb('elevator.glb.gz',c.signal),glb('skyline.glb.gz',c.signal)]);return createM04(elevator,skyline,proceduralTextures());}finally{c.abort();clearTimeout(timer);}}
+export function atmosphereMaterial(textures){return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0},sun:{value:new T.Vector3(1,0,0)},day:{value:0},night:{value:1},twilight:{value:0},stars:{value:1},starMap:{value:textures.stars},noiseMap:{value:textures.noise}},vertexShader:`varying vec3 dir;void main(){dir=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
+uniform float t,day,night,twilight,stars;uniform vec3 sun;uniform samplerCube starMap,noiseMap;varying vec3 dir;
 void main(){vec3 p=normalize(dir);float h=max(0.,p.y),up=pow(h,.58),glow=max(0.,dot(p,normalize(vec3(sun.x,.015,sun.z+.00001))));float warm=(1.-smoothstep(0.,.40,abs(sun.y)))*(1.-smoothstep(.0,.42,h));
 vec3 daytime=mix(vec3(.48,.66,.88),vec3(.055,.26,.62),up);daytime=mix(daytime,vec3(.95,.27,.09),warm*pow(glow,4.)*.75);
-vec3 dark=mix(vec3(.029,.026,.043),vec3(.002,.004,.012),up);vec2 uv=vec2(atan(p.z,p.x)/6.28318530718+.5,asin(clamp(p.y,-1.,1.))/3.14159265+.5);vec3 star=texture2D(nightMap,uv).rgb;
-vec3 color=mix(dark,daytime,day)+star*stars*mix(.08,1.,smoothstep(0.,.24,h));color+=vec3(.48,.105,.02)*warm*(.15+.55*pow(glow,8.))*(1.-night);
+vec3 dark=mix(vec3(.029,.026,.043),vec3(.002,.004,.012),up);vec3 star=textureCube(starMap,p).rgb;vec3 galactic=textureCube(noiseMap,p).rgb;
+vec3 color=mix(dark,daytime,day)+star*stars*mix(.08,1.,smoothstep(0.,.24,h));color+=vec3(.045,.053,.085)*galactic.g*stars*smoothstep(.03,.35,h);color+=vec3(.48,.105,.02)*warm*(.15+.55*pow(glow,8.))*(1.-night);
 float disk=smoothstep(.9995,.99988,dot(p,sun))*smoothstep(-.04,.03,sun.y);float aureole=pow(max(dot(p,sun),0.),180.)*day;color+=vec3(1.,.76,.45)*(disk*5.+aureole*.16);
-vec3 q=p*vec3(8.,18.,8.)+vec3(t*.006,0.,0.);float cloud=smoothstep(.56,.81,noise3(q)*.73+noise3(q*2.25)*.27)*smoothstep(.02,.16,h)*(1.-smoothstep(.44,.9,h));color=mix(color,mix(vec3(.018,.022,.04),vec3(.78,.8,.84),day),cloud*.34);gl_FragColor=vec4(color,1.);
+float a=t*.0007;float ca=cos(a),sa=sin(a);vec3 drift=vec3(ca*p.x-sa*p.z,p.y,sa*p.x+ca*p.z);float cloud=smoothstep(.56,.81,textureCube(noiseMap,drift).r)*smoothstep(.02,.16,h)*(1.-smoothstep(.44,.9,h));color=mix(color,mix(vec3(.018,.022,.04),vec3(.78,.8,.84),day),cloud*.34);gl_FragColor=vec4(color,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`});}
-function createM04(elevator,skyline,skyTexture){
+function createM04(elevator,skyline,skyTextures){
  const e=manifest.elevator,at=e.worldPosition;const [ex,,ez]=at;
  const entry=createHorrorEntry({minX:ex+e.triggerLocal.minX,maxX:ex+e.triggerLocal.maxX,minZ:ez+e.triggerLocal.minZ,maxZ:ez+e.triggerLocal.maxZ});
  const clock=createAtmosphereClock(),cityMaterials=new Map(),batches=[];let skyMaterial=null,latest=null,launching=false;
@@ -47,5 +47,5 @@ function createM04(elevator,skyline,skyTexture){
   skylineUpdate(view);
  }
  async function launch(session){if(launching)return;launching=true;const fade=document.createElement('div');fade.setAttribute('aria-hidden','true');Object.assign(fade.style,{position:'fixed',inset:'0',zIndex:'2147483647',background:'#000',opacity:'0',pointerEvents:'all',transition:'opacity 350ms ease'});document.body.append(fade);requestAnimationFrame(()=>{fade.style.opacity='1';});if(session){try{await session.end();}catch{}}await new Promise(r=>setTimeout(r,380));location.assign(horrorGameUrl);}
- return {mountElevator,mountSkyline,addCityMaterials,update,entry,launch,sky(){return skyMaterial=atmosphereMaterial(skyTexture);},evidence(){return {atmosphere:latest,skylinePlacements:batches.reduce((n,b)=>n+b.poses.length,0),skylineTiers:batches.flatMap(b=>b.poses.map(p=>p.level)),elevatorBounds:e.collision,launching};}};
+ return {mountElevator,mountSkyline,addCityMaterials,update,entry,launch,sky(){return skyMaterial=atmosphereMaterial(skyTextures);},evidence(){return {atmosphere:latest,skylinePlacements:batches.reduce((n,b)=>n+b.poses.length,0),skylineTiers:batches.flatMap(b=>b.poses.map(p=>p.level)),elevatorBounds:e.collision,launching};}};
 }

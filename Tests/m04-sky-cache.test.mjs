@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {faceDirection,projectFace,makeStarCatalog,rasterStars,rasterNoise,getSkyData,STAR_FACE_SIZE,NOISE_FACE_SIZE} from '../Project/Scenes/m04-sky-cache.mjs';
+import {readFileSync} from 'node:fs';
+const star=(x,y,z)=>({x,y,z,radius:.015,brightness:1,color:[1,1,1]});
+test('direction cube round trips at edges, corners and poles',()=>{for(let f=0;f<6;f++)for(const u of [-1,-.75,0,.65,1])for(const v of [-1,-.2,0,.8,1]){const p=faceDirection(f,u,v),[m,a,b]=projectFace(f,...p);assert(Math.abs(a/m-u)<1e-12);assert(Math.abs(b/m-v)<1e-12);}});
+test('uniform spherical catalog has balanced solid-angle bands',()=>{const bands=Array(8).fill(0);const stars=makeStarCatalog();assert.equal(stars.length,12000);for(const s of stars){assert(Math.abs(Math.hypot(s.x,s.y,s.z)-1)<1e-12);bands[Math.min(7,Math.floor((s.y+1)*4))]++;}assert(bands.every(n=>n>1350&&n<1650));assert.deepEqual(stars,makeStarCatalog());});
+test('star at zenith is symmetric and does not stretch',()=>{const n=256,p=rasterStars(n,[star(0,1,0)])[2],at=(x,y)=>p[(y*n+x)*4];assert(at(127,127)>0);assert.equal(at(127,127),at(128,128));assert.equal(at(127,128),at(128,127));assert.equal(at(0,127),0);});
+test('boundary star is splatted on both adjacent cube faces',()=>{const f=rasterStars(256,[star(Math.SQRT1_2,Math.SQRT1_2,0)]);for(const i of [0,2])assert(f[i].some((v,j)=>j%4===0&&v>0));});
+test('seeded stars and noise are deterministic',()=>{assert.deepEqual(rasterStars(64,makeStarCatalog(120)),rasterStars(64,makeStarCatalog(120)));assert.deepEqual(rasterNoise(16),rasterNoise(16));});
+test('one shared cache has bounded size and correct cube faces',()=>{const a=getSkyData(),b=getSkyData();assert.equal(a,b);assert.equal(a.stars.length,6);assert.equal(a.noise.length,6);assert(a.stars.every(f=>f.length===STAR_FACE_SIZE**2*4));assert(a.noise.every(f=>f.length===NOISE_FACE_SIZE**2*4));assert(a.stars.concat(a.noise).reduce((n,f)=>n+f.byteLength,0)<26*1024*1024);});
+test('runtime uses cube maps without the old night image or fragment noise loops',()=>{const src=readFileSync(new URL('../Providers/Browser/m04-runtime.mjs',import.meta.url),'utf8');assert.match(src,/samplerCube/);assert.match(src,/textureCube\(starMap,p\)/);assert.match(src,/textureCube\(noiseMap,/);assert(!/atan\(p\.z,p\.x\)|asin\(clamp\(p\.y|night-sky\.webp|noise3\(/.test(src));assert.match(src,/getSkyData\(\)/);});
