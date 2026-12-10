@@ -15,11 +15,25 @@ function put(g,geo,m,x,y,z,angle=0){
  const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=angle;g.add(o);return o;
 }
 function signs(text,wide=512){
- const a=document.createElement('canvas');a.width=wide;a.height=144;
- const c=a.getContext('2d');c.fillStyle='#141e29';c.fillRect(0,0,wide,144);
- c.fillStyle='#e2b675';c.fillRect(0,0,wide,4);c.fillRect(0,140,wide,4);
- c.textAlign='center';c.font='bold 40px system-ui';c.fillStyle='#e7f3f8';c.fillText(text,wide/2,86,wide-30);
- const map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;
+ // Keep the existing sign meshes and match the artwork to their physical aspect ratios.
+ const primary=text==='NEXUS ARCADE';
+ const a=document.createElement('canvas');a.height=256;a.width=Math.round(a.height*(primary?3.92/.59:1.45/.32));
+ const c=a.getContext('2d'),w=a.width,h=a.height;
+ const finish=c.createLinearGradient(0,0,0,h);
+ finish.addColorStop(0,'#233845');finish.addColorStop(.48,'#111e2a');finish.addColorStop(1,'#101822');
+ c.fillStyle=finish;c.fillRect(0,0,w,h);
+ c.strokeStyle='#617783';c.lineWidth=3;c.strokeRect(9,9,w-18,h-18);
+ c.fillStyle='#d6ad72';c.fillRect(22,23,w-44,5);c.fillRect(22,h-28,w-44,5);
+ c.fillStyle='#61c5bd';c.fillRect(38,44,7,h-88);c.fillRect(w-45,44,7,h-88);
+ c.textAlign='center';c.textBaseline='middle';
+ if(primary){
+  c.font='700 27px system-ui, sans-serif';c.fillStyle='#91c9c9';c.fillText('LUMINARY LABS  /  ROOFTOP SHOWROOM',w/2,63,w-160);
+  c.font='800 104px system-ui, sans-serif';c.fillStyle='#f3f5f3';c.fillText(text,w/2,155,w-180);
+ }else{
+  c.font='700 25px system-ui, sans-serif';c.fillStyle='#91c9c9';c.fillText('ARCADE QUADRANT',w/2,67,w-128);
+  c.font='800 87px system-ui, sans-serif';c.fillStyle='#f3f5f3';c.fillText(text,w/2,157,w-128);
+ }
+ const map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  return new T.MeshBasicMaterial({map,side:T.DoubleSide});
 }
 function sky(g){
