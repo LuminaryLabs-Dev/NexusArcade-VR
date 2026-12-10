@@ -5,6 +5,7 @@ import {buildBasin} from './skyline-basin.mjs';
 import {detailAquarium} from './aquarium-art.mjs';
 import {buildM01Gardens,buildM01Fish} from './m01-environment.mjs';
 import {addGroundedBench,addMountedSign} from './m02-environment-meshes.mjs';
+import {addM03Bench,createM03Landscape} from './m03-environment.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -58,10 +59,10 @@ function sky(g){
  const dome=put(g,new T.SphereGeometry(730,48,24),m,0,0,0);dome.renderOrder=-10;dome.frustumCulled=false;
  return m;
 }
-function planters(g,x,z,angle){
+function planters(g,x,z,angle,flora){
  const o=new T.Group();o.position.set(x,0,z);o.rotation.y=angle;g.add(o);
  put(o,capsule(1.48,.40,.62,.042),concrete,0,.2,0);
- detailPlanter(g,x,z,angle);
+ detailPlanter(g,x,z,angle,flora);
  return o;
 }
 function deckSurfaceMaterial(){
@@ -94,12 +95,14 @@ function buildDeckDetails(g){
  const railGlow=put(g,new T.TorusGeometry(roofRailRadius,.012,5,160),new T.MeshStandardMaterial({color:0x2b7377,emissive:0x1c7a80,emissiveIntensity:.32,roughness:.34,metalness:.38}),0,1.17,0);railGlow.rotation.x=-Math.PI/2;railGlow.name='Subtle perimeter handrail light';
  const ringMaterial=mat(0x687888,.42,.62);for(const [inner,outer] of [[17.18,17.205],[14.92,14.945]]){const ring=put(g,new T.RingGeometry(inner,outer,160),ringMaterial,0,.006,0);ring.rotation.x=-Math.PI/2;}
 }
-function detailPlanter(g,x,z,angle){
+function detailPlanter(g,x,z,angle,flora){
  const foliage=new T.Group();foliage.position.set(x,0,z);foliage.rotation.y=angle;g.add(foliage);
  put(foliage,capsule(1.54,.045,.68,.025),mat(0x77828b,.42,.52),0,.405,0);put(foliage,capsule(1.34,.026,.48,.02),mat(0x342f2a,.96,.01),0,.438,0);
+ if(flora){flora.add('planter',`${x}:${z}`,x,z,angle,.448);}else{
  const leaves=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({color:0xffffff,roughness:.84,vertexColors:true}),14),cursor=new T.Object3D(),colors=[0x315a4b,0x426e57,0x66836a,0x244a40],variant=Math.abs(Math.round(x*17+z*11))%4;
  for(let i=0;i<14;i++){const a=i*2.3999632297+variant*.43,rad=.08+(i%4)*.055,h=.22+((i+variant)%4)*.065;cursor.position.set(Math.cos(a)*rad,.46+h*.48,Math.sin(a)*rad*.42);cursor.scale.set(.058+(i%3)*.008,h,.022+(i%2)*.005);cursor.rotation.set(Math.cos(a)*.34,a,Math.sin(a)*.28);cursor.updateMatrix();leaves.setMatrixAt(i,cursor.matrix);leaves.setColorAt(i,new T.Color(colors[(i+variant)%colors.length]));}
  leaves.instanceMatrix.needsUpdate=true;if(leaves.instanceColor)leaves.instanceColor.needsUpdate=true;leaves.name='Varied broad-leaf planter foliage';foliage.add(leaves);
+ }
  const uplight=mat(0x8a6846,.38,.55);uplight.emissive.setHex(0x8c5525);uplight.emissiveIntensity=.28;const geo=new T.CylinderGeometry(.028,.036,.026,8);for(const sx of [-.56,.56])for(const sz of [-.19,.19])put(foliage,geo,uplight,sx,.455,sz);
 }
 function buildRoundDeck(g){
@@ -129,12 +132,13 @@ function buildRoundDeck(g){
   put(g,rib,alloy,Math.sin(a)*20.02,-7.2,Math.cos(a)*20.02,a);
  }
 }
-export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
+export function buildRooftop(root,named,cabinets,{addObstacle,dynamic,environment=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const skydome=sky(g),basin=buildBasin(g,dynamic);
  buildRoundDeck(g);
  buildDeckDetails(g);
- buildM01Gardens(g,addObstacle);
+ const flora=environment?.status==='loaded'?createM03Landscape(g,environment):null;
+ buildM01Gardens(g,addObstacle,flora);
  for(let q=0;q<4;q++){
   const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
   for(const r of [5.1,6.9,9.1,11.2,13.2,15.2,17.2]){
@@ -143,8 +147,8 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
  }
  // Benches stay on the perimeter, tangent to the new circle.
  for(const [x,z,angle] of [[-6.1,-16.4,-.36],[6.1,-16.4,.36],[-16.4,4.8,1.86],[16.4,-4.8,1.86]]){
-  const b=addGroundedBench(g,x,z,angle);addObstacle(b,'bench-'+x+'-'+z);
-  const p=planters(g,x+Math.cos(angle)*1.85,z-Math.sin(angle)*1.85,angle);addObstacle(p,'planter-'+x+'-'+z);
+  const b=flora?addM03Bench(g,environment,x,z,angle):addGroundedBench(g,x,z,angle);addObstacle(b,'bench-'+x+'-'+z);
+  const p=planters(g,x+Math.cos(angle)*1.85,z-Math.sin(angle)*1.85,angle,flora);addObstacle(p,'planter-'+x+'-'+z);
  }
  // Elevator occupies only the arrival edge, not the roof span.
  const elevator=new T.Group();elevator.position.set(0,0,18.35);g.add(elevator);
@@ -195,6 +199,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
   const [x,,z]=c.position;
   put(g,box(.13,.024,.48),warm,x+Math.sin(c.rotation)*.82*roofCabinetScale,.014,z+Math.cos(c.rotation)*.82*roofCabinetScale,c.rotation);
  }
+ flora?.finish();
  const aquarium=detailAquarium(g,named),fish=buildM01Fish(g,dynamic,root);
- return {tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),update(t,view){skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
+ return {tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
 }

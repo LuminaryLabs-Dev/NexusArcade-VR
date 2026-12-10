@@ -1,5 +1,6 @@
 import {roofSkyFar} from './skyline-basin.mjs';
 import {buildRooftop} from './rooftop-art.mjs';
+import {loadM03Environment} from './m03-environment.mjs';
 import {layoutRooftop,onRoof,roofSpawn,roofCabinetScale} from '../../Project/Scenes/rooftop-layout.mjs';
 import {createCabinetLods,markCabinetFineDetails} from './cabinet-lod.mjs';
 import {detailCabinet} from './aquarium-art.mjs';
@@ -107,7 +108,8 @@ async function mountModel(gltf){
   }
   const eligible=new Set(cabinets.map(c=>c.cabinetNode));
   for(const o of [...root.children])if(/^Cabinet_NXA-/.test(originalName(gltf,o))&&!eligible.has(originalName(gltf,o)))o.removeFromParent();
-  roomFinish=buildRooftop(root,original,cabinets,{addObstacle,dynamic});
+  const environment=await loadM03Environment();
+  roomFinish=buildRooftop(root,original,cabinets,{addObstacle,dynamic,environment});
   if(roofQA){
    root.updateMatrixWorld(true);
    roofMetrics={tankRadius:outerRadius([original('AquariumStonePlinth'),...roomFinish.tankFittings]),cabinets:[]};
@@ -204,7 +206,7 @@ addEventListener('keydown',e=>key(e,true),true);addEventListener('keyup',e=>key(
 canvas.addEventListener('pointerdown',e=>{if(!ready||e.button!==0||session)return;drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true})});canvas.addEventListener('pointermove',e=>{if(!drag||session)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved&&!active){yaw-=e.movementX*.003;pitch=clamp(pitch-e.movementY*.003,-1.1,1.1);camera.rotation.set(pitch,yaw,0,'YXZ')}});canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&!session){if(!active)clickCabinet(e.clientX,e.clientY);else{const b=canvas.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),camera);sendScreenPointer(r.ray.origin,r.ray.direction,'pointerdown');sendScreenPointer(r.ray.origin,r.ray.direction,'pointerup')}}drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
 canvas.addEventListener('wheel',e=>{if(!active||session)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.65,1.75);camera.fov=clamp(32/zoom,22,58);camera.updateProjectionMatrix()},{passive:false});
 window.addEventListener('pagehide',()=>{networkClosed=true;if(active||engagePending)release('pagehide');void multiplayer?.close().catch(()=>{});renderer?.setAnimationLoop(null);renderer?.dispose()});
-window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),state:()=>({ready,error,network:{status:netState,count:multiplayer?.state()?.room.count??0,room:multiplayer?.state()?.room.id??null,avatars:remoteAvatars.size,occupied:[...occupied]},selected:selected?.c.id??null,active:active?.c.id??null,bindings:models.size,lods:[...models.values()].map(m=>({id:m.c.id,level:m.lod.level(),triangles:m.lod.triangles()})),cabinetLayout:cabinets.map(c=>({id:c.id,position:c.position,anchor:c.anchor,yaw:c.rotation,group:c.group,slot:c.slot})),engine:runtime?.evidence(),position:runtime?.position(),texture:[screenCanvas.width,screenCanvas.height],host:host?.state(),geometry:geometryStats,render:renderStats,zoom,cameraFov:camera?.fov,buttons:active?Object.fromEntries(Object.entries(active.buttons).map(([k,v])=>[k,v.cap.position.y-v.home.y])):null,joystick:active?[active.tilt.rotation.x,active.tilt.rotation.z]:[0,0],xr:!!session,activeFrames:document.querySelectorAll('iframe.arcade-game').length})};
+window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),state:()=>({ready,error,network:{status:netState,count:multiplayer?.state()?.room.count??0,room:multiplayer?.state()?.room.id??null,avatars:remoteAvatars.size,occupied:[...occupied]},selected:selected?.c.id??null,active:active?.c.id??null,bindings:models.size,lods:[...models.values()].map(m=>({id:m.c.id,level:m.lod.level(),triangles:m.lod.triangles()})),cabinetLayout:cabinets.map(c=>({id:c.id,position:c.position,anchor:c.anchor,yaw:c.rotation,group:c.group,slot:c.slot})),engine:runtime?.evidence(),position:runtime?.position(),texture:[screenCanvas.width,screenCanvas.height],host:host?.state(),geometry:geometryStats,botanical:roomFinish?.botanicalEvidence(),render:renderStats,zoom,cameraFov:camera?.fov,buttons:active?Object.fromEntries(Object.entries(active.buttons).map(([k,v])=>[k,v.cap.position.y-v.home.y])):null,joystick:active?[active.tilt.rotation.x,active.tilt.rotation.z]:[0,0],xr:!!session,activeFrames:document.querySelectorAll('iframe.arcade-game').length})};
 if(roofQA){
  window.showroomQA.forceSkylineTier=tier=>roomFinish?.forceSkylineTier(tier);
  window.showroomQA.city=()=>roomFinish?.cityEvidence();

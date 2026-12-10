@@ -13,7 +13,7 @@ function item(parent,name,x,y,z,yaw=0,sx=1,sy=1,sz=1,material=gardenMaterial){
 export function addM01SignFrame(parent,x,y,z,yaw,width,height){
  return item(parent,'Sign_Frame',x-Math.sin(yaw)*.025,y,z-Math.cos(yaw)*.025,yaw,width*1.075,height/.24*1.18,1);
 }
-export function buildM01Gardens(parent,addObstacle){
+export function buildM01Gardens(parent,addObstacle,flora=null){
  const group=new T.Group();group.name='M01 Eight rooftop gardens';parent.add(group);
  const leaves=[],cursor=new T.Object3D();let seed=4012;
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -23,6 +23,7 @@ export function buildM01Gardens(parent,addObstacle){
  function plantBed(a,r,id){
   const [x,z]=polar(a,r);
   const b=item(group,'Garden_Bed',x,0,z,a);b.name='M01 planter '+id;addObstacle(b,'m01-bed-'+id);
+  if(flora){flora.add('bed',id,x,z,a,.297);return;}
   for(let i=0;i<40;i++){
    const lx=(rand()-.5)*2.09,lz=(rand()-.5)*1.48;
    plant(x+Math.cos(a)*lx+Math.sin(a)*lz,z-Math.sin(a)*lx+Math.cos(a)*lz,.31,.75+rand()*1.25);
@@ -48,12 +49,14 @@ export function buildM01Gardens(parent,addObstacle){
   const [x,z]=polar(a,radius);
   const b=item(group,'Garden_Bed',x,0,z,a,.61,.65,.37);b.name='M01 perimeter hedge '+i;
   addObstacle(b,'m01-hedge-'+i);
+  if(flora){flora.add('hedge',i,x,z,a,.192);continue;}
   // Repeated native folded-leaf sprigs give a continuous clipped-bush silhouette.
   for(let n=0;n<24;n++){
    const lx=((n%8)-3.5)*.18+(rand()-.5)*.09,lz=(Math.floor(n/8)-1)*.19+(rand()-.5)*.08;
    plant(x+Math.cos(a)*lx+Math.sin(a)*lz,z-Math.sin(a)*lx+Math.cos(a)*lz,.19,1.0+rand()*.34);
   }
  }
+ if(flora)return group;
  const foliage=new T.InstancedMesh(environmentGeometry('Hedge_LeafSprig'),leafMaterial,leaves.length);
  foliage.name='M01 folded-leaf rooftop foliage';
  for(let i=0;i<leaves.length;i++){
