@@ -39,8 +39,17 @@ function signs(text,wide=512){
  const map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  return new T.MeshBasicMaterial({map,side:T.DoubleSide});
 }
-function sky(g,m04){
- const m=m04?m04.sky():new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0}},
+function sky(g,m04,dynamic){
+ if(m04){
+  // One clip-space triangle covers each eye's viewport; it is not a world-space sky object.
+  const m=m04.sky(),geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+  const screen=new T.Mesh(geometry,m);screen.name='M04InfiniteSky';
+  screen.frustumCulled=false;screen.renderOrder=-10000;screen.raycast=()=>{};
+  g.add(screen);dynamic.add(screen);return m;
+ }
+ // Explicit M03 compatibility path only.
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0}},
  vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform float t; varying vec3 dir;
  float hash(vec3 n){return fract(sin(dot(n,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -134,7 +143,7 @@ function buildRoundDeck(g){
 }
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
- const skydome=sky(g,m04),basin=buildBasin(g,dynamic,m04);
+ const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04);
  buildRoundDeck(g);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?createM03Landscape(g,environment):null;

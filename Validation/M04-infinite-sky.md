@@ -1,0 +1,6 @@
+# M04 infinite sky — rendering correction
+Baseline: 5d79cde72769c8f3ffafa517224d74d913c013e1.
+
+M04 now draws a single full-viewport clip-space triangle at far depth rather than a world-space sphere. Perspective rays are unprojected from the active eye's projection and rotated into world space; orthographic views use a parallel ray. Existing procedural cube maps, atmosphere clock, city, geometry and gameplay are unchanged. M03's explicit fallback remains intact. The packaged entrypoint uses a bundle-content hash to avoid stale JavaScript.
+
+Evidence: verified baseline Pages archive and bundle SHA-256; extracted the original procedural cache and fragment shader and exercised the exact new vertex shader with those inputs under Mesa OpenGL ES 3.2 llvmpipe. Shader compile/link passed. Inspected zenith output; rendered cube boundary, horizon and day; camera translation produced byte-identical zenith frames and asymmetric eye projections produced distinct frames. These are isolated shader results, not full rooftop or physical headset qualification. The sandbox blocked local browser navigation (ERR_BLOCKED_BY_ADMINISTRATOR); GitHub Pages deployment and headset frame time must be checked separately. No new modeled geometry, no workflow modifications.

@@ -30,7 +30,12 @@ export async function buildShowroom(dist=resolve('dist'),{packageOnly=false}={})
   const inputs=Object.keys(result.metafile.inputs);
   if(!packageOnly){await mkdir(resolve('.validation'),{recursive:true});await build({entryPoints:[resolve('Tests/Multiplayer/network-proof-entry.mjs')],outfile:resolve('.validation/network-proof.js'),bundle:true,format:'esm',platform:'browser',target:['es2022'],nodePaths:[join(temp,'node_modules')],logLevel:'warning'});
   const relative=inputs.map(x=>x.replaceAll('\\','/'));for(const p of ['src/engine.js','scene-kit/index.js','asset-kit/index.js','action-locomotion-kit/index.js','focus-kit.mjs','extensions/shared-multiplayer/index.js','extensions/shared-multiplayer/peer-room.mjs','core-domains/network/index.js'])if(!relative.some(x=>x.endsWith(p)))throw Error('Missing engine/application code in bundle: '+p);}
-  const bytes=await readFile(join(dist,'showroom.js'));await writeFile(join(dist,'showroom-build.json'),JSON.stringify({schemaVersion:1,engineRef,kitsRef,buildId,peerjsVersion:'1.5.5',engineVersion:metadata.version,renderer:'three@0.186.1',bundler:'esbuild@0.25.12',assetSha256:showroomHash,assetBytes:source.length,bundleSha256:sha(bytes),bundleBytes:bytes.length,cabinets:15,scope:'actual pinned source bundle; headset and native OpenXR not qualified'},null,2)+'\n');
+  const bytes=await readFile(join(dist,'showroom.js'));
+  // The generated root must request the exact new bundle after each deployment.
+  const html=await readFile('index.html','utf8'),entry='src="./showroom.js"';
+  if(html.split(entry).length!==2)throw Error('Expected one showroom script entry');
+  await writeFile(join(dist,'index.html'),html.replace(entry,'src="./showroom.js?v='+sha(bytes).slice(0,16)+'"'));
+  await writeFile(join(dist,'showroom-build.json'),JSON.stringify({schemaVersion:1,engineRef,kitsRef,buildId,peerjsVersion:'1.5.5',engineVersion:metadata.version,renderer:'three@0.186.1',bundler:'esbuild@0.25.12',assetSha256:showroomHash,assetBytes:source.length,bundleSha256:sha(bytes),bundleBytes:bytes.length,cabinets:15,scope:'actual pinned source bundle; headset and native OpenXR not qualified'},null,2)+'\n');
   console.log('R07 showroom built with actual NexusEngine',engineRef,'bundle bytes',bytes.length,'source modules',inputs.length);
  }catch(e){if(e.stderr)console.error(String(e.stderr).slice(-12000));throw e}finally{await rm(temp,{recursive:true,force:true})}
 }
