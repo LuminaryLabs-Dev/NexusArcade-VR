@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {roofCenters,roofCabinetScale,roofRadius,roofRailRadius} from '../../Project/Scenes/rooftop-layout.mjs';
 import {buildBasin} from './skyline-basin.mjs';
 import {detailAquarium} from './aquarium-art.mjs';
+import {buildM01Gardens,buildM01Fish,addM01SignFrame} from './m01-environment.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -132,6 +133,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
  const skydome=sky(g),basin=buildBasin(g,dynamic);
  buildRoundDeck(g);
  buildDeckDetails(g);
+ buildM01Gardens(g,addObstacle);
  for(let q=0;q<4;q++){
   const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
   for(const r of [5.1,6.9,9.1,11.2,13.2,15.2,17.2]){
@@ -151,6 +153,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
  put(elevator,box(.17,.29,.09),concrete,1.77,1.13,-1.15);
  put(elevator,box(.046,.052,.019),amber,1.77,1.17,-1.21);
  put(elevator,box(3.02,.024,.35),alloy,0,.012,-1.26);
+ addM01SignFrame(elevator,0,2.96,-1.126,Math.PI,3.92,.59);
  put(elevator,new T.PlaneGeometry(3.92,.59),signs('NEXUS ARCADE'),0,2.96,-1.126).rotation.y=Math.PI;
  addObstacle(elevator,'elevator');
  const drainRim=box(.54,.012,.52),drainSlat=box(.026,.016,.45);
@@ -182,6 +185,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
   const marker=new T.Group();marker.position.set(sx,0,sz);g.add(marker);
   put(marker,box(.08,1.1,.08),alloy,0,.55,0);
   put(marker,box(.54,.065,.30),body,0,.05,0,y);
+  addM01SignFrame(marker,0,1.05,0,y,1.45,.32);
   put(marker,new T.PlaneGeometry(1.45,.32),signs(names[group],384),0,1.05,0,y);
   addObstacle(marker,'cross-sign-'+group);
   const badge=put(g,new T.CircleGeometry(1.87,64),seam,x,.008,z);badge.rotation.x=-Math.PI/2;
@@ -191,6 +195,6 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic}){
   const [x,,z]=c.position;
   put(g,box(.13,.024,.48),warm,x+Math.sin(c.rotation)*.82*roofCabinetScale,.014,z+Math.cos(c.rotation)*.82*roofCabinetScale,c.rotation);
  }
- const aquarium=detailAquarium(g,named);
- return {tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),update(t,view){skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t)}};
+ const aquarium=detailAquarium(g,named),fish=buildM01Fish(g,dynamic,root);
+ return {tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),update(t,view){skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
 }
