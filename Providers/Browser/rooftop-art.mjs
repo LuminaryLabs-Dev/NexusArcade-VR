@@ -39,8 +39,8 @@ function signs(text,wide=512){
  const map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  return new T.MeshBasicMaterial({map,side:T.DoubleSide});
 }
-function sky(g){
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0}},
+function sky(g,m04){
+ const m=m04?m04.sky():new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0}},
  vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform float t; varying vec3 dir;
  float hash(vec3 n){return fract(sin(dot(n,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -132,9 +132,9 @@ function buildRoundDeck(g){
   put(g,rib,alloy,Math.sin(a)*20.02,-7.2,Math.cos(a)*20.02,a);
  }
 }
-export function buildRooftop(root,named,cabinets,{addObstacle,dynamic,environment=null}){
+export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
- const skydome=sky(g),basin=buildBasin(g,dynamic);
+ const skydome=sky(g,m04),basin=buildBasin(g,dynamic,m04);
  buildRoundDeck(g);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?createM03Landscape(g,environment):null;
@@ -151,6 +151,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic,environmen
   const p=planters(g,x+Math.cos(angle)*1.85,z-Math.sin(angle)*1.85,angle,flora);addObstacle(p,'planter-'+x+'-'+z);
  }
  // Elevator occupies only the arrival edge, not the roof span.
+ if(m04){m04.mountElevator(g,addBounds,dynamic);}else{
  const elevator=new T.Group();elevator.position.set(0,0,18.35);g.add(elevator);
  put(elevator,capsule(4.65,3.35,2.2,.055),body,0,1.66,0);
  for(const x of [-.76,.76])put(elevator,box(1.50,2.45,.06),alloy,x,1.23,-1.112);
@@ -160,6 +161,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic,environmen
  put(elevator,box(3.02,.024,.35),alloy,0,.012,-1.26);
  addMountedSign(elevator,0,2.96,-1.101,Math.PI,3.92,.59,signs('NEXUS ARCADE'));
  addObstacle(elevator,'elevator');
+ }
  const drainRim=box(.54,.012,.52),drainSlat=box(.026,.016,.45);
  for(const [x,z] of [[-3.5,16.8],[3.5,16.8],[-15,0],[15,0],[0,-15]]){
   put(g,drainRim,body,x,.01,z);
@@ -183,9 +185,9 @@ export function buildRooftop(root,named,cabinets,{addObstacle,dynamic,environmen
  const poolGeometry=new T.PlaneGeometry(4.6,4.6);
  const names=['SOUTHEAST','NORTHWEST','NORTHEAST','SOUTHWEST'];
  for(const group of new Set(cabinets.map(c=>c.group))){
-  const [x,z]=roofCenters[group],y=Math.atan2(-x,-z);
+  const members=cabinets.filter(c=>c.group===group);const [x,z]=m04?[members.reduce((n,c)=>n+c.position[0],0)/members.length,members.reduce((n,c)=>n+c.position[2],0)/members.length]:roofCenters[group],y=Math.atan2(-x,-z);
   const pool=put(g,poolGeometry,poolMaterial,x,.005,z);pool.rotation.x=-Math.PI/2;
-  const sx=x*1.70,sz=z*1.70;
+  const markerRadius=m04?10.15/Math.hypot(x,z):1.70;const sx=x*markerRadius,sz=z*markerRadius;
   const marker=new T.Group();marker.position.set(sx,0,sz);g.add(marker);
   put(marker,box(.08,1.1,.08),alloy,0,.55,0);
   put(marker,box(.54,.065,.30),body,0,.05,0,y);

@@ -134,7 +134,7 @@ function ridge(parent,name,dist,crest,tones){
  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
  mesh.name=name;parent.add(mesh);
 }
-export function buildBasin(parent,dynamic){
+export function buildBasin(parent,dynamic,m04=null){
  const g=new T.Group();g.name='LA Basin / P01';parent.add(g);terrain(g);
  ridge(g,'Long mountain range',430,[[-88,-45,-2],[-77,-17,5],[-65,2,-13],[-55,18,8],[-45,30,-5],[-40,24,4],[-33,41,8],[-29,59,-6],[-27,52,-8],[-24,42,-13],[-20,39,-3],[-14,28,12],[-9,36,-9],[-3,47,-17],[2,43,-7],[7,53,12],[13,47,20],[16,54,3],[18,65,-14],[20,58,-9],[22,50,-8],[29,38,7],[35,41,-12],[43,30,15],[51,25,-4],[59,14,9],[69,2,-4],[78,-14,21],[87,-45,10]],[0x4e4f68,0x575b76,0x626b89]);
  ridge(g,'Near foothills',300,[[-82,-45,8],[-73,-22,12],[-62,-10,-9],[-54,-14,5],[-43,-1,9],[-35,1,-7],[-28,-9,-13],[-20,-4,-4],[-11,7,10],[-7,10,-3],[-2,7,-8],[4,-5,5],[9,3,12],[16,1,-10],[24,9,2],[31,13,-12],[38,5,-5],[44,9,10],[51,-3,6],[61,-8,-11],[69,-17,10],[79,-45,7]],[0x3f4258,0x474a66,0x555a75]);
@@ -183,7 +183,7 @@ export function buildBasin(parent,dynamic){
  let addedBlocks=0;
  const addedByArchetype=[0,0,0];
  const addedSectors=new Map();
- const infillLots=[];
+ const infillLots=[],upgradeCandidates=[];
  // Four truncated street grids follow different block plans. Empty lots and
  // low silhouettes let the near towers and mountain ridge carry the composition.
  const rand=(a,b,k)=>((((a+123)*67+(b+91)*109+a*b*13+k*59)%193+193)%193)/193;
@@ -197,7 +197,8 @@ export function buildBasin(parent,dynamic){
    const box=[cx,groundY(cz)+h/2,cz,w/dim.x,h/dim.y,d/dim.z,(k%2)*Math.PI/2];
    const inner=r<157?0:1,key=k+':'+inner+':'+i;
    if(!sectors.has(key))sectors.set(key,{k,inner,i,items:[]});
-   sectors.get(key).items.push(box);sites.push([cx,cz,Math.hypot(w,d)*.5]);
+   const items=sectors.get(key).items;items.push(box);sites.push([cx,cz,Math.hypot(w,d)*.5]);
+   if(m04&&r>=100&&r<150&&authored.every(p=>Math.hypot(cx-p.x,cz-p.z)>20)&&cityLots.every(([a,b])=>Math.hypot(cx-a,cz-b)>16))upgradeCandidates.push({k,items,box,x:cx,y:groundY(cz),z:cz,w,d,h:12+u*10,rot:box[6],rank:u});
    if(v>.74)distantWindows.push([cx,groundY(cz)+h*.53,cz+d*.55,.38,.22,.14]);
   }
   for(let row=3,z=minZ+36;z<=maxZ;z+=48,row+=4){
@@ -240,6 +241,7 @@ export function buildBasin(parent,dynamic){
    addedSectors.get(key).items.push([a.x,groundY(a.z)+a.h*.5,a.z,a.w/dim.x,a.h/dim.y,a.d/dim.z,(k%2)*Math.PI/2]);
   }
  }
+ const upgrades=[];if(m04){for(let k=0;k<4;k++){const candidates=upgradeCandidates.filter(s=>s.k===k).sort((a,b)=>a.rank-b.rank).slice(0,4);for(const c of candidates){const index=c.items.indexOf(c.box);if(index<0)throw Error('M04 site not reserved');c.items.splice(index,1);upgrades.push({...c,type:'B'+String((upgrades.length%8)+1).padStart(2,'0')});}}}
  const shades=[0x53566b,0x5c5b6f,0x51596c,0x56576a,0x66667a,0x6a697c,0x626779,0x646579];
  const backgroundMaps=archetypes.map(id=>models.find(m=>m.p.id===id).far.material.map);
  const mapFor=i=>backgroundMaps[i];
@@ -277,6 +279,7 @@ export function buildBasin(parent,dynamic){
  instances(g,paint,color(0x8d786e),box,'Low contrast lane paint');
  instances(g,bright,color(0xd5a17a),box,'Warm avenue markers');
  instances(g,faint,basinAir(color(0xae8a77)),box,'Far avenue and cross-street markers');
+ if(m04){m04.mountSkyline(g,upgrades,dynamic);m04.addCityMaterials(g);}
  const eye=new T.Vector3();let force=null;
  return {
   cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length}),
