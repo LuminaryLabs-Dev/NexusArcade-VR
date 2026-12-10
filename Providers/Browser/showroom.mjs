@@ -1,7 +1,7 @@
 import {roofSkyFar} from './skyline-basin.mjs';
 import {buildRooftop} from './rooftop-art.mjs';
 import {layoutRooftop,onRoof,roofSpawn,roofCabinetScale} from '../../Project/Scenes/rooftop-layout.mjs';
-import {createCabinetLods} from './cabinet-lod.mjs';
+import {createCabinetLods,markCabinetFineDetails} from './cabinet-lod.mjs';
 import {detailCabinet} from './aquarium-art.mjs';
 import * as THREE from 'three';
 import {Peer} from 'peerjs';
@@ -84,8 +84,8 @@ function mergeStatic(root,dynamic,target=scene){
  // Preserve the accepted scene's exact vertices, UVs and materials. Only combine
  // compatible static draw submissions. Dynamic screen and controls stay separate.
  const groups=new Map();let before=0,merged=0;root.updateMatrixWorld(true);target.updateMatrixWorld(true);const inverse=target.matrixWorld.clone().invert();
- root.traverse(o=>{if(!o.isMesh)return;for(let node=o;node;node=node.parent)if(!node.visible)return;before++;if(dynamic.has(o)||o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent||o.geometry.morphAttributes.position?.length)return;const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().map(k=>k+':'+g.attributes[k].itemSize+':'+g.attributes[k].array.constructor.name+':'+g.attributes[k].normalized).join(',')+'|'+Boolean(g.index);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
- for(const items of groups.values()){if(items.length<2)continue;const parts=items.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));let combined;try{combined=mergeGeometries(parts,false)}catch{}for(const p of parts)p.dispose();if(!combined)continue;const mesh=new THREE.Mesh(combined,items[0].material);mesh.name='StaticBatch_'+merged;mesh.castShadow=false;mesh.receiveShadow=false;target.add(mesh);for(const item of items)item.removeFromParent();merged+=items.length-1;}
+ root.traverse(o=>{if(!o.isMesh)return;for(let node=o;node;node=node.parent)if(!node.visible)return;before++;if(dynamic.has(o)||o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent||o.geometry.morphAttributes.position?.length)return;const g=o.geometry,key=(o.userData.cabinetFineDetail===true?'fine|':'base|')+o.material.uuid+'|'+Object.keys(g.attributes).sort().map(k=>k+':'+g.attributes[k].itemSize+':'+g.attributes[k].array.constructor.name+':'+g.attributes[k].normalized).join(',')+'|'+Boolean(g.index);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
+ for(const items of groups.values()){if(items.length<2)continue;const parts=items.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));let combined;try{combined=mergeGeometries(parts,false)}catch{}for(const p of parts)p.dispose();if(!combined)continue;const mesh=new THREE.Mesh(combined,items[0].material);mesh.name='StaticBatch_'+merged;if(items[0].userData.cabinetFineDetail===true)mesh.userData.cabinetFineDetail=true;mesh.castShadow=false;mesh.receiveShadow=false;target.add(mesh);for(const item of items)item.removeFromParent();merged+=items.length-1;}
  return {originalMeshes:before,mergedDrawsSaved:merged,remainingMeshes:before-merged};
 }
 async function mountModel(gltf){
@@ -131,11 +131,10 @@ async function mountModel(gltf){
   const marquee=prefix(gltf,cabinet,'MarqueeArtwork.');
   const art=marquee?.material?.map?.image??marquee?.material?.emissiveMap?.image;
   if(art)cabinetArt.set(c.id,art);
-  let side=null;
-  cabinet.traverse(o=>{if(!side&&materialMatches(o,c.id+' side'))side=o.material?.map?.image??null;});
+  markCabinetFineDetails(cabinet,o=>originalName(gltf,o),dynamic);
   lodBatches.push(mergeStatic(cabinet,dynamic,cabinet));
   cabinet.traverse(o=>{if(o.isMesh)dynamic.add(o)});
-  const lod=createCabinetLods(cabinet,{marquee:art,display:display.material?.map?.image??display.material?.emissiveMap?.image,side});
+  const lod=createCabinetLods(cabinet);
   models.set(c.id,{c,cabinet,display,lod,attract:display.material,tilt,buttons,bounds,center,front:vec(c.anchor).sub(vec(c.position)).setY(0).normalize()});
  }
  for(const o of root.children){const name=originalName(gltf,o);if(/^(Stool_|Lounge bench|Lounge table|Planter|Reception|Queue barrier|Alcove_|Open entrance door)/.test(name))addObstacle(o,'obstacle-'+obstacles.length)}
@@ -185,7 +184,7 @@ function update(t){if(!runtime||!ready)return;const dt=lastFrame?Math.min(.05,Ma
  runtime.tick(dt);
  if(!session){const eye=camera.getWorldPosition(new THREE.Vector3()),target=eye.clone().add(camera.getWorldDirection(forward));runtime.cameraPose(eye.toArray(),target.toArray(),camera.fov)}
  const view=session?renderer.xr.getCamera(camera):camera;(proofCamera??view).getWorldPosition(lodEye);
- for(const m of models.values())m.lod.update(lodEye.distanceTo(m.center),m===active,forcedLod);
+ for(const m of models.values())m.lod.update(lodEye.distanceTo(m.center),m===active,forcedLod,t);
  roomFinish?.update(t,proofCamera??view);renderer.render(scene,proofCamera??camera);renderStats={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame:frameCount};
 }
 function resize(){if(!renderer||session)return;const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5,2560/Math.max(1,w),1440/Math.max(1,h)));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -222,6 +221,6 @@ if(roofQA){
  };
 }
 if(new URLSearchParams(location.search).get('lodQA')==='1'){
- window.showroomQA.forceLod=level=>{if(level!==null&&(!Number.isInteger(level)||level<0||level>3))throw Error('Invalid comparison LOD');forcedLod=level;};
+ window.showroomQA.forceLod=level=>{if(level!==null&&(!Number.isInteger(level)||level<0||level>1))throw Error('Invalid comparison LOD');forcedLod=level;};
 }
 start().catch(fail);

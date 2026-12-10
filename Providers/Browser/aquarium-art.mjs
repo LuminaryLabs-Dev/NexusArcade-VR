@@ -25,6 +25,7 @@ const foot=rounded(.093,.034,.083,.012);
 function mesh(parent,geometry,material,x,y,z){
  const m=new T.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m;
 }
+function fine(o){o.userData.cabinetFineDetail=true;return o;}
 export function detailCabinet(cabinet){
  const g=new T.Group();g.name='DetailedCabinetHardware';cabinet.add(g);
  // Keep the molded shell, UV-mapped display and animated control assemblies intact.
@@ -35,8 +36,8 @@ export function detailCabinet(cabinet){
   mesh(g,bezelSide,gunmetal,s*.303,1.31,.123).rotation.x=-.24;
   mesh(g,foot,rubber,s*.25,.025,.28);
   mesh(g,foot,rubber,s*.25,.025,-.27);
-  mesh(g,fastener,nickel,s*.279,1.151,.141).rotation.x=Math.PI/2;
-  mesh(g,fastener,nickel,s*.279,1.470,.075).rotation.x=Math.PI/2;
+  fine(mesh(g,fastener,nickel,s*.279,1.151,.141)).rotation.x=Math.PI/2;
+  fine(mesh(g,fastener,nickel,s*.279,1.470,.075)).rotation.x=Math.PI/2;
  }
  mesh(g,gasketH,rubber,0,1.157,.129);
  mesh(g,gasketH,rubber,0,1.468,.064);
@@ -45,9 +46,9 @@ export function detailCabinet(cabinet){
  const ring=mesh(g,collar,nickel,-.165,1.085,.255);ring.rotation.x=-Math.PI/2-.18;
  mesh(g,hardwarePanel,gunmetal,0,.584,.380);
  mesh(g,coinSlot,slot,0,.612,.401);
- mesh(g,fastener,brass,.085,.545,.406).rotation.x=Math.PI/2;
+ fine(mesh(g,fastener,brass,.085,.545,.406)).rotation.x=Math.PI/2;
  for(let lane=0;lane<5;lane++)
-  for(const side of [-1,1])mesh(g,vent,slot,side*.073,.562+lane*.012,.400);
+  for(const side of [-1,1])fine(mesh(g,vent,slot,side*.073,.562+lane*.012,.400));
  return g;
 }
 export function detailAquarium(g,named){
