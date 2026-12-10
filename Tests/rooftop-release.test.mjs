@@ -23,3 +23,11 @@ test('old showroom links resolve to the canonical rooftop without preserving obs
  }
  assert.match(file('cabinet.html'),/id="world"/,'The independent cabinet entry remains available');
 });
+
+test('M04 is default and M03 is an explicit fallback',()=>{
+ const declaration=file('Providers/Browser/showroom.mjs').match(/^const m04Mode=.*;$/m)?.[0];
+ assert(declaration);
+ for(const [search,want] of [['',true],['?m04=1',true],['?offline=1',true],['?roofQA=1',true],['?m04=0',false],['?m04=0&offline=1',false]]){
+  assert.equal(runInNewContext(declaration+'m04Mode',{URLSearchParams,location:{search}}),want,search);
+ }
+});

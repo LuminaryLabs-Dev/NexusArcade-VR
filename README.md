@@ -4,7 +4,7 @@ Browser-first 3D arcade showroom and WebXR client for the 15-title Nexus Arcade 
 
 **Canonical GitHub Pages deployment:** [https://luminarylabs-dev.github.io/NexusArcade-VR/](https://luminarylabs-dev.github.io/NexusArcade-VR/)
 
-The public root and `showroom.html` both open the outdoor rooftop arcade. The rooftop has a central aquarium, 16 playable cabinet stations, and a skyline with 25 distinct building models. Every station uses the shared 15-title library. No route flag is needed. `cabinet.html` opens a standalone cabinet, not a second showroom.
+The public root and `showroom.html` both open the outdoor rooftop arcade. The rooftop has a central aquarium, 16 playable cabinet stations, and a skyline with 25 distinct building models. Every station uses the shared 15-title library. No route flag is needed: M04 is the default rooftop, with its day/night cycle, revised skyline, inward-facing cabinets and horror elevator. M04 currently runs in solo mode pending multiplayer qualification. Use `?m04=0` to open the previous M03 rooftop, including its shared-room preview. `?m04=1` remains compatible with existing bookmarks. `cabinet.html` opens a standalone cabinet, not a second showroom.
 
 ## Runtime and asset pipeline
 
