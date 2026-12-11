@@ -5,18 +5,18 @@ import {parseM04Stability,desktopPixelRatio,perspectiveViewRay} from '../Project
 import {createSkyData} from '../Project/Scenes/m04-sky-cache.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('balanced default retains M04 features with bounded graphics allocations',()=>{
- const p=parseM04Stability();assert.equal(p.quality,'balanced');assert(p.sky&&p.skyline&&p.atmosphere);
+ const p=parseM04Stability('?platform=quest');assert.equal(p.quality,'balanced');assert(p.sky&&p.skyline&&p.atmosphere);
  assert.equal(p.starFaceSize,512);assert.equal(p.noiseFaceSize,128);assert(!p.skyMipmaps&&p.antialias&&!p.nearSkyline);assert.equal(p.xrScale,1);assert.equal(p.maxWidth,2560);assert.equal(p.maxHeight,1440);assert.equal(p.maxDpr,1.5);assert.equal(p.plantBudget,55000);
  const d=createSkyData(p.starFaceSize,p.noiseFaceSize);assert.equal(d.stars.length,6);assert.equal(d.noise.length,6);
  assert(d.stars.concat(d.noise).reduce((n,f)=>n+f.byteLength,0)<7*1024*1024);
 });
 test('safe mode overrides conflicting flags; individual switches isolate subsystems',()=>{
  const s=parseM04Stability('?safe=1&quality=high&sky=1&skyline=1&atmosphere=1&debug=1');assert(s.safe&&s.debug);assert(!s.sky&&!s.skyline&&!s.atmosphere&&!s.antialias);assert.equal(s.quality,'low');
- for(const field of ['sky','skyline','atmosphere']){const p=parseM04Stability('?'+field+'=0');assert.equal(p[field],false);for(const other of ['sky','skyline','atmosphere'].filter(x=>x!==field))assert(p[other]);}
+ for(const field of ['sky','skyline','atmosphere']){const p=parseM04Stability('?platform=quest&'+field+'=0');assert.equal(p[field],false);for(const other of ['sky','skyline','atmosphere'].filter(x=>x!==field))assert(p[other]);}
 });
 test('high quality opt-in and bounded overrides',()=>{
- const h=parseM04Stability('?quality=high');assert(h.antialias&&h.nearSkyline&&h.skyMipmaps);assert.equal(h.starFaceSize,1024);
- assert.equal(parseM04Stability('?quality=high&skyQuality=low').starFaceSize,512);assert.equal(parseM04Stability('?quality=low&skyQuality=high').starFaceSize,512);assert.equal(parseM04Stability('?quality=bogus').quality,'balanced');
+ const h=parseM04Stability('?platform=quest&quality=high');assert(h.antialias&&h.nearSkyline&&h.skyMipmaps);assert.equal(h.starFaceSize,1024);
+ assert.equal(parseM04Stability('?platform=quest&quality=high&skyQuality=low').starFaceSize,512);assert.equal(parseM04Stability('?platform=quest&quality=low&skyQuality=high').starFaceSize,512);assert.equal(parseM04Stability('?quality=bogus').quality,'balanced');
 });
 test('desktop resolution respects dimensions and DPR',()=>{
  for(const query of ['', '?safe=1','?quality=high']){const p=parseM04Stability(query);for(const [w,h,d] of [[3840,2160,2],[3440,1440,2],[640,480,1],[1280,720,.75]]){const r=desktopPixelRatio(p,w,h,d);assert(r>0&&r<=d&&r<=p.maxDpr);assert(w*r<=p.maxWidth+1e-8&&h*r<=p.maxHeight+1e-8);}}

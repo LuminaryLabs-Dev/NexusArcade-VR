@@ -20,9 +20,9 @@ test('cabinet reduced policy does not introduce new geometry on approach or enga
  const lod=createCabinetLods(root,'reduced');for(const [d,engaged,t] of [[10,false,0],[2,false,200],[1,true,400],[8,false,600]]){lod.update(d,engaged,null,t);assert.equal(lod.level(),1);assert.equal(part.visible,false);}
  lod.update(1,false,0,800);assert.equal(lod.level(),0);assert(part.visible);lod.update(1,false,null,1000);assert.equal(lod.level(),1);
 });
-test('full-resolution compatibility isolates MSAA, sky, skyline, dynamic lighting and foliage/cabinet transitions',()=>{
- const p=parseM04Stability('?compat=1');assert.equal(p.quality,'balanced');assert.equal(p.maxWidth,2560);assert.equal(p.maxHeight,1440);assert.equal(p.maxDpr,1.5);assert.equal(p.xrScale,1);assert(!p.antialias&&!p.sky&&!p.skyline&&!p.atmosphere);assert(p.proxyOnly);assert.equal(p.cabinetLod,'reduced');
- assert.equal(parseM04Stability().cabinetLod,'reduced');assert.equal(parseM04Stability('?cabinetLod=dynamic').cabinetLod,'dynamic');assert.equal(parseM04Stability('?quality=high').cabinetLod,'dynamic');assert(!parseM04Stability('?msaa=0').antialias);
+test('web compatibility isolates MSAA, sky, skyline, dynamic lighting and foliage/cabinet transitions',()=>{
+ const p=parseM04Stability('?compat=1');assert.equal(p.quality,'balanced');assert.equal(p.maxWidth,1920);assert.equal(p.maxHeight,1080);assert.equal(p.maxDpr,1);assert.equal(p.xrScale,1);assert(!p.antialias&&!p.sky&&!p.skyline&&!p.atmosphere);assert(p.proxyOnly);assert.equal(p.cabinetLod,'reduced');
+ assert.equal(parseM04Stability().cabinetLod,'reduced');assert.equal(parseM04Stability('?compat=0&cabinetLod=dynamic').cabinetLod,'dynamic');assert.equal(parseM04Stability('?platform=quest&quality=high').cabinetLod,'dynamic');assert(!parseM04Stability('?msaa=0').antialias);
 });
 test('showroom connects pinned engine kernel to bounded realtime state, logs approach separately from launch',()=>{
  const s=readFileSync(new URL('../Providers/Browser/engine-runtime.mjs',import.meta.url),'utf8'),r=readFileSync(new URL('../Providers/Browser/showroom.mjs',import.meta.url),'utf8');

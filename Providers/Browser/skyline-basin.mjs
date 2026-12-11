@@ -134,8 +134,8 @@ function ridge(parent,name,dist,crest,tones){
  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
  mesh.name=name;parent.add(mesh);
 }
-export function buildBasin(parent,dynamic,m04=null){
- const g=new T.Group();g.name='LA Basin / P01';parent.add(g);terrain(g);
+export function buildBasin(parent,dynamic,m04=null,webCompatibility=false){
+ const g=new T.Group();g.name='LA Basin / P01';g.userData.triangleCategory='city';parent.add(g);terrain(g);
  ridge(g,'Long mountain range',430,[[-88,-45,-2],[-77,-17,5],[-65,2,-13],[-55,18,8],[-45,30,-5],[-40,24,4],[-33,41,8],[-29,59,-6],[-27,52,-8],[-24,42,-13],[-20,39,-3],[-14,28,12],[-9,36,-9],[-3,47,-17],[2,43,-7],[7,53,12],[13,47,20],[16,54,3],[18,65,-14],[20,58,-9],[22,50,-8],[29,38,7],[35,41,-12],[43,30,15],[51,25,-4],[59,14,9],[69,2,-4],[78,-14,21],[87,-45,10]],[0x4e4f68,0x575b76,0x626b89]);
  ridge(g,'Near foothills',300,[[-82,-45,8],[-73,-22,12],[-62,-10,-9],[-54,-14,5],[-43,-1,9],[-35,1,-7],[-28,-9,-13],[-20,-4,-4],[-11,7,10],[-7,10,-3],[-2,7,-8],[4,-5,5],[9,3,12],[16,1,-10],[24,9,2],[31,13,-12],[38,5,-5],[44,9,10],[51,-3,6],[61,-8,-11],[69,-17,10],[79,-45,7]],[0x3f4258,0x474a66,0x555a75]);
 
@@ -150,7 +150,7 @@ export function buildBasin(parent,dynamic,m04=null){
   const farMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:.18,roughnessMap:maps.roughnessMap,roughness:.80,metalness:.12,side:T.DoubleSide,vertexColors:true}));
   const near=new T.Mesh(bakedGeometry(architecture.geometry.near),nearMaterial);
   const far=new T.Mesh(bakedGeometry(architecture.geometry.far),farMaterial);
-  near.name='authored-near';far.name='authored-far';dynamic.add(near);dynamic.add(far);group.add(near,far);near.visible=false;
+  near.name='authored-near';far.name='authored-far';near.userData.budgetPriority=0;far.userData.budgetPriority=0;dynamic.add(near);dynamic.add(far);group.add(near,far);near.visible=false;
   near.geometry.computeBoundingBox();far.geometry.computeBoundingBox();
   const bounds=near.geometry.boundingBox,farBounds=far.geometry.boundingBox;
   const a=bounds.getSize(new T.Vector3()),b=farBounds.getSize(new T.Vector3());
@@ -228,8 +228,8 @@ export function buildBasin(parent,dynamic,m04=null){
    added.push({x,z,w,d,h,radius,rank,id:added.length});sites.push([x,z,radius]);
   }
   added.sort((a,b)=>a.rank-b.rank||a.id-b.id);
-  const stock=added.slice(0,300);addedBlocks=stock.length;
-  if(addedBlocks!==300)throw Error('Expected exactly 300 added low city placements');
+  const stock=added.slice(0,webCompatibility?100:300);addedBlocks=stock.length;
+  if(addedBlocks!==(webCompatibility?100:300))throw Error('Unexpected added low city placements');
   // Keep new batches separate so their bounds cannot make the old city draw unnecessarily.
   for(const a of stock){
    const k=Math.floor((Math.atan2(a.z,a.x)+Math.PI)*4/Math.PI)%8;
@@ -249,14 +249,14 @@ export function buildBasin(parent,dynamic,m04=null){
   color:new T.Color(c).lerp(new T.Color(0xc0b2b7),.74),
   map:mapFor(i),side:T.DoubleSide,vertexColors:true,
  }))));
- for(const sector of sectors.values())instances(g,sector.items,sectorMats[sector.k+4*sector.inner][sector.i],prototypes[sector.i].g,'Low city sector '+sector.k);
+ for(const sector of sectors.values()){const items=webCompatibility&&sector.inner?sector.items.filter((_,i)=>i%2===0):sector.items;const batch=instances(g,items,sectorMats[sector.k+4*sector.inner][sector.i],prototypes[sector.i].g,'Low city sector '+sector.k);batch.userData.budgetPriority=sector.inner?3:2;}
  if(addedSectors.size){
   const fillMats=archetypes.map((_,i)=>basinAir(new T.MeshBasicMaterial({color:0x9a95a0,map:mapFor(i),side:T.DoubleSide,vertexColors:true})));
-  for(const {k,i,items} of addedSectors.values())instances(g,items,fillMats[i],prototypes[i].g,'New infill '+k+' / '+archetypes[i]);
+  for(const {k,i,items} of addedSectors.values())instances(g,items,fillMats[i],prototypes[i].g,'New infill '+k+' / '+archetypes[i]).userData.budgetPriority=4;
  }
  instances(g,lanes,color(0x373a49),box,'Secondary district streets');
  instances(g,distantWindows,basinAir(color(0x947f75)),box,'Distant district windows and lights');
- let secondaryBlocks=0;for(const sec of sectors.values())secondaryBlocks+=sec.items.length;
+ let secondaryBlocks=0;for(const sec of sectors.values())secondaryBlocks+=webCompatibility&&sec.inner?Math.ceil(sec.items.length/2):sec.items.length;
  const roads=[],bright=[],faint=[],paint=[];
  for(let z=-25;z>=-310;z-=3){
   const x=avenueX(z),y=groundY(z);

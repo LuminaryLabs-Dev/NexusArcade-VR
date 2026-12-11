@@ -20,6 +20,12 @@ jobs:
           node-version: '22'
       - name: Package static arcade site
         run: node scripts/build.mjs --package-only
+      - name: Install pinned browser for web budget qualification
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Qualify flat web triangle ceiling
+        run: node scripts/smoke-web-budget.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

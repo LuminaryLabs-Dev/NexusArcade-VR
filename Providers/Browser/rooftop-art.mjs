@@ -144,7 +144,7 @@ function buildRoundDeck(g){
 }
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
- const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null);
+ const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat));
  buildRoundDeck(g);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;

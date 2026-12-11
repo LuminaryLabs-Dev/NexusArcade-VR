@@ -48,26 +48,26 @@ A managed HTTPS coordinator can be selected with `NEXUS_ROOM_ENDPOINT`; `Service
 
 The earlier 17-client proof and rooftop two-client checks used PeerJS/WebRTC with controlled signaling or relay infrastructure. They validate the peer gateway and cabinet authority path, not public PeerJS Cloud reachability or cross-WAN/NAT behavior. See [Validation/Multiplayer/README.md](Validation/Multiplayer/README.md) and the [R06 Pages qualification record](Validation/R06-pages-qualification.md).
 
-## M05-00 graphics stability
+## M05-00 graphics stability and platform policy
 
-M04 remains the default. M05-00b restores the original 2560×1440 desktop ceiling, DPR 1.5, MSAA and native XR framebuffer scale in balanced/high profiles, while keeping the smaller 512px procedural star cache by default. The 480 original botanical placements use source-baked eight-triangle, four-view cutout impostors at distance and authored LOD1 meshes nearby, capped at 55,000 assigned foliage triangles in balanced mode (22,000 low; 80,000 high). M03 remains unchanged. Debug mode shows actual renderer triangle counters and per-category instrumentation.
+M04 is the default. Desktop browsers start in compatibility mode: up to 1920×1080, DPR 1, no MSAA, fixed reduced authored cabinet LOD, source-baked foliage impostors and simplified distant city. A per-frame flat-web governor reserves required geometry and limits total triangle submissions to 300,000, targeting 260,000. If required geometry alone exceeds the ceiling it stops with a diagnostic rather than hiding interactive or collision-critical surfaces. Decorative geometry may be omitted under pressure. The 1080p cabinet texture remains unchanged.
+
+Meta Quest/Oculus Browser is recognized automatically (or use `?platform=quest`). Quest uses the full M04 environment and the headset's recommended WebXR framebuffer scale (1.0) in immersive sessions. Flat preview remains budgeted; the desktop governor is not applied to stereo rendering. Hardware validation remains separate. M03 is an explicit legacy diagnostic fallback, not the new performance target.
 
 | Query | Purpose |
 | --- | --- |
-| `?debug=1` | FPS, draw calls, triangles, textures, operation receipts and previous local checkpoint |
-| `?compat=1&debug=1` | Full-resolution M04; isolates MSAA, new sky/skyline/lighting, dynamic cabinet and foliage LOD transitions |
-| `?cabinetLod=dynamic&debug=1` | Restore distance-based cosmetic cabinet upgrades (default reduced, high dynamic) |
-| `?foliageLod=proxy&debug=1` | Disable near foliage mesh transitions without removing plants |
-| `?msaa=0&debug=1` | Disable MSAA while retaining full resolution |
-| `?safe=1&debug=1` | M04 safe profile: compatibility sky, original city, no dynamic M04 lighting, conservative scale |
-| `?sky=0&debug=1` | Disable M04 sky and its cache |
-| `?skyline=0&debug=1` | Skip revised skyline GLB, keep original city geometry |
-| `?atmosphere=0&debug=1` | Freeze M04 sky clock and disable dynamic city/rooftop lighting |
-| `?quality=low&debug=1` | Conservative rendering, keep M04 features |
-| `?quality=high&debug=1` | Original resolution/MSAA, 1024px star cache, larger plant budget and near skyline tiers |
-| `?m04=0&offline=1` | Previous M03 solo control |
+| `?debug=1` | Web compatibility, FPS, triangles, budget and receipt diagnostics |
+| `?platform=quest&debug=1` | Select Quest environment; enter immersive VR at native recommended scale |
+| `?compat=0&debug=1` | Enable full M04 effects on desktop; the flat 300k cap still applies |
+| `?quality=high&debug=1` | Higher flat resolution (2560×1440 ceiling); still budgeted |
+| `?compat=0&sky=0&debug=1` | Isolate procedural sky |
+| `?compat=0&skyline=0&debug=1` | Isolate revised skyline |
+| `?compat=0&cabinetLod=dynamic&debug=1` | Restore cosmetic cabinet LOD transitions for diagnosis |
+| `?foliageLod=proxy&debug=1` | Use foliage proxies only |
+| `?safe=1&debug=1` | Conservative emergency profile |
+| `?m04=0&offline=1` | Previous M03 solo route (legacy; excluded from M04 flat ceiling) |
 
-M05-00c corrects a growing engine operation-receipt ledger: continuous locomotion uses the pinned NexusEngine pure kernel and engine-owned state updates, not the durable command API. This common movement correction also applies to M03; its rendering and layout are unchanged. M04 balanced cabinets retain their reduced authored geometry even when approached or engaged (only cosmetic fine hardware is omitted); high retains dynamic upgrades. M04 diagnostic modes preserve its cabinet rows and horror elevator. WebGL context loss stops the frame loop and offers safe-mode or M03 reload. Native browser crashes may prevent handlers from running; local checkpoints are not crash telemetry. Hardware retest is required. See [M05-00 validation](Validation/M05-00-stability.md).
+The locomotion adapter retains no durable per-frame operation receipts. Context loss stops rendering and offers recovery links. Native process failures may bypass JavaScript. See [geometry](Validation/M05-00b-geometry.md), [locomotion](Validation/M05-00c-proximity.md) and [platform/budget](Validation/M05-00d-platform-budget.md) validation records.
 
 ## Build and verification
 
