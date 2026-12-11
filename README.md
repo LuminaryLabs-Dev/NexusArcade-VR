@@ -48,6 +48,23 @@ A managed HTTPS coordinator can be selected with `NEXUS_ROOM_ENDPOINT`; `Service
 
 The earlier 17-client proof and rooftop two-client checks used PeerJS/WebRTC with controlled signaling or relay infrastructure. They validate the peer gateway and cabinet authority path, not public PeerJS Cloud reachability or cross-WAN/NAT behavior. See [Validation/Multiplayer/README.md](Validation/Multiplayer/README.md) and the [R06 Pages qualification record](Validation/R06-pages-qualification.md).
 
+## M05-00 graphics stability
+
+M04 remains the default with a balanced graphics profile: 512px star cube faces, no procedural cube mipmaps or MSAA, capped desktop resolution, far skyline replacements, and analytic per-eye perspective rays. High quality is opt-in.
+
+| Query | Purpose |
+| --- | --- |
+| `?debug=1` | FPS, draw calls, triangles, textures and previous local checkpoint |
+| `?safe=1&debug=1` | M04 safe profile: compatibility sky, original city, no dynamic M04 lighting, conservative scale |
+| `?sky=0&debug=1` | Disable M04 sky and its cache |
+| `?skyline=0&debug=1` | Skip revised skyline GLB, keep original city geometry |
+| `?atmosphere=0&debug=1` | Freeze M04 sky clock and disable dynamic city/rooftop lighting |
+| `?quality=low&debug=1` | Conservative rendering, keep M04 features |
+| `?quality=high&debug=1` | Higher resolution, MSAA and near skyline tiers |
+| `?m04=0&offline=1` | Previous M03 solo control |
+
+M04 diagnostic modes preserve its cabinet rows and horror elevator. WebGL context loss stops the frame loop and offers safe-mode or M03 reload. Native browser crashes may prevent handlers from running; local checkpoints are not crash telemetry. Hardware retest is required. See [M05-00 validation](Validation/M05-00-stability.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

@@ -40,7 +40,7 @@ function signs(text,wide=512){
  return new T.MeshBasicMaterial({map,side:T.DoubleSide});
 }
 function sky(g,m04,dynamic){
- if(m04){
+ if(m04&&m04.skyEnabled){
   // One clip-space triangle covers each eye's viewport; it is not a world-space sky object.
   const m=m04.sky(),geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
@@ -48,7 +48,7 @@ function sky(g,m04,dynamic){
   screen.frustumCulled=false;screen.renderOrder=-10000;screen.raycast=()=>{};
   g.add(screen);dynamic.add(screen);return m;
  }
- // Explicit M03 compatibility path only.
+ // M03 compatibility sky, also used for M04 crash isolation.
  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0}},
  vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform float t; varying vec3 dir;
@@ -143,7 +143,7 @@ function buildRoundDeck(g){
 }
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
- const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04);
+ const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null);
  buildRoundDeck(g);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?createM03Landscape(g,environment):null;

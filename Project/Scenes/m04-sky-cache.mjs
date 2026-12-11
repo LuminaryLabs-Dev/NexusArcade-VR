@@ -29,5 +29,10 @@ function rasterNoise(size){const faces=rgbaFaces(size);for(let f=0;f<6;f++)for(l
 
 export {faceDirection,projectFace,makeStarCatalog,rasterStars,rasterNoise};
 export const STAR_FACE_SIZE=1024, NOISE_FACE_SIZE=128;
+// Runtime can discard the raw arrays after creating the cube textures.
+export function createSkyData(starFaceSize=STAR_FACE_SIZE,noiseFaceSize=NOISE_FACE_SIZE){
+ if(![512,1024].includes(starFaceSize)||noiseFaceSize!==NOISE_FACE_SIZE)throw new RangeError('Unsupported sky cache dimensions');
+ return Object.freeze({stars:rasterStars(starFaceSize,makeStarCatalog()),noise:rasterNoise(noiseFaceSize)});
+}
 let cache;
-export function getSkyData(){return cache??=(Object.freeze({stars:rasterStars(STAR_FACE_SIZE,makeStarCatalog()),noise:rasterNoise(NOISE_FACE_SIZE)}));}
+export function getSkyData(){return cache??=createSkyData();}

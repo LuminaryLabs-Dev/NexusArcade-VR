@@ -1,6 +1,7 @@
 import {buildShowroom} from './build-showroom.mjs';
 import {mkdir,writeFile,copyFile,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 export const REGISTRY_REF='bf8b7efc5edd536c978cfabe7fb4150b334a5621';
@@ -12,6 +13,8 @@ function raw(repo,ref,p){if(!allowed.has(repo)||!(/^[a-f0-9]{40}$/.test(ref))||!
 async function get(url){let last;for(let i=0;i<3;i++){try{let r=await fetch(url,{signal:AbortSignal.timeout(30000),redirect:'error'});if(!r.ok)throw Error(r.status+' '+url);return Buffer.from(await r.arrayBuffer())}catch(e){last=e;await new Promise(r=>setTimeout(r,250*(i+1)))}}throw last}
 const readJSON=async (repo,ref,path)=>JSON.parse((await get(raw(repo,ref,path))).toString('utf8'));
 export async function build({packageOnly=false}={}){
+ // Gate even package-only Pages deployments without changing the Actions workflow.
+ execFileSync(process.execPath,['--test','Tests/m04-stability.test.mjs','Tests/m04-infinite-sky.test.mjs','Tests/m04-sky-cache.test.mjs','Tests/m04-policy.test.mjs','Tests/rooftop-release.test.mjs'],{stdio:'inherit',timeout:120000});
  const index=await readJSON(REPO,REGISTRY_REF,'registry/index.json');
  if(index.schemaVersion!==1||!Array.isArray(index.games)||!index.games.length||index.games.length>100)throw Error('Invalid registry');
  const dist=resolve('dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});for(const f of ['index.html','arcade-host.mjs'])await copyFile(f,resolve(dist,f));

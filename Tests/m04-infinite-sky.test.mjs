@@ -15,8 +15,10 @@ test('M04 uses one clip-space triangle and exits before legacy dome construction
 test('infinite rays are translation-independent and use the current eye projection',()=>{
  const vertex=runtime.match(/vertexShader:`([\s\S]*?)`,fragmentShader:/)?.[1];
  assert(vertex);
- assert.match(vertex,/inverse\(projectionMatrix\)\*vec4\(position\.xy,-1\.,1\.\)/);
- assert.match(vertex,/transpose\(mat3\(viewMatrix\)\)\*viewRay/);
+ assert.match(vertex,/\(position\.x\+projectionMatrix\[2\]\[0\]\)\/projectionMatrix\[0\]\[0\]/);
+ assert.match(vertex,/\(position\.y\+projectionMatrix\[2\]\[1\]\)\/projectionMatrix\[1\]\[1\]/);
+ for(let column=0;column<3;column++)assert(vertex.includes('dot(viewMatrix['+column+'].xyz,viewRay)'));
+ assert(!/inverse\(|transpose\(/.test(vertex),'Avoid driver-sensitive matrix builtins');
  assert.match(vertex,/gl_Position=vec4\(position\.xy,1\.,1\.\)/);
  assert.match(vertex,/projectionMatrix\[3\]\[3\]<0\.5/);
  assert(!/modelMatrix|modelViewMatrix|cameraPosition|\buv\b/.test(vertex));
