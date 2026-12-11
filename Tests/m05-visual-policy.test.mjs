@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {floorTimeline,FLOOR_SHADER_IDS,genreSign,signPlacement,visualProfile,cloudBankAt,bakeCloudObstacles,cloudNoise} from '../Project/Scenes/m05-visual-policy.mjs';
+import {floorTimeline,FLOOR_SHADER_IDS,GLASS_FLOOR,glassFloorMasks,genreSign,signPlacement,visualProfile,cloudBankAt,bakeCloudObstacles,cloudNoise} from '../Project/Scenes/m05-visual-policy.mjs';
+import {candidateCabinetRows,candidateRowRadius} from '../Project/Scenes/m04-policy.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 test('exact five-minute sequence, twelve-second smooth crossfade and wrap',()=>{
  assert.deepEqual(floorTimeline(0),{current:0,next:1,blend:0,phase:0});assert.equal(floorTimeline(288).blend,0);assert.equal(floorTimeline(294).blend,.5);assert(floorTimeline(299.999).blend>.999);
@@ -26,8 +27,18 @@ test('cloud obstacle map encodes solid footprint and building top, with soft edg
  const n=cloudNoise();assert.deepEqual(n,cloudNoise());assert(n.some((v,i)=>i%4===0&&v<100));assert(n.some((v,i)=>i%4===0&&v>120));
  for(let i=0;i<4;i++)for(const t of [0,30,300,1200]){const b=cloudBankAt(i,t);assert(Object.values(b).every(Number.isFinite));assert(Math.hypot(b.x,b.z)>32);assert(b.rx>0&&b.ry>0);}
 });
+test('flush glass is bounded inside garden rails and outside the aquarium; all cabinet stations fit',()=>{
+ const g=GLASS_FLOOR;assert.equal(g.innerRadius,3.08);assert.equal(g.outerRadius,10.7);assert(g.outerRadius<10.85&&g.outerRadius>candidateRowRadius+1.72);
+ const cabinets=candidateCabinetRows([1,2,3,4,5,6,7,8,9,10,11,13,14,15,16].map(i=>{const id='NXA-'+String(i).padStart(6,'0');return {id,cabinetNode:'Cabinet_'+id,title:id};}));
+ for(const c of cabinets){for(const v of [c.position,c.anchor])assert.equal(glassFloorMasks(Math.hypot(v[0],v[2])).glass,1);}
+ for(const r of [0,3.079,3.08,10.7,10.701,12.25,14.7,16.25,19.84,20])assert.deepEqual(glassFloorMasks(r),{coverage:0,glass:0,rim:0});
+ assert.equal(glassFloorMasks(5).glass,1);assert.equal(glassFloorMasks(8.8).glass,1);
+ assert(glassFloorMasks(g.innerRadius+.05).rim>.9);assert(glassFloorMasks(g.outerRadius-.05).rim>.9);
+ for(let r=0;r<=20;r+=.001){const m=glassFloorMasks(r,.035);assert(m.glass>=0&&m.rim>=0&&m.coverage<=1);assert(Math.abs(m.coverage-m.glass-m.rim)<1e-9);if(r<g.innerRadius||r>=g.outerRadius)assert.equal(m.coverage,0);}
+});
 test('renderer integrates physical deck material, one offscreen pass and geometry-aware depth-tested volumes',()=>{
  const floor=read('Providers/Browser/m05-floor.mjs').toString(),cloud=read('Providers/Browser/m05-clouds.mjs').toString(),showroom=read('Providers/Browser/showroom.mjs').toString();
- assert(floor.includes('depthBuffer:false,stencilBuffer:false'));assert(floor.includes('vFloorXZ=(modelMatrix*vec4(position,1.)).xz'));assert(floor.includes('smoothstep(19.20,19.68,deckRadius)'));
+ assert(floor.includes('depthBuffer:false,stencilBuffer:false'));assert(floor.includes('vFloorXZ=(modelMatrix*vec4(position,1.)).xz'));assert(floor.includes('1.-smoothstep(uGlassOuter-edgeAA,uGlassOuter,deckRadius)'));assert(floor.includes('m05FlatNormal'));assert(floor.includes('glassFresnel'));assert(!floor.includes('\\\\n'),'GLSL snippets must contain actual newline escapes');assert(floor.includes('additionalGeometry:0,transmission:false'));
+ const art=read('Providers/Browser/rooftop-art.mjs').toString();assert(art.includes('if(!glassFloorActive)'));
  assert(cloud.includes('depthWrite:false,depthTest:true'));assert(cloud.includes('smoothstep(21.,26.,length(p.xz))'));assert(cloud.includes('float avoid=1.-solid.g'));assert(showroom.includes('renderer.render(scene,renderCamera),auxiliary)'));
 });

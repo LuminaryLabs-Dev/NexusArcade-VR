@@ -8,6 +8,7 @@ import {addGroundedBench,addMountedSign} from './m02-environment-meshes.mjs';
 import {addM03Bench,createM03Landscape} from './m03-environment.mjs';
 import {createBudgetedLandscape} from './m04-foliage.mjs';
 import {createM05Features} from './m05-features.mjs';
+import {visualProfile} from '../../Project/Scenes/m05-visual-policy.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -147,7 +148,7 @@ function buildRoundDeck(g){
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search=''}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat));
- const deck=buildRoundDeck(g);
+ const deck=buildRoundDeck(g),glassFloorActive=Boolean(stability&&visualProfile(search,stability.platform,stability.quality,stability.safe).floor);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;
  buildM01Gardens(g,addObstacle,flora,Boolean(stability));
@@ -206,8 +207,9 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
   const postFace=.04*(Math.abs(Math.sin(y))+Math.abs(Math.cos(y)));
   addMountedSign(marker,Math.sin(y)*postFace,1.05,Math.cos(y)*postFace,y,1.45,.32,signs(names[group],384));
   addObstacle(marker,'cross-sign-'+group);
-  const badge=put(g,new T.CircleGeometry(1.87,64),seam,x,.008,z);badge.rotation.x=-Math.PI/2;
-  const trim=put(g,new T.RingGeometry(1.85,1.87,64),warm,x,.011,z);trim.rotation.x=-Math.PI/2;
+  // Keep the station marker trim, but let the continuous glass show beneath every cabinet.
+  if(!glassFloorActive){const badge=put(g,new T.CircleGeometry(1.87,64),seam,x,.008,z);badge.rotation.x=-Math.PI/2;}
+  const trim=put(g,new T.RingGeometry(glassFloorActive?1.70:1.85,glassFloorActive?1.72:1.87,64),warm,x,.011,z);trim.rotation.x=-Math.PI/2;
  }
  for(const c of cabinets){
   const [x,,z]=c.position;

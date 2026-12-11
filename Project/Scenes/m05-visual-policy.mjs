@@ -1,6 +1,17 @@
 // Shared deterministic policy; no renderer or browser globals required.
 export const FLOOR_CYCLE_SECONDS=300,FLOOR_FADE_SECONDS=12;
 export const FLOOR_SHADER_IDS=Object.freeze([34,37,263,736]);
+// The arcade inlay is a single flush annulus: tank exclusion at 3.08m,
+// outside edge at 10.70m, inside the garden-rail centerline at 10.85m.
+export const GLASS_FLOOR=Object.freeze({innerRadius:3.08,outerRadius:10.70,rimWidth:.11,minEdgeAA:.008,maxEdgeAA:.035,parallaxDepth:.065});
+export function glassFloorMasks(radius,edgeAA=.012){
+ if(!Number.isFinite(radius)||!Number.isFinite(edgeAA))throw Error('Invalid glass floor sample');
+ const {innerRadius:i,outerRadius:o,rimWidth:w,minEdgeAA:min,maxEdgeAA:max}=GLASS_FLOOR;
+ const a=Math.max(min,Math.min(max,edgeAA)),s=(lo,hi,x)=>{const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t);};
+ const coverage=s(i,i+a,radius)*(1-s(o-a,o,radius));
+ const glass=s(i+w,i+w+a,radius)*(1-s(o-w-a,o-w,radius));
+ return {coverage,glass,rim:Math.max(0,coverage-glass)};
+}
 export function floorTimeline(seconds,count=FLOOR_SHADER_IDS.length){
  if(!Number.isFinite(seconds)||!Number.isSafeInteger(count)||count<2)throw Error('Invalid shader timeline');
  const t=Math.max(0,seconds),slot=Math.floor(t/FLOOR_CYCLE_SECONDS),phase=t%FLOOR_CYCLE_SECONDS;
