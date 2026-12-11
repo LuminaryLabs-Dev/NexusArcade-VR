@@ -16,7 +16,8 @@ export function markCabinetFineDetails(cabinet,originalName,protectedMeshes){
   }
  });
 }
-export function createCabinetLods(cabinet){
+export function createCabinetLods(cabinet,mode='dynamic'){
+ if(!['dynamic','reduced','full'].includes(mode))throw Error('Unknown cabinet LOD policy');
  const fine=[];let full=0,reduced=0;
  cabinet.traverse(o=>{
   if(!o.isMesh)return;
@@ -30,7 +31,8 @@ export function createCabinetLods(cabinet){
  return {
   update(distance,engaged,forced,now=performance.now()){
    const explicit=forced===0||forced===1;
-   const target=engaged?0:explicit?forced:selectCabinetLod(distance,level);
+   const target=explicit?(engaged?0:forced):mode==='reduced'?1:mode==='full'?0:selectCabinetLod(distance,level,engaged);
+   if(!explicit&&mode!=='dynamic'){if(!initialized||target!==level){initialized=true;apply(target);}return;}
    if(!initialized||engaged||explicit){initialized=true;apply(target);return;}
    if(target===level){pending=null;return;}
    if(pending!==target){pending=target;since=now;return;}

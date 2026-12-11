@@ -54,7 +54,11 @@ M04 remains the default. M05-00b restores the original 2560×1440 desktop ceilin
 
 | Query | Purpose |
 | --- | --- |
-| `?debug=1` | FPS, draw calls, triangles, textures and previous local checkpoint |
+| `?debug=1` | FPS, draw calls, triangles, textures, operation receipts and previous local checkpoint |
+| `?compat=1&debug=1` | Full-resolution M04; isolates MSAA, new sky/skyline/lighting, dynamic cabinet and foliage LOD transitions |
+| `?cabinetLod=dynamic&debug=1` | Restore distance-based cosmetic cabinet upgrades (default reduced, high dynamic) |
+| `?foliageLod=proxy&debug=1` | Disable near foliage mesh transitions without removing plants |
+| `?msaa=0&debug=1` | Disable MSAA while retaining full resolution |
 | `?safe=1&debug=1` | M04 safe profile: compatibility sky, original city, no dynamic M04 lighting, conservative scale |
 | `?sky=0&debug=1` | Disable M04 sky and its cache |
 | `?skyline=0&debug=1` | Skip revised skyline GLB, keep original city geometry |
@@ -63,7 +67,7 @@ M04 remains the default. M05-00b restores the original 2560×1440 desktop ceilin
 | `?quality=high&debug=1` | Original resolution/MSAA, 1024px star cache, larger plant budget and near skyline tiers |
 | `?m04=0&offline=1` | Previous M03 solo control |
 
-M04 diagnostic modes preserve its cabinet rows and horror elevator. WebGL context loss stops the frame loop and offers safe-mode or M03 reload. Native browser crashes may prevent handlers from running; local checkpoints are not crash telemetry. Hardware retest is required. See [M05-00 validation](Validation/M05-00-stability.md).
+M05-00c corrects a growing engine operation-receipt ledger: continuous locomotion uses the pinned NexusEngine pure kernel and engine-owned state updates, not the durable command API. This common movement correction also applies to M03; its rendering and layout are unchanged. M04 balanced cabinets retain their reduced authored geometry even when approached or engaged (only cosmetic fine hardware is omitted); high retains dynamic upgrades. M04 diagnostic modes preserve its cabinet rows and horror elevator. WebGL context loss stops the frame loop and offers safe-mode or M03 reload. Native browser crashes may prevent handlers from running; local checkpoints are not crash telemetry. Hardware retest is required. See [M05-00 validation](Validation/M05-00-stability.md).
 
 ## Build and verification
 

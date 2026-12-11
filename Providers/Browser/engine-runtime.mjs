@@ -1,4 +1,6 @@
 import {createEngine} from 'nexusengine';
+import {advanceActionLocomotion} from 'nexusengine/domains/simulation/motion/locomotion';
+import {createRealtimeLocomotion} from '../../Project/Scenes/realtime-locomotion.mjs';
 import {createNetworkDomain} from 'nexusengine/domains/network';
 import {createSharedMultiplayerKit} from '@luminarylabs/nexus-shared-multiplayer';
 import {compositionFor,factories} from 'nexusengine/kits/simulation/configured-scene-runtime/composition';
@@ -28,13 +30,15 @@ export async function createShowroomRuntime(cabinets,{loadModel,mountModel,onEve
  n.scene.registerScene({id:'showroom',title:'Nexus Arcade Showroom',kind:'studio',hostBinding:'showroom-browser',descriptors:{worldId:'arcade-world',assetId:'showroom-model'}});
  const sceneReceipt=await n.scene.loadScene('showroom',{reload:true,hostBinding:{id:'showroom-browser',canLoad:scene=>scene.id==='showroom',async load(transition){await n.asset.request('showroom-model');const value=n.asset.getValue('showroom-model');if(!value||n.asset.getStatus('showroom-model')!=='ready')throw Error('GLB asset not ready');await mountModel(value);return {mounted:true,sceneId:transition.toSceneId}},async unload(){}}});
  if(!sceneReceipt.accepted||n.scene.getCurrentScene()?.id!=='showroom')throw Error('Engine scene mount rejected');
- let operation=0,position=[...start];const radius=.22;
+ let position=[...start];const radius=.22;
+ const locomotion=createRealtimeLocomotion(n.actionLocomotion,advanceActionLocomotion,config['action-locomotion-kit']);
  function overlaps(point,obstacle){return analyticShapeIntersection({shapeA:{id:'player-collider',type:'sphere',radius},poseA:{position:[point[0],.65,point[2]]},shapeB:{id:obstacle.id,type:'box',halfExtents:obstacle.halfExtents},poseB:{position:obstacle.center}})?.intersects===true}
  function setPosition(p){position=[p[0],0,p[2]];n.actionLocomotion.update({position:{x:position[0],y:0,z:position[2]},velocity:{x:0,y:0,z:0},grounded:true});return [...position]}
  function blocked(p,obstacles){return !onRoof(p[0],p[2],radius)||obstacles.some(o=>overlaps(p,o))}
- function walk(dt,x,z,obstacles){const step=Number.isFinite(dt)?Math.max(0,Math.min(dt,.05)):0;if(step===0)return [...position];const intent=normalizeInputIntent({x,y:z});if(n.player.get(actorId)?.controlStatus!=='enabled')return [...position];const f=n.actionLocomotion.step({operationId:'showroom-move-'+(++operation),delta:step,input:{x:intent.x,z:intent.y,jump:false},contact:{grounded:true,groundHeight:0}}).result;const q=[f.position.x,0,f.position.z];if(blocked(q,obstacles)){const px=[q[0],0,position[2]],pz=[position[0],0,q[2]];return setPosition(!blocked(px,obstacles)?px:!blocked(pz,obstacles)?pz:position)}position=q;return [...position]}
+ function walk(dt,x,z,obstacles){const step=Number.isFinite(dt)?Math.max(0,Math.min(dt,.05)):0;if(step===0)return [...position];const intent=normalizeInputIntent({x,y:z});if(n.player.get(actorId)?.controlStatus!=='enabled')return [...position];const f=locomotion.step(step,intent.x,intent.y);if(f.idle)return [...position];const q=[f.position.x,0,f.position.z];if(blocked(q,obstacles)){const px=[q[0],0,position[2]],pz=[position[0],0,q[2]];return setPosition(!blocked(px,obstacles)?px:!blocked(pz,obstacles)?pz:position)}position=q;return [...position]}
  function setEngaged(value){if(value){n.player.disableControl(actorId);setPosition(position)}else n.player.enableControl(actorId)}
  const controller=n.camera.smoothing;controller.createController({id:'showroom-camera'});
- function cameraPose(eye,target,fov){controller.snap('showroom-camera',{position:eye,lookPoint:target,fov});}
- return {engine,focus:n.arcadeFocus,walk,canStand:(x,z,obstacles)=>Number.isFinite(x)&&Number.isFinite(z)&&!blocked([x,0,z],obstacles),setEngaged,setPosition,cameraPose,position:()=>[...position],evidence:()=>({engineRef,sharedMultiplayer:typeof n.sharedMultiplayer.createPeerGateway==='function',scene:n.scene.getCurrentScene()?.id,asset:n.asset.getStatus('showroom-model'),player:n.player.get(actorId)?.controlStatus,kits:composition.ids,focus:n.arcadeFocus.snapshot()}),tick(dt){engine.tick(Math.min(.05,Math.max(0,dt||0)))}};
+ let lastPose=null;
+ function cameraPose(eye,target,fov){const next=[...eye,...target,fov];if(lastPose&&next.every((v,i)=>Math.abs(v-lastPose[i])<1e-6))return;lastPose=next;controller.snap('showroom-camera',{position:eye,lookPoint:target,fov});}
+ return {engine,focus:n.arcadeFocus,walk,canStand:(x,z,obstacles)=>Number.isFinite(x)&&Number.isFinite(z)&&!blocked([x,0,z],obstacles),setEngaged,setPosition,cameraPose,position:()=>[...position],evidence:()=>({engineRef,sharedMultiplayer:typeof n.sharedMultiplayer.createPeerGateway==='function',scene:n.scene.getCurrentScene()?.id,asset:n.asset.getStatus('showroom-model'),player:n.player.get(actorId)?.controlStatus,locomotion:locomotion.evidence(),kits:composition.ids,focus:n.arcadeFocus.snapshot()}),tick(dt){engine.tick(Math.min(.05,Math.max(0,dt||0)))}};
 }

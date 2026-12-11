@@ -11,23 +11,25 @@ async function model(file,signal){
  const bytes=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  return new GLTFLoader().parseAsync(bytes,'');
 }
-export async function loadM03Environment(){
+export async function loadM03Environment({budgeted=false}={}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
  try{
-  const results=await Promise.all([0,1,2,3].map(i=>model(`botanical-${i}.glb.gz`,controller.signal)).concat(model('bench.glb.gz',controller.signal)));
+  const results=budgeted?[]:await Promise.all([0,1,2,3].map(i=>model(`botanical-${i}.glb.gz`,controller.signal)).concat(model('bench.glb.gz',controller.signal)));
   const plants=new Map(species.map(id=>[id,[]]));
-  for(const result of results.slice(0,4)){
+  for(let asset=0;asset<4;asset++){const result=budgeted?await model(`botanical-${asset}.glb.gz`,controller.signal):results[asset];
    result.scene.updateMatrixWorld(true);
    result.scene.traverse(o=>{
     if(!o.isMesh)return;const m=/^plant__(.+)__LOD([01])$/.exec(o.name);if(!m||!plants.has(m[1]))throw Error('Unexpected M03 botanical mesh '+o.name);
     const pair=plants.get(m[1]),tier=Number(m[2]);if(pair[tier])throw Error('Duplicate M03 plant '+o.name);
     // Bake the GLTF node matrix; preserve Blender-authored geometry, normals and vertex pigment.
-    const geometry=o.geometry.clone().applyMatrix4(o.matrixWorld);geometry.computeBoundingBox();geometry.computeBoundingSphere();
-    const material=o.material;pair[tier]={geometry,material,triangles:(geometry.index?.count??geometry.attributes.position.count)/3,bounds:{min:geometry.boundingBox.min.toArray(),max:geometry.boundingBox.max.toArray()}};
+    const geometry=(budgeted&&tier===0?o.geometry:o.geometry.clone()).applyMatrix4(o.matrixWorld);geometry.computeBoundingBox();geometry.computeBoundingSphere();
+    const bounds={min:geometry.boundingBox.min.toArray(),max:geometry.boundingBox.max.toArray()},triangles=(geometry.index?.count??geometry.attributes.position.count)/3;
+    const material=o.material;pair[tier]=budgeted&&tier===0?{bounds,triangles}:{geometry,material,triangles,bounds};
+    if(budgeted&&tier===0)geometry.dispose();
    });
   }
   for(const [id,p] of plants)if(!p[0]||!p[1]||p[1].triangles>=p[0].triangles)throw Error('Incomplete M03 plant LOD pair: '+id);
-  const bench=results[4].scene;bench.updateMatrixWorld(true);const box=new T.Box3().setFromObject(bench),size=box.getSize(new T.Vector3());
+  const bench=(budgeted?await model('bench.glb.gz',controller.signal):results[4]).scene;bench.updateMatrixWorld(true);const box=new T.Box3().setFromObject(bench),size=box.getSize(new T.Vector3());
   if(box.isEmpty()||Math.abs(box.min.y)>.002||Math.abs(size.x-1.75)>.01||Math.abs(size.y-.53)>.01||Math.abs(size.z-.533)>.01)throw Error('M03 bench bounds changed');
   return {plants,bench,status:'loaded'};
  }catch(error){controller.abort();console.warn('M03 environment unavailable; retaining M02 rooftop:',error);return {status:'fallback',error:String(error?.message??error)};}

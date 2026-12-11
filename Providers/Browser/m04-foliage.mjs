@@ -33,7 +33,7 @@ export function createBudgetedLandscape(parent,assets,profile){
  function update(ms,view,force=false){
   if(!finished||(!force&&ms-last<180))return;last=ms;
   if(view){view.getWorldPosition(eye);group.worldToLocal(eye);}else eye.set(1e6,0,1e6);
-  const plan=planFoliageTiers(items,profile.plantBudget,eye.x,eye.z,near,far);triangles=plan.triangles;high=plan.nearCount;
+  const plan=planFoliageTiers(items,profile.plantBudget,eye.x,eye.z,profile.proxyOnly?0:near,profile.proxyOnly?0:far);triangles=plan.triangles;high=plan.nearCount;
   for(const b of batches.values()){
    let changed=force;for(const p of b.items){const tier=plan.tiers[p.index];if(p.tier!==tier)changed=true;p.tier=tier;}if(!changed)continue;
    const counts=[0,0];for(const p of b.items)b.meshes[p.tier].setMatrixAt(counts[p.tier]++,p.matrix);
