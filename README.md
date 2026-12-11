@@ -50,7 +50,7 @@ The earlier 17-client proof and rooftop two-client checks used PeerJS/WebRTC wit
 
 ## M05-00 graphics stability
 
-M04 remains the default with a balanced graphics profile: 512px star cube faces, no procedural cube mipmaps or MSAA, capped desktop resolution, far skyline replacements, and analytic per-eye perspective rays. High quality is opt-in.
+M04 remains the default. M05-00b restores the original 2560×1440 desktop ceiling, DPR 1.5, MSAA and native XR framebuffer scale in balanced/high profiles, while keeping the smaller 512px procedural star cache by default. The 480 original botanical placements use source-baked eight-triangle, four-view cutout impostors at distance and authored LOD1 meshes nearby, capped at 55,000 assigned foliage triangles in balanced mode (22,000 low; 80,000 high). M03 remains unchanged. Debug mode shows actual renderer triangle counters and per-category instrumentation.
 
 | Query | Purpose |
 | --- | --- |
@@ -60,7 +60,7 @@ M04 remains the default with a balanced graphics profile: 512px star cube faces,
 | `?skyline=0&debug=1` | Skip revised skyline GLB, keep original city geometry |
 | `?atmosphere=0&debug=1` | Freeze M04 sky clock and disable dynamic city/rooftop lighting |
 | `?quality=low&debug=1` | Conservative rendering, keep M04 features |
-| `?quality=high&debug=1` | Higher resolution, MSAA and near skyline tiers |
+| `?quality=high&debug=1` | Original resolution/MSAA, 1024px star cache, larger plant budget and near skyline tiers |
 | `?m04=0&offline=1` | Previous M03 solo control |
 
 M04 diagnostic modes preserve its cabinet rows and horror elevator. WebGL context loss stops the frame loop and offers safe-mode or M03 reload. Native browser crashes may prevent handlers from running; local checkpoints are not crash telemetry. Hardware retest is required. See [M05-00 validation](Validation/M05-00-stability.md).

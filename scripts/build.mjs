@@ -14,7 +14,7 @@ async function get(url){let last;for(let i=0;i<3;i++){try{let r=await fetch(url,
 const readJSON=async (repo,ref,path)=>JSON.parse((await get(raw(repo,ref,path))).toString('utf8'));
 export async function build({packageOnly=false}={}){
  // Gate even package-only Pages deployments without changing the Actions workflow.
- execFileSync(process.execPath,['--test','Tests/m04-stability.test.mjs','Tests/m04-infinite-sky.test.mjs','Tests/m04-sky-cache.test.mjs','Tests/m04-policy.test.mjs','Tests/rooftop-release.test.mjs'],{stdio:'inherit',timeout:120000});
+ execFileSync(process.execPath,['--test','Tests/m04-foliage-budget.test.mjs','Tests/m04-stability.test.mjs','Tests/m04-infinite-sky.test.mjs','Tests/m04-sky-cache.test.mjs','Tests/m04-policy.test.mjs','Tests/rooftop-release.test.mjs'],{stdio:'inherit',timeout:120000});
  const index=await readJSON(REPO,REGISTRY_REF,'registry/index.json');
  if(index.schemaVersion!==1||!Array.isArray(index.games)||!index.games.length||index.games.length>100)throw Error('Invalid registry');
  const dist=resolve('dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});for(const f of ['index.html','arcade-host.mjs'])await copyFile(f,resolve(dist,f));

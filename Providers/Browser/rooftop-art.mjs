@@ -6,6 +6,7 @@ import {detailAquarium} from './aquarium-art.mjs';
 import {buildM01Gardens,buildM01Fish} from './m01-environment.mjs';
 import {addGroundedBench,addMountedSign} from './m02-environment-meshes.mjs';
 import {addM03Bench,createM03Landscape} from './m03-environment.mjs';
+import {createBudgetedLandscape} from './m04-foliage.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -141,13 +142,13 @@ function buildRoundDeck(g){
   put(g,rib,alloy,Math.sin(a)*20.02,-7.2,Math.cos(a)*20.02,a);
  }
 }
-export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null}){
+export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null);
  buildRoundDeck(g);
  buildDeckDetails(g);
- const flora=environment?.status==='loaded'?createM03Landscape(g,environment):null;
- buildM01Gardens(g,addObstacle,flora);
+ const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;
+ buildM01Gardens(g,addObstacle,flora,Boolean(stability));
  for(let q=0;q<4;q++){
   const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
   for(const r of [5.1,6.9,9.1,11.2,13.2,15.2,17.2]){

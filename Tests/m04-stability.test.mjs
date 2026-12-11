@@ -6,7 +6,7 @@ import {createSkyData} from '../Project/Scenes/m04-sky-cache.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('balanced default retains M04 features with bounded graphics allocations',()=>{
  const p=parseM04Stability();assert.equal(p.quality,'balanced');assert(p.sky&&p.skyline&&p.atmosphere);
- assert.equal(p.starFaceSize,512);assert.equal(p.noiseFaceSize,128);assert(!p.skyMipmaps&&!p.antialias&&!p.nearSkyline);assert.equal(p.xrScale,.85);
+ assert.equal(p.starFaceSize,512);assert.equal(p.noiseFaceSize,128);assert(!p.skyMipmaps&&p.antialias&&!p.nearSkyline);assert.equal(p.xrScale,1);assert.equal(p.maxWidth,2560);assert.equal(p.maxHeight,1440);assert.equal(p.maxDpr,1.5);assert.equal(p.plantBudget,55000);
  const d=createSkyData(p.starFaceSize,p.noiseFaceSize);assert.equal(d.stars.length,6);assert.equal(d.noise.length,6);
  assert(d.stars.concat(d.noise).reduce((n,f)=>n+f.byteLength,0)<7*1024*1024);
 });

@@ -7,8 +7,8 @@ export function parseM04Stability(search=''){
  const skyHigh=sky&&(p.get('skyQuality')==='high'||(high&&p.get('skyQuality')!=='low'))&&!low;
  return Object.freeze({safe,quality,sky,skyline,atmosphere,debug:p.get('debug')==='1',
   starFaceSize:skyHigh?1024:512,noiseFaceSize:128,skyMipmaps:skyHigh,
-  antialias:high,maxDpr:high?1.5:low?.85:1,maxWidth:high?2560:low?1280:1600,maxHeight:high?1440:low?720:900,
-  xrScale:high?1:low?.7:.85,nearSkyline:high});
+  antialias:!low,maxDpr:low?.85:1.5,maxWidth:low?1280:2560,maxHeight:low?720:1440,
+  xrScale:low?.7:1,nearSkyline:high,plantBudget:low?22000:high?80000:55000,plantNear:low?2.75:high?5.5:4.5});
 }
 export function desktopPixelRatio(profile,width,height,deviceDpr=1){
  const positive=(n,f)=>Number.isFinite(n)&&n>0?n:f;
