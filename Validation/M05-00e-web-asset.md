@@ -1,0 +1,6 @@
+# M05-00e — Cabinet asset reduction after browser gate failure
+Failed Actions run 48714459904 measured 295,008 cabinet triangles, 28,208 aquarium, 35,932 other, 21,592 city, 6,328 decoration, 3,384 foliage before the conservative transmission multiplier. The gate correctly stopped deployment.
+- Build generates a distinct GLB from the verified R07 source with Meshoptimizer 0.25.0. Topology-preserving reduction is attempted first; geometric reduction is a fallback for highly faceted mechanical parts. No screen or art primitive is simplified. Names, transforms, material bindings and original source are retained. Generated asset hashes are verified at runtime.
+- Enforce <=9,500 triangles per authored cabinet before mounting, without deleting cabinet identities. M04 omits additional cosmetic overlays; M03 uses original source. Quest still uses its recommended full framebuffer scale and M04 environment.
+- Replace source transmission with alpha glass, and guard all M04 material transmission at mount; no 3x transmission multiplier should trigger. Browser gate checks this as well as all 22 viewpoints and the 300k ceiling. No threshold relaxation.
+- Appearance, native GPU stability, and physical XR remain separate acceptance checks.
