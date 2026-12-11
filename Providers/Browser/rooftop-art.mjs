@@ -7,6 +7,7 @@ import {buildM01Gardens,buildM01Fish} from './m01-environment.mjs';
 import {addGroundedBench,addMountedSign} from './m02-environment-meshes.mjs';
 import {addM03Bench,createM03Landscape} from './m03-environment.mjs';
 import {createBudgetedLandscape} from './m04-foliage.mjs';
+import {createM05Features} from './m05-features.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -141,11 +142,12 @@ function buildRoundDeck(g){
   const a=i*Math.PI/40;
   put(g,rib,alloy,Math.sin(a)*20.02,-7.2,Math.cos(a)*20.02,a);
  }
+ return top;
 }
-export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null}){
+export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search=''}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat));
- buildRoundDeck(g);
+ const deck=buildRoundDeck(g);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;
  buildM01Gardens(g,addObstacle,flora,Boolean(stability));
@@ -213,5 +215,6 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
  }
  flora?.finish();
  const aquarium=detailAquarium(g,named),fish=buildM01Fish(g,dynamic,root);
- return {tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
+ const features=stability?createM05Features(g,deck,cabinets,basin.cloudObstacles(),dynamic,stability,search):null;
+ return {features,tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
 }

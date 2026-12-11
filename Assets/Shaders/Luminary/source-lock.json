@@ -1,0 +1,38 @@
+{
+  "repository": "LuminaryLabs-Dev/Website",
+  "revision": "99f2240c213dc4d6c4cd67f7e566bd887bb0f708",
+  "common": {
+    "path": "shader/library/common.glsl",
+    "gitBlob": "bbddca16afee86d2daa9746a835707e90f49b732"
+  },
+  "shaders": [
+    {
+      "id": 34,
+      "name": "Interference Laboratory",
+      "path": "shader/library/034.glsl",
+      "gitBlob": "fabc69c29e70f2200d2b722518c084a3eb46ad8f",
+      "bpm": 120
+    },
+    {
+      "id": 37,
+      "name": "Harmonic Ocean",
+      "path": "shader/library/037.glsl",
+      "gitBlob": "376d3e22e3d824a38a684bf9cb7ea8285930df72",
+      "bpm": 114
+    },
+    {
+      "id": 263,
+      "name": "Anodized Perforation",
+      "path": "shader/library/263.glsl",
+      "gitBlob": "20f16196db45ea790db8b7dce4e2f5470280ac99",
+      "bpm": 120
+    },
+    {
+      "id": 736,
+      "name": "Gilded Flock",
+      "path": "shader/library/736.glsl",
+      "gitBlob": "99c69995f522295ce422d179524a84539da24a91",
+      "bpm": 120
+    }
+  ]
+}

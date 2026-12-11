@@ -282,6 +282,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false){
  if(m04){m04.mountSkyline(g,upgrades,dynamic);m04.addCityMaterials(g);}
  const eye=new T.Vector3();let force=null;
  return {
+  cloudObstacles(){const bounds=models.map(m=>{m.group.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(m.group);return {min:box.min.toArray(),max:box.max.toArray()};});for(const s of upgrades){const x=Math.abs(Math.cos(s.rot))*s.w/2+Math.abs(Math.sin(s.rot))*s.d/2,z=Math.abs(Math.sin(s.rot))*s.w/2+Math.abs(Math.cos(s.rot))*s.d/2;bounds.push({min:[s.x-x,s.y,s.z-z],max:[s.x+x,s.y+s.h,s.z+z]});}return bounds;},
   cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length}),
   force(value){if(value!==null&&value!=='near'&&value!=='far')throw Error('Unknown skyline tier');force=value},
   update(camera){camera.getWorldPosition(eye);for(const m of models){

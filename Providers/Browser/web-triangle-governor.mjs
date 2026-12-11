@@ -6,7 +6,8 @@ export function createWebTriangleGovernor(scene,categoryOf){
  let evidence=null;
  scene.traverse(o=>{if(o.isMesh)meshes.push({id:meshes.length,object:o,category:categoryOf(o)});});
  function isVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
- function render(renderer,camera,draw){
+ function render(renderer,camera,draw,auxiliary=0){
+  if(!Number.isSafeInteger(auxiliary)||auxiliary<0||auxiliary>1)throw Error('Invalid auxiliary triangle budget');
   scene.updateMatrixWorld(true);camera.updateWorldMatrix(true,false);
   matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   frustum.setFromProjectionMatrix(matrix,camera.coordinateSystem,camera.reversedDepth);
@@ -28,12 +29,12 @@ export function createWebTriangleGovernor(scene,categoryOf){
    // expected in this compatibility scene; reserve a conservative multiplier if introduced.
    const transmission=entries.some(e=>[e.object.material].flat().some(m=>m?.visible!==false&&m?.transmission>0));
    if(transmission)for(const e of entries)e.cost*=3;
-   const plan=selectWebSubmissions(entries);
-   evidence={target:WEB_TRIANGLE_TARGET,limit:WEB_TRIANGLE_LIMIT,mandatory:plan.mandatory,requested:plan.requested,submitted:plan.submitted,omitted:plan.omitted,byCategory,frustumHidden,ok:plan.ok,transmission};
+   const plan=selectWebSubmissions(entries,WEB_TRIANGLE_TARGET-auxiliary,WEB_TRIANGLE_LIMIT-auxiliary);
+   evidence={target:WEB_TRIANGLE_TARGET,limit:WEB_TRIANGLE_LIMIT,mandatory:plan.mandatory,requested:plan.requested,submitted:plan.submitted+auxiliary,omitted:plan.omitted,auxiliary,byCategory,frustumHidden,ok:plan.ok,transmission};
    if(!plan.ok)throw Error('Required web geometry exceeds '+WEB_TRIANGLE_LIMIT+' triangles: '+plan.mandatory);
    for(const e of entries)if(!plan.chosen.has(e.id)){e.object.visible=false;hidden.push(e.object);}
    renderer.info.reset();draw();
-   const actual=renderer.info.render.triangles;
+   const actual=renderer.info.render.triangles+auxiliary;
    evidence={...evidence,actual};
    if(actual>WEB_TRIANGLE_LIMIT)throw Error('Web triangle ceiling exceeded: '+actual+' (budget '+plan.submitted+')');
   }finally{for(const o of hidden)o.visible=true;}

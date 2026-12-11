@@ -10,14 +10,24 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser,page;
 try{
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(90000);
- const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('crash',()=>errors.push('page crashed'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('crash',()=>errors.push('page crashed'));page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|M05 floor update|VALIDATE_STATUS/i.test(m.text()))errors.push(m.text().slice(0,2000));});
  await page.goto('http://127.0.0.1:'+server.address().port+'/?offline=1&roofQA=1&debug=1');
  await page.waitForFunction(()=>window.showroomQA?.state().render.frame>2||window.showroomQA?.state().error);
  const state=()=>page.evaluate(()=>showroomQA.state());const first=await state();
- assert(first.ready,first.error);assert.equal(first.stability.profile.platform,'web');assert(first.stability.profile.compat);assert.equal(first.stability.modelSource,'./assets/showroom-web.glb.gz');assert.equal(first.bindings,16);assert(first.lods.every(l=>l.triangles[0]<=9500),JSON.stringify(first.lods));assert.equal(first.botanical.instances,480);assert.deepEqual(first.texture,[1920,1080]);
+ assert(first.ready,first.error);assert.equal(first.stability.profile.platform,'web');assert(first.stability.profile.compat);assert.equal(first.stability.modelSource,'./assets/showroom-web.glb.gz');assert.equal(first.bindings,16);assert(first.lods.every(l=>l.triangles[0]<=9500),JSON.stringify(first.lods));assert.equal(first.botanical.instances,480);assert.deepEqual(first.texture,[1920,1080]);assert.equal(first.features.signs.count,16);assert.equal(first.features.signs.draws,3);assert.equal(first.features.floor.targetSize,384);assert.equal(first.features.clouds.banks,3);assert.equal(first.features.clouds.slicesPerBank,5);assert(first.features.clouds.obstacleCount>=25);
  let peak=0;const samples=[];
  const sample=(s,label)=>{assert(s.ready,s.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission,JSON.stringify(s.render));assert(s.render.triangles>0&&s.render.triangles<=300000,label+' '+JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);peak=Math.max(peak,s.render.triangles);samples.push({label,triangles:s.render.triangles,budget:s.render.webBudget.submitted,omitted:s.render.webBudget.omitted});};
  sample(first,'spawn');
+ const shaderSamples=[];
+ for(const [time,id] of [[0,34],[300,37],[600,263],[900,736],[1200,34]]){
+  await page.evaluate(t=>showroomQA.featureTime(t),time);
+  await page.waitForFunction(id=>{const s=showroomQA.state();return s.error||s.features?.floor?.error||(s.features?.floor?.displayedId===id&&s.features.floor.ready);},id);
+  const s=await state();assert(s.ready,s.error);assert.equal(s.features.floor.error,null);assert.equal(s.features.floor.displayedId,id);const probe=await page.evaluate(()=>showroomQA.featureProbe());assert(probe?.sum>0,JSON.stringify(probe));shaderSamples.push({time,id,probe});sample(s,'floor '+id);
+ }
+ assert.equal(new Set(shaderSamples.slice(0,4).map(s=>s.probe.signature)).size,4);
+ await page.evaluate(()=>showroomQA.featureTime(294));await page.waitForFunction(()=>{const s=showroomQA.state();return s.error||s.features?.floor?.error||(s.features?.floor?.displayedId===34&&s.features.floor.nextReady&&Math.abs(s.features.floor.blend-.5)<.01);});
+ const fade=await state();assert(fade.ready,fade.error);assert.equal(fade.features.floor.error,null);assert(Math.abs(fade.features.floor.blend-.5)<.01);sample(fade,'floor crossfade');
+ await page.evaluate(()=>showroomQA.featureTime(null));console.log('PASS M05 floor sources and crossfade',JSON.stringify({shaderSamples,fade:fade.features.floor}));
  for(const c of first.cabinetLayout){const before=(await state()).render.frame;await page.evaluate(({anchor,position})=>showroomQA.roofLook([anchor[0],1.55,anchor[2]],[position[0],1.25,position[2]]),c);await page.waitForFunction(n=>showroomQA.state().render.frame>n+1||showroomQA.state().error,before);sample(await state(),c.id);}
  for(const p of [[0,0],[10,0],[-10,0],[0,10],[0,-10]]){const before=(await state()).render.frame;await page.evaluate(([x,z])=>showroomQA.roofLook([x,1.55,z],[x,1.55,z-10]),p);await page.waitForFunction(n=>showroomQA.state().render.frame>n+1||showroomQA.state().error,before);sample(await state(),'walk '+p);}
  assert.deepEqual(errors,[]);console.log('PASS web triangle cap',JSON.stringify({peak,samples}));

@@ -14,7 +14,7 @@ async function get(url){let last;for(let i=0;i<3;i++){try{let r=await fetch(url,
 const readJSON=async (repo,ref,path)=>JSON.parse((await get(raw(repo,ref,path))).toString('utf8'));
 export async function build({packageOnly=false}={}){
  // Gate even package-only Pages deployments without changing the Actions workflow.
- execFileSync(process.execPath,['--test','Tests/web-cabinet-asset.test.mjs','Tests/web-triangle-budget.test.mjs','Tests/realtime-locomotion.test.mjs','Tests/cabinet-lod.test.mjs','Tests/m04-foliage-budget.test.mjs','Tests/m04-stability.test.mjs','Tests/m04-infinite-sky.test.mjs','Tests/m04-sky-cache.test.mjs','Tests/m04-policy.test.mjs','Tests/rooftop-release.test.mjs'],{stdio:'inherit',timeout:120000});
+ execFileSync(process.execPath,['--test','Tests/m05-visual-policy.test.mjs','Tests/web-cabinet-asset.test.mjs','Tests/web-triangle-budget.test.mjs','Tests/realtime-locomotion.test.mjs','Tests/cabinet-lod.test.mjs','Tests/m04-foliage-budget.test.mjs','Tests/m04-stability.test.mjs','Tests/m04-infinite-sky.test.mjs','Tests/m04-sky-cache.test.mjs','Tests/m04-policy.test.mjs','Tests/rooftop-release.test.mjs'],{stdio:'inherit',timeout:120000});
  const index=await readJSON(REPO,REGISTRY_REF,'registry/index.json');
  if(index.schemaVersion!==1||!Array.isArray(index.games)||!index.games.length||index.games.length>100)throw Error('Invalid registry');
  const dist=resolve('dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});for(const f of ['index.html','arcade-host.mjs'])await copyFile(f,resolve(dist,f));
@@ -27,7 +27,7 @@ export async function build({packageOnly=false}={}){
   if(m.source.repository!==REPO&&(g.slug!=='the-long-haul'||m.source.basePath!=='.'))throw Error('Unexpected external source');
   const paths=new Set();for(const f of m.files){if(!safePath(f.path)||paths.has(f.path)||!Number.isSafeInteger(f.bytes)||f.bytes<0||f.bytes>25_000_000||!/^[a-f0-9]{64}$/.test(f.sha256))throw Error('Invalid file '+g.id);paths.add(f.path);total+=f.bytes}if(!paths.has(m.entry)||total>150_000_000)throw Error('Invalid entry or size budget');
   for(let offset=0;offset<m.files.length;offset+=8)await Promise.all(m.files.slice(offset,offset+8).map(async f=>{const p=(m.source.basePath==='.'?'':m.source.basePath+'/')+f.path;const b=await get(raw(m.source.repository,m.source.ref,p));if(!verified(b,f))throw Error('Integrity failure '+g.id+'/'+f.path);const dest=resolve(dist,'games',g.id,f.path);await mkdir(dirname(dest),{recursive:true});await writeFile(dest,b)}));
-  games.push({id:g.id,title:g.title,slug:g.slug,version:g.version,controls:g.controls,offlineReady:m.offlineReady,source:m.source,entry:'./games/'+g.id+'/'+m.entry});console.log('Verified',g.id,g.title,m.files.length,'files');
+  games.push({id:g.id,title:g.title,slug:g.slug,version:g.version,genre:g.genre??'Arcade',controls:g.controls,offlineReady:m.offlineReady,source:m.source,entry:'./games/'+g.id+'/'+m.entry});console.log('Verified',g.id,g.title,m.files.length,'files');
  }
  await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Staged',games.length,'games',total,'verified bytes');await buildShowroom(dist,{packageOnly});
 }

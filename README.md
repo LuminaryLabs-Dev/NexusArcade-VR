@@ -69,6 +69,14 @@ Meta Quest/Oculus Browser is recognized automatically (or use `?platform=quest`)
 
 The locomotion adapter retains no durable per-frame operation receipts. Context loss stops rendering and offers recovery links. Native process failures may bypass JavaScript. See [geometry](Validation/M05-00b-geometry.md), [locomotion](Validation/M05-00c-proximity.md) and [platform/budget](Validation/M05-00d-platform-budget.md) validation records.
 
+## M05-01/02/03 — dynamic rooftop art
+
+The M04 rooftop now includes 16 elevated, double-faced neon genre signs (one shared text atlas, three draws), a world-planar shader floor, and drifting depth-tested cloud volumes. Four original Luminary website shader studies are vendored at the pinned [source revision](https://github.com/LuminaryLabs-Dev/Website/tree/99f2240c213dc4d6c4cd67f7e566bd887bb0f708/shader/library): Interference Laboratory (034), Harmonic Ocean (037), Anodized Perforation (263), Gilded Flock (736). The original GLSL and common library are unchanged; `Assets/Shaders/Luminary/source-lock.json` records upstream Git blobs. The floor blends into the existing deck material, is masked to the fenced area outside the aquarium, and reduces intensity around cabinets. It changes every 300 seconds with a 12-second crossfade, using two RGBA8 targets and no extra WebGL context. Web renders one 384² pass at most 12 Hz; Quest 512² at most 15 Hz. Low profile uses 256²/8 Hz.
+
+Clouds use small view-aligned density-slice volumes with opaque geometry depth testing and a soft building-height/footprint mask. Web uses 3×5 slices; Quest 4×8. The density fades around the solid roof and foreground buildings rather than intersecting player or cabinet geometry. No fullscreen raymarch, transmission pass or depth prepass is added. These are approximate local volumes, not a physically simulated cloud/weather system. Shader and cloud animation respect reduced-motion settings.
+
+The effects are independently disableable with `?signs=0`, `?floor=0`, `?clouds=0` or `?features=0`; `?safe=1` disables all three and M03 is unchanged. The browser budget still includes the auxiliary shader pass. See [M05 art validation](Validation/M05-visual-features.md).
+
 ## Build and verification
 
 Use Node 22 and network access:
@@ -81,7 +89,7 @@ node scripts/smoke.mjs
 
 `node scripts/build.mjs` creates `dist/` from the pinned engine, kit and game sources. `node scripts/smoke.mjs` requires Playwright and a staged `dist/`; it runs the browser showroom, representative game-input and local PeerJS/WebRTC checks. There is no root npm package manifest; use the direct Node commands above.
 
-The existing GitHub Pages workflow is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It packages the site on pushes to `main` and publishes `dist/`; qualification is a separate step before pushing. Match `showroom-build.json` to the release commit, then open the ordinary Pages entry point and launch and exit a cabinet.
+The existing GitHub Pages workflow is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It packages the site on pushes to `main`, runs the actual Chromium web-budget and shader-feature gate, and publishes `dist/` only on success. Match `showroom-build.json` to the release commit, then open the ordinary Pages entry point and launch and exit a cabinet.
 
 ## Validation boundaries
 
