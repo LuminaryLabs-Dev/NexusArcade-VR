@@ -40,20 +40,21 @@ export function cloudBankAt(index,seconds){
 const smooth=(a,b,v)=>{const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u);};
 // Encode the height and a conservative soft footprint of solid city objects.
 // The roof exclusion is separately analytic in the volume shader.
-export function bakeCloudObstacles(bounds,size=128,extent=128){
+export function bakeCloudObstacles(bounds,size=128,extent=128,heightRange=[-48,64]){
+ const [heightMin,heightMax]=heightRange,heightSpan=heightMax-heightMin;if(!Number.isFinite(heightMin)||!Number.isFinite(heightMax)||heightSpan<=0)throw Error('Invalid cloud height range');
  if(!Number.isInteger(size)||size<8||size>256||!(extent>0))throw Error('Invalid obstacle map dimensions');
  const rgba=new Uint8Array(size*size*4),margin=3;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const px=((x+.5)/size*2-1)*extent,pz=((y+.5)/size*2-1)*extent;
-  let top=-48,opacity=0;
+  let top=heightMin,opacity=0;
   for(const b of bounds){
    if(!Array.isArray(b.min)||!Array.isArray(b.max)||b.min.length!==3||b.max.length!==3||!b.min.every(Number.isFinite)||!b.max.every(Number.isFinite))continue;
    const dx=Math.max(b.min[0]-px,px-b.max[0],0),dz=Math.max(b.min[2]-pz,pz-b.max[2],0),d=Math.hypot(dx,dz);
    if(d>=margin)continue;top=Math.max(top,b.max[1]);opacity=Math.max(opacity,1-smooth(0,margin,d));
   }
-  const i=4*(y*size+x);rgba[i]=Math.round(Math.max(0,Math.min(1,(top+48)/112))*255);rgba[i+1]=Math.round(opacity*255);rgba[i+2]=0;rgba[i+3]=255;
+  const i=4*(y*size+x);rgba[i]=Math.round(Math.max(0,Math.min(1,(top-heightMin)/heightSpan))*255);rgba[i+1]=Math.round(opacity*255);rgba[i+2]=0;rgba[i+3]=255;
  }
- return {size,extent,rgba};
+ return {size,extent,rgba,heightMin,heightSpan};
 }
 export function cloudNoise(size=64){
  const data=new Uint8Array(size*size*4);

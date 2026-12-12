@@ -1,0 +1,33 @@
+name: Qualify isolated M05-05E candidate
+on:
+  push:
+    branches: [m05-05e-atmosphere-candidate]
+permissions:
+  contents: read
+concurrency:
+  group: qualify-m05-e
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package static arcade site
+        run: node scripts/build.mjs --package-only
+      - name: Install pinned browser for web budget qualification
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Qualify flat web triangle ceiling and atmosphere
+        run: node scripts/smoke-web-budget.mjs
+      - name: Retain isolated atmosphere evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M05-05E-atmosphere-renders
+          path: validation-renders/M05-05E
+          if-no-files-found: warn

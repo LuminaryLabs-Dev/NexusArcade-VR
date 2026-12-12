@@ -43,8 +43,18 @@
     {
       "id": "M05-05C",
       "title": "Facade and material realism",
-      "status": "candidate",
-      "validation": "Validation/M05-05C.md"
+      "status": "qualified-awaiting-review",
+      "validation": "Validation/M05-05C.md",
+      "evidence": {
+        "commit": "032e771465ccc2c462187952339f130507af900a",
+        "workflowRun": 48960340566,
+        "tests": 80,
+        "browserPeak": 157162,
+        "galleryPeak": 42261,
+        "renderCaptures": 32,
+        "swatches": 32,
+        "review": "CI and deployment passed. Human visual acceptance not recorded."
+      }
     },
     {
       "id": "M05-05D",
@@ -55,8 +65,13 @@
     {
       "id": "M05-05E",
       "title": "Atmosphere and environmental lighting",
-      "status": "blocked-by-D",
-      "validation": "Validation/M05-05E.md"
+      "status": "isolated-candidate-blocked-by-D",
+      "validation": "Validation/M05-05E.md",
+      "evidence": {
+        "parent": "032e771465ccc2c462187952339f130507af900a",
+        "branch": "m05-05e-atmosphere-candidate",
+        "activation": "Do not merge until C is reviewed and D is implemented, qualified and reviewed. Rebase and rerun all gates after D."
+      }
     },
     {
       "id": "M05-05F",

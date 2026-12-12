@@ -7,7 +7,7 @@ const root='validation-renders/M05-05B';
 export async function captureRoofKit(page,base,kit){
  await mkdir(root,{recursive:true});const records=[],state=()=>page.evaluate(()=>showroomQA.state());
  const load=async baseline=>{
-  await page.goto(base+'?offline=1&roofQA=1&debug=1&facades=0'+(baseline?'&roofkit=0':''));
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&atmosphereE=0&facades=0'+(baseline?'&roofkit=0':''));
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const s=await state();assert(s.ready,s.error);const c=await page.evaluate(()=>showroomQA.city());assert.equal(c.modern.massing.heroCount,12);assert.equal(c.modern.blocks,248);assert.equal(c.modern.streets.segments,259);assert.equal(c.modern.roofKit?.assetFamilies??0,baseline?0:16);
   await page.evaluate(()=>showroomQA.featureTime(0));await page.addStyleTag({content:'header,footer,#directory,#loading,#hint,#status,#engage,#network-status,#gameui,#xr,#directory-button {visibility:hidden!important}'});

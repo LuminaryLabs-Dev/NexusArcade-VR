@@ -93,6 +93,10 @@ Sixteen reusable meter-scale kit families, with semantic near/middle/far meshes 
 
 Eight architectural facade systems cover all 25 landmarks. The twelve hero meshes retain their massing and roof sockets, but wall UVs now follow their local bay lengths and vary by face; restrained near-LOD piers, fins and balcony ledges are baked into existing meshes. Existing four-map atlas layout and resolution budgets are unchanged. Suite-level occupancy, blinds and warm/cool emission are distinct from daytime albedo, and analytic glazing uses the existing atmospheric daylight value, with no new lights or reflection passes. `?facades=0` restores B; combine `?facades=0&roofkit=0` for A or `?facades=0&massing=0` for M05-04. See [M05-05C](Validation/M05-05C.md).
 
+## M05-05E — atmosphere and environmental lighting candidate
+
+E uses the existing 720-second atmosphere clock to synchronize a single-triangle infinite sky, sunlight and ambient light, three-band distance haze applied after city lighting, facade reflection colors and cloud illumination. The default web compatibility route uses no sky cube textures; native high-quality routes reuse the existing bounded cubemaps. No added full-scene render passes, dynamic lights or reflection captures. `?atmosphereE=0` restores the preceding atmosphere implementation, `?safe=1` disables E; `?sky=0` still disables the enhanced sky. E is staged on an isolated branch until C and D acceptance. See [M05-05E](Validation/M05-05E.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

@@ -95,7 +95,7 @@ export function facadeTextureC({profile,datums},id,size=512,aux=true){
 }
 // Opaque analytic glazing. The emissive map contains only occupied suites,
 // while normal direction, roughness and Fresnel govern reflected sky.
-export function facadeMaterialC(material,daylight){
+export function facadeMaterialC(material,daylight,air=null){
  const old=material.onBeforeCompile;material.userData.facadeC=true;
  material.onBeforeCompile=shader=>{
   old.call(material,shader);shader.uniforms.uFacadeDay=daylight;
@@ -115,5 +115,6 @@ vec3 reflectionTint=mix(vec3(1.),clamp(diffuseColor.rgb*2.4,vec3(.38),vec3(1.)),
 totalEmissiveRadiance+=facadeGlazing*facadeSky*reflectionTint*fresnel*mix(.075,.64,facadeDay);
 `);
  };
- material.customProgramCacheKey=()=> 'm05-facade-C-v1';return material;
+ if(air){const prior=material.onBeforeCompile;material.onBeforeCompile=shader=>{prior.call(material,shader);shader.fragmentShader=shader.fragmentShader.replace('vec3 facadeSky=mix(vec3(.15,.17,.18),vec3(.57,.68,.77),facadeHorizon);\nfacadeSky=mix(facadeSky,vec3(.27,.43,.59),facadeZenith);','vec3 facadeSky=airSkyColor(facadeWorldRay);');};}
+ material.customProgramCacheKey=()=> air?'m05-facade-C-air-E':'m05-facade-C-v1';return material;
 }
