@@ -1,3 +1,4 @@
+import {nativePage,paintScene,sceneHint,aim} from './native-session.mjs';
 import {openLibrary} from './live-library.mjs';
 import {yardKeys, yardMenu, paintYard} from './switchyard-controls.mjs';
 import {consoleHit,createCabinetConsole} from './cabinet-console.mjs';
@@ -54,7 +55,8 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
     });
     if (token !== generation) return;
     const prefix = new URL('./runtime/' + game.id + '/' + game.version + '/', location.href);
-    if (url.origin !== location.origin || !url.pathname.startsWith(prefix.pathname)) throw Error('Invalid runtime URL');
+    const entry = new URL(url.href);
+    if (entry.origin !== location.origin || !entry.pathname.startsWith(prefix.pathname)) throw Error('Invalid runtime URL');
   } catch (reason) {
     if (token !== generation) return;
     mode = 'error';
@@ -64,18 +66,24 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
   }
   frame=document.createElement('iframe');frame.title=active.title;frame.className='arcade-game';frame.allow='autoplay; gamepad';frame.referrerPolicy='no-referrer';
   const current=frame;
-  frame.addEventListener('load',()=>{
+  const native=game.entry==='game.nexus';
+  frame.addEventListener('load',async()=>{
    if(generation!==token||current!==frame)return;
    try{
     const w=current.contentWindow,d=current.contentDocument;
-    if(!d||w.location.origin!==location.origin||!w.location.pathname.startsWith(new URL('./',url).pathname) || !d.body)throw Error('Unexpected game navigation');
+    if(!d||!d.body)throw Error('Missing game document');
+    if(native){
+      if(w.location.href!=='about:srcdoc'||typeof w.startScene!=='function')throw Error('Native console unavailable');
+      await w.startScene(JSON.stringify(url.scene),url.runtime);
+      if(generation!==token||current!==frame)return;
+    }else if(w.location.origin!==location.origin||!w.location.pathname.startsWith(new URL('./',url).pathname))throw Error('Unexpected game navigation');
     w.addEventListener('keydown',forward,true);w.addEventListener('keyup',forward,true);
     function forward(e){if(onBack&&e.isTrusted&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)onBack();return}if(ui||!e.isTrusted||!accepted.has(e.code))return;e.preventDefault();e.stopImmediatePropagation();window.dispatchEvent(new KeyboardEvent(e.type,{code:e.code,key:e.key,bubbles:true,cancelable:true}))}
-    waitForRelease = active.id === 'NXA-000017';
-    mode='playing';uiButton.disabled=false;setStatus(active.title+' · '+(profiles[active.id]?.note??'Candidate controls · game UI for extra actions'));focus();
-   }catch(e){mode='error';error=String(e.message);setStatus(error)}
+    waitForRelease = native || active.id === 'NXA-000017';
+    mode='playing';uiButton.disabled=false;setStatus(active.title+' · '+(native?sceneHint(active):(profiles[active.id]?.note??'Candidate controls · game UI for extra actions')));focus();
+   }catch(e){if(generation!==token||current!==frame)return;mode='error';error=String(e.message);setStatus(error)}
   });
-  frame.src=url.href;document.body.append(frame);setStatus('Opening '+active.title+'…');
+  if(native)frame.srcdoc=nativePage;else frame.src=url.href;document.body.append(frame);setStatus('Opening '+active.title+'…');
   setTimeout(()=>{if(generation===token&&mode==='starting'){mode='error';error='Game load timed out';setStatus(error)}},20000);
  }
  function toggleUI(){if(!frame||mode!=='playing')return;if(ui){closeUI();return}release();ui=true;frame.classList.add('original-game');uiButton.textContent='RETURN TO CABINET';try{frame.contentWindow.focus()}catch{}}
@@ -119,6 +127,11 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
      return;
    }
    const next=mappedKeys(input,active.id);
+   if(active.entry==='game.nexus'&&active.id==='NXA-000026'){
+     next.clear();
+     aim(frame.contentWindow,input,rising('a'));
+   }
+   if(active.entry==='game.nexus'&&input.b){next.delete('Enter');next.add('KeyR')}
    for(const c of held)if(!next.has(c))send('keyup',c);
    for(const c of next)if(!held.has(c))send('keydown',c);
    held=next;
@@ -133,6 +146,7 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
    const media=video&&video.readyState>=2&&video.videoWidth?video:c;
    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
    screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
+   if(active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
    if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow);
    return true;
   }catch{return false}

@@ -1,3 +1,4 @@
+import {readScene} from './native-session.mjs';
 const packageURL = 'https://cdn.jsdelivr.net/gh/LuminaryLabs-Dev/NexusArcade@c7d1ac67063c9950d59a09c51d1cb068c1028652/dist/browser/nexus-arcade.mjs';
 const pointer = 'https://raw.githubusercontent.com/LuminaryLabs-Dev/NexusArcade-Games/main/registry/latest.json';
 const recoveryRef = 'c8ae07638d0441ce894cd38cb0784e6ed2596453';
@@ -33,9 +34,16 @@ async function control(scope) {
 export async function openLibrary() {
   const scope = new URL('./', location.href);
   const arcade = await import(packageURL);
-  const fetchImpl = (url, init) => fetch(url === arcade.DEFAULT_LATEST_URL ? pointer : url, {
-    ...init, signal: init?.signal ?? AbortSignal.timeout(10000)
-  });
+  const fetchImpl = async (url, init) => {
+    const options={...init,signal:init?.signal??AbortSignal.timeout(10000)};
+    const file=/^https:\/\/cdn\.jsdelivr\.net\/gh\/LuminaryLabs-Dev\/NexusArcade-Games@([a-f0-9]{40})\/(games\/[a-z0-9-]+\/build\/(?:scene\.json|game\.nexus))$/.exec(String(url));
+    if(!file)return fetch(url===arcade.DEFAULT_LATEST_URL?pointer:url,options);
+    try {
+      const response=await fetch(url,options);
+      if(response.ok||![403,404,502,503,504].includes(response.status))return response;
+    } catch(error){if(options.signal.aborted||error.name==='AbortError')throw error}
+    return fetch('https://raw.githubusercontent.com/LuminaryLabs-Dev/NexusArcade-Games/'+file[1]+'/'+file[2],options);
+  };
   let library = new arcade.ArcadeLibrary({ fetchImpl });
   let catalog;
   try {
@@ -53,7 +61,7 @@ export async function openLibrary() {
       catalog = library.catalogClient.catalog;
     }
   }
-  const games = catalog.games.filter(game => (game.entry ?? 'index.html') === 'index.html');
+  const games = catalog.games.filter(game => ['index.html','game.nexus'].includes(game.entry ?? 'index.html'));
   if (!games.length) throw Error('No browser games in catalog');
   const ref = library.catalogClient.latest.ref;
   const storage = new arcade.CacheStorageAdapter({ scopePath: scope.pathname });
@@ -70,7 +78,7 @@ export async function openLibrary() {
     const local = manifest.source.repository === 'LuminaryLabs-Dev/NexusArcade-Games';
     const validSource = local ? manifest.source.basePath === 'games/' + game.slug + '/build'
       : game.slug === 'the-long-haul' && manifest.source.basePath === '.';
-    if (!validSource || manifest.entry !== 'index.html') throw Error('Unsupported cabinet game source');
+    if (!validSource || manifest.entry !== (game.entry ?? 'index.html') || (!local && manifest.entry !== 'index.html')) throw Error('Unsupported cabinet game source');
     signal.throwIfAborted();
     const cache = arcade.gameCacheName(game.id, game.version);
     const url = file => new URL(arcade.virtualGamePath(scope.pathname, manifest, file), scope).href;
@@ -92,6 +100,7 @@ export async function openLibrary() {
       }
       if (!complete) await installer.install(manifest, progress, { signal });
       save(key, { ref, manifest });
+      if(manifest.entry==='game.nexus')return readScene(manifest,url,arcade,signal);
       return new URL(url(manifest.entry));
     };
     return navigator.locks ? navigator.locks.request(cache, { signal }, run) : run();
