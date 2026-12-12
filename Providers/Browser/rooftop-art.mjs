@@ -148,7 +148,8 @@ function buildRoundDeck(g){
 }
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search=''}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
- const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat));
+ const modernCity=stability&&!stability.safe&&new URLSearchParams(search).get('city')!=='legacy'?{atlasSize:stability.platform==='quest'?768:512}:null;
+ const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat),modernCity);
  const deck=buildRoundDeck(g),artProfile=stability?visualProfile(search,stability.platform,stability.quality,stability.safe):null,glassFloorActive=Boolean(artProfile?.floor),grateActive=Boolean(artProfile?.grate);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;

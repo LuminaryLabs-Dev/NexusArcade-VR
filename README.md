@@ -77,6 +77,10 @@ Clouds use small view-aligned density-slice volumes with opaque geometry depth t
 
 The effects are independently disableable with `?signs=0`, `?floor=0`, `?clouds=0`, `?grate=0` (exposed glass) or `?features=0`; `?safe=1` disables all three and M03 is unchanged. The browser budget still includes the auxiliary shader pass. See [M05 art validation](Validation/M05-visual-features.md).
 
+## M05-04 — contemporary city and irregular street network
+
+M04 uses the original 25 landmark meshes and new contemporary facade atlases: neutral concrete/stone, muted glass and metal cladding, realistic floor datums, window mullions, blinds and separate warm/cool occupancy emission. A low-cost analytic horizon sheen is restricted to glazed surfaces; no environment render target, transmission, or extra reflection pass is used. Foreground atlases are 512 px on web and 768 px on Quest instead of the previous 1024 px. District meshes keep lightweight envelope prototypes, with small rooftop utility housings. The surrounding blocks follow four deterministic, shared-corner skewed grids with varied road widths (5.8–7.9 m), sidewalks, broken lane paint and selected pedestrian crossings. Buildings align to their local block axes and avoid road/landmark clearances; the primary avenue and landmark placement remain. Web applies a lower distant building density. No arcade features or collision bounds change. `?city=legacy` restores the prior city appearance and block plan, as does safe mode. See [M05-04 validation](Validation/M05-04-modern-city.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

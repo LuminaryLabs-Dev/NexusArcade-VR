@@ -18,6 +18,9 @@ try{
  let peak=0;const samples=[];
  const sample=(s,label)=>{assert(s.ready,s.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission,JSON.stringify(s.render));assert(s.render.triangles>0&&s.render.triangles<=300000,label+' '+JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);peak=Math.max(peak,s.render.triangles);samples.push({label,triangles:s.render.triangles,budget:s.render.webBudget.submitted,omitted:s.render.webBudget.omitted});};
  sample(first,'spawn');
+ const city=await page.evaluate(()=>showroomQA.city());assert.equal(city.modern.style,'contemporary-irregular-grid');assert.equal(city.modern.landmarks,25);assert.equal(city.modern.atlasSize,512);assert(city.modern.blocks>=180);assert(city.modern.streets.segments>=200&&city.modern.streets.triangles<15000);assert.equal(city.modern.streets.draws,3);assert.equal(city.modern.extraReflectionPasses,0);
+ for(const [i,target] of [[0,[-90,-12,-95]],[1,[110,-16,-35]],[2,[0,-18,150]],[3,[-150,-15,10]]]){const frame=(await state()).render.frame;await page.evaluate(target=>showroomQA.roofLook([0,14,0],target),target);await page.waitForFunction(n=>showroomQA.state().render.frame>n+1||showroomQA.state().error,frame);sample(await state(),'modern district '+i);}
+ await page.evaluate(()=>showroomQA.roofLook([0,1.55,16.25],[0,1.2,0]));console.log('PASS M05 modern city',JSON.stringify({...city.modern,facades:city.modern.facades.map(x=>({id:x.id,windows:x.windows,occupied:x.occupied}))}));
  const shaderSamples=[];
  for(const [time,id] of [[0,34],[300,37],[600,263],[900,736],[1200,34]]){
   await page.evaluate(t=>showroomQA.featureTime(t),time);
