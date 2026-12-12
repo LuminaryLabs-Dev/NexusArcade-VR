@@ -1,6 +1,7 @@
+import {switchyardCover} from './switchyard-cover.mjs';
 // Layout and hit testing use the same cabinet-screen coordinates.
 const themes=['#ee7d91','#61d9ee','#ffd361','#72e6eb','#c7a4ff','#ff9b75','#9dbcff','#e1be88','#96d5a1','#eaa786','#afc8ff','#95d8c0','#e5a0ff','#ffb985','#f9cf75'];
-const covers=new Map([['NXA-000003','cover.png'],['NXA-000005','cover.webp'],['NXA-000007','cover.webp'],['NXA-000010','cover.webp']]);
+const covers=new Map([['NXA-000017','cover.svg'],['NXA-000003','cover.png'],['NXA-000005','cover.webp'],['NXA-000007','cover.webp'],['NXA-000010','cover.webp']]);
 const tile={x:30,y:129,w:298,h:49,step:55,count:6};
 const button={x:358,y:425,w:558,h:59};
 const inside=(x,y,b)=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h;
@@ -35,7 +36,7 @@ export function createCabinetConsole({artFor=()=>null}={}){
  function coverFor(game){
   if(!game||!covers.has(game.id))return null;
   if(!images.has(game.id)){
-   const image=new Image();image.src='./games/'+game.id+'/'+covers.get(game.id);images.set(game.id,image);
+   const image=new Image();image.src=game.id==='NXA-000017'?switchyardCover:'./games/'+game.id+'/'+covers.get(game.id);images.set(game.id,image);
   }
   const i=images.get(game.id);return i.complete&&i.naturalWidth?i:null;
  }
@@ -73,7 +74,7 @@ export function createCabinetConsole({artFor=()=>null}={}){
   }
   box(c,358,105,558,303,14,'#162433');
   c.save();c.globalAlpha=.64+.36*alpha(now,changedAt,160);
-  const cover=coverFor(game),art=artFor(game?.id);
+  const cover=coverFor(game),art=game?.id==='NXA-000017'?null:artFor(game?.id);
   const hasArt=sized(c,cover,370,117,534,192,true)||sized(c,art,377,127,520,161,false);
   if(!hasArt){
    const matte=c.createLinearGradient(370,117,900,309);matte.addColorStop(0,'#111e2b');matte.addColorStop(1,'#233344');
