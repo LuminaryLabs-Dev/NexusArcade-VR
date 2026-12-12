@@ -6,7 +6,7 @@
     "peakTriangles": 152822,
     "tests": 65
   },
-  "active": "M05-05C",
+  "active": "M05-05D",
   "sequence": [
     {
       "id": "M05-05A",
@@ -43,20 +43,36 @@
     {
       "id": "M05-05C",
       "title": "Facade and material realism",
-      "status": "candidate",
-      "validation": "Validation/M05-05C.md"
+      "status": "accepted",
+      "validation": "Validation/M05-05C.md",
+      "evidence": {
+        "commit": "032e771465ccc2c462187952339f130507af900a",
+        "workflowRun": 48960340566,
+        "tests": 80,
+        "browserPeak": 157162,
+        "galleryPeak": 42261,
+        "renderCaptures": 32,
+        "swatches": 32,
+        "artifactId": 16610688991,
+        "review": "Reviewed eight actual before/after skyline and close-facade pairs. Structural bays, piers and glass palettes are visibly distinct. Sparse low-rise coverage and flat, cool atmosphere remain D/E priorities. Owner requests D."
+      }
     },
     {
       "id": "M05-05D",
       "title": "Urban density and street realism",
-      "status": "blocked-by-C",
+      "status": "candidate",
       "validation": "Validation/M05-05D.md"
     },
     {
       "id": "M05-05E",
       "title": "Atmosphere and environmental lighting",
-      "status": "blocked-by-D",
-      "validation": "Validation/M05-05E.md"
+      "status": "isolated-candidate-awaiting-D-and-refinement",
+      "validation": "Validation/M05-05E.md",
+      "evidence": {
+        "branch": "m05-05e-atmosphere-candidate",
+        "commit": "18eda2c70c022f5fd9cfa271ef15e7b0203642e3",
+        "review": "Owner reports atmosphere better but still drab. Do not promote without integrating validated D and a brighter, more natural atmospheric refinement."
+      }
     },
     {
       "id": "M05-05F",

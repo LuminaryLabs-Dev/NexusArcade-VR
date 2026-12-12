@@ -148,7 +148,7 @@ function buildRoundDeck(g){
 }
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search=''}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
- const modernCity=stability&&!stability.safe&&new URLSearchParams(search).get('city')!=='legacy'?{atlasSize:stability.platform==='quest'?768:512,massing:new URLSearchParams(search).get('massing')!=='0',roofkit:new URLSearchParams(search).get('roofkit')!=='0',facades:new URLSearchParams(search).get('facades')!=='0'}:null;
+ const modernCity=stability&&!stability.safe&&new URLSearchParams(search).get('city')!=='legacy'?{atlasSize:stability.platform==='quest'?768:512,massing:new URLSearchParams(search).get('massing')!=='0',roofkit:new URLSearchParams(search).get('roofkit')!=='0',facades:new URLSearchParams(search).get('facades')!=='0',urban:new URLSearchParams(search).get('urban')!=='0'}:null;
  const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat),modernCity);
  const deck=buildRoundDeck(g),artProfile=stability?visualProfile(search,stability.platform,stability.quality,stability.safe):null,glassFloorActive=Boolean(artProfile?.floor),grateActive=Boolean(artProfile?.grate);
  buildDeckDetails(g);
@@ -220,5 +220,5 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
  flora?.finish();
  const aquarium=detailAquarium(g,named),fish=buildM01Fish(g,dynamic,root);
  const features=stability?createM05Features(g,deck,cabinets,basin.cloudObstacles(),dynamic,stability,search):null;
- return {features,tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),forceSkylineTier:tier=>basin.force(tier),heroProof:(id,tier)=>basin.heroProof(id,tier),roofAssetProof:(id,tier)=>basin.roofAssetProof(id,tier),roofAssemblyProof:id=>basin.roofAssemblyProof(id),facadeProof:(id,night,close)=>basin.facadeProof(id,night,close),facadeSwatches:id=>basin.facadeSwatches(id),setFacadeDaylight:value=>basin.setFacadeDaylight(value),dispose:()=>basin.dispose(),botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
+ return {features,tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),urbanGraph:()=>basin.urbanGraph(),forceSkylineTier:tier=>basin.force(tier),heroProof:(id,tier)=>basin.heroProof(id,tier),roofAssetProof:(id,tier)=>basin.roofAssetProof(id,tier),roofAssemblyProof:id=>basin.roofAssemblyProof(id),facadeProof:(id,night,close)=>basin.facadeProof(id,night,close),facadeSwatches:id=>basin.facadeSwatches(id),setFacadeDaylight:value=>basin.setFacadeDaylight(value),dispose:()=>basin.dispose(),botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);skydome.uniforms.t.value=t*.001;if(view)basin.update(view);aquarium.update(t);fish.update(t)}};
 }

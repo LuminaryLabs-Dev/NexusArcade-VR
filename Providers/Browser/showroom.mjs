@@ -254,6 +254,7 @@ window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),sta
 if(roofQA){
  window.showroomQA.forceSkylineTier=tier=>roomFinish?.forceSkylineTier(tier);
  window.showroomQA.city=()=>roomFinish?.cityEvidence();
+ window.showroomQA.urbanGraph=()=>roomFinish?.urbanGraph();
  window.showroomQA.skyline=()=>roomFinish?.skylineEvidence();
  window.showroomQA.roofGeometry=()=>roofMetrics;
  window.showroomQA.heroProof=(id,tier='near')=>{roomFinish?.setFacadeDaylight(null);if(id===null){proofScene=null;proofCamera=null;return;}const p=roomFinish.heroProof(id,tier);proofScene=p.scene;proofCamera=p.camera;proofCamera.aspect=camera.aspect;proofCamera.updateProjectionMatrix();};

@@ -93,6 +93,10 @@ Sixteen reusable meter-scale kit families, with semantic near/middle/far meshes 
 
 Eight architectural facade systems cover all 25 landmarks. The twelve hero meshes retain their massing and roof sockets, but wall UVs now follow their local bay lengths and vary by face; restrained near-LOD piers, fins and balcony ledges are baked into existing meshes. Existing four-map atlas layout and resolution budgets are unchanged. Suite-level occupancy, blinds and warm/cool emission are distinct from daytime albedo, and analytic glazing uses the existing atmospheric daylight value, with no new lights or reflection passes. `?facades=0` restores B; combine `?facades=0&roofkit=0` for A or `?facades=0&massing=0` for M05-04. See [M05-05C](Validation/M05-05C.md).
 
+## M05-05D — connected urban density and street realism
+
+Preserves the C landmark parcels, base district layout and roof equipment. Adds four skewed corner neighborhoods and complementary infill with six low/mid-rise forms, a connected intersection graph and differentiated avenues, collectors, local streets and alleys. Continuous sector-batched asphalt, raised sidewalks, curb faces, crossings, access drives, parking pockets, planted gardens/plazas, street furniture and parked vehicles use static indexed and instanced geometry. Three shared 512px infill atlases carry floor-accurate 3/6/9-storey patterns; existing C atlases stay unchanged. Ground tones shift from purple to muted urban-earth colors. No additional scene lights, traffic simulation or reflection passes. `?urban=0` restores C; historical comparison scripts use that toggle. See [M05-05D](Validation/M05-05D.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

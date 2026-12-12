@@ -12,7 +12,7 @@ const views=[{id:'southwest',eye:[0,18,0],target:[-25,21,-34]},{id:'southeast',e
 export async function captureFacadeC(page,base,facade){
  await mkdir(root,{recursive:true});const records=[],swatches=[],state=()=>page.evaluate(()=>showroomQA.state());
  const load=async baseline=>{
-  await page.goto(base+'?offline=1&roofQA=1&debug=1'+(baseline?'&facades=0':''));
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&urban=0'+(baseline?'&facades=0':''));
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const s=await state();assert(s.ready,s.error);const c=await page.evaluate(()=>showroomQA.city());
   assert.equal(c.modern.massing.heroCount,12);assert.equal(c.modern.blocks,248);assert.equal(c.modern.streets.segments,259);assert.equal(c.modern.roofKit.assetFamilies,16);assert.equal(c.modern.roofKit.heroPlacements,39);assert.equal(c.modern.roofKit.districtPlacements,111);assert.equal(c.modern.facadePass?.families.length??0,baseline?0:8);

@@ -30,8 +30,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: M05-05C-facade-renders
-          path: validation-renders/M05-05C
+          name: M05-05D-urban-renders
+          path: validation-renders/M05-05D
           if-no-files-found: warn
       - name: Configure Pages
         uses: actions/configure-pages@v5
