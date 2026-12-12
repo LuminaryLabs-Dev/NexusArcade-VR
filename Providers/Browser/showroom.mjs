@@ -256,18 +256,21 @@ if(roofQA){
  window.showroomQA.city=()=>roomFinish?.cityEvidence();
  window.showroomQA.skyline=()=>roomFinish?.skylineEvidence();
  window.showroomQA.roofGeometry=()=>roofMetrics;
- window.showroomQA.heroProof=(id,tier='near')=>{if(id===null){proofScene=null;proofCamera=null;return;}const p=roomFinish.heroProof(id,tier);proofScene=p.scene;proofCamera=p.camera;proofCamera.aspect=camera.aspect;proofCamera.updateProjectionMatrix();};
+ window.showroomQA.heroProof=(id,tier='near')=>{roomFinish?.setFacadeDaylight(null);if(id===null){proofScene=null;proofCamera=null;return;}const p=roomFinish.heroProof(id,tier);proofScene=p.scene;proofCamera=p.camera;proofCamera.aspect=camera.aspect;proofCamera.updateProjectionMatrix();};
  const setRoofProof=p=>{proofScene=p.scene;proofCamera=p.camera;proofCamera.aspect=camera.aspect;proofCamera.updateProjectionMatrix();};
- window.showroomQA.roofAssetProof=(id,tier='near')=>setRoofProof(roomFinish.roofAssetProof(id,tier));
- window.showroomQA.roofAssemblyProof=id=>setRoofProof(roomFinish.roofAssemblyProof(id));
- window.showroomQA.overview=(on,tight=false)=>{proofScene=null;
+ window.showroomQA.roofAssetProof=(id,tier='near')=>{roomFinish.setFacadeDaylight(null);setRoofProof(roomFinish.roofAssetProof(id,tier));};
+ window.showroomQA.facadeProof=(id,night=false,close=false)=>setRoofProof(roomFinish.facadeProof(id,night,close));
+ window.showroomQA.facadeSwatches=id=>roomFinish.facadeSwatches(id);
+ window.showroomQA.facadeDaylight=value=>roomFinish.setFacadeDaylight(value);
+ window.showroomQA.roofAssemblyProof=id=>{roomFinish.setFacadeDaylight(null);setRoofProof(roomFinish.roofAssemblyProof(id));};
+ window.showroomQA.overview=(on,tight=false)=>{roomFinish?.setFacadeDaylight(null);proofScene=null;
   if(!on){proofCamera=null;return;}
   const r=tight?9.5:25;proofCamera=new THREE.OrthographicCamera(-r*camera.aspect,r*camera.aspect,r,-r,.05,100);
   proofCamera.position.set(0,48,0);proofCamera.up.set(0,0,-1);proofCamera.lookAt(0,0,0);
  };
  window.showroomQA.featureTime=seconds=>roomFinish?.features?.setTime(seconds);
  window.showroomQA.featureProbe=()=>roomFinish?.features?.probe(renderer)??null;
- window.showroomQA.roofLook=(eye,target)=>{proofScene=null;
+ window.showroomQA.roofLook=(eye,target)=>{roomFinish?.setFacadeDaylight(null);proofScene=null;
   proofCamera=new THREE.PerspectiveCamera(65,camera.aspect,.5,roofSkyFar);
   proofCamera.position.fromArray(eye);proofCamera.lookAt(...target);
  };

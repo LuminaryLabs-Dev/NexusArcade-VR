@@ -8,6 +8,8 @@ import {mountModernStreets} from './m05-city-streets.mjs';
 import {planModernCity} from '../../Project/Scenes/m05-modern-city.mjs';
 import {buildHeroArchitecture,heroRanking,chooseHeroLod,meshBounds} from '../../Project/Scenes/m05-hero-massing.mjs';
 import {districtRoofRect} from '../../Project/Scenes/m05-roof-kit.mjs';
+import {refineHeroFacade,facadeTextureBudget} from '../../Project/Scenes/m05-facade-policy.mjs';
+import {facadeTextureC,facadeMaterialC} from './m05-facade-render.mjs';
 import {mountRoofEquipment,setRoofEquipmentTier,addRoofEquipmentProof,roofAssemblyProof} from './m05-roof-equipment.mjs';
 export {roofSkyFar};
 
@@ -141,23 +143,26 @@ function ridge(parent,name,dist,crest,tones){
  mesh.name=name;parent.add(mesh);
 }
 export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern=null){
- const daylight={value:.62},facades=[],modernRoofs=[];let modernPlan=null,modernStreets=null;
+ const daylight={value:.62},facades=[],modernRoofs=[],facadeTextures=new Set(),facadeMaterials=new Set();let modernPlan=null,modernStreets=null,proofDaylight=null,detailTriangles=0,remappedFaces=0;
+ const modernTexture=(...args)=>{const maps=modern?.facades?facadeTextureC(...args):modernArchitectureTexture(...args);if(modern?.facades)for(const key of ['map','emissiveMap','roughnessMap','bumpMap'])if(maps[key])facadeTextures.add(maps[key]);return maps;};
  const g=new T.Group();g.name='LA Basin / P01';g.userData.triangleCategory='city';parent.add(g);terrain(g);
  ridge(g,'Long mountain range',430,[[-88,-45,-2],[-77,-17,5],[-65,2,-13],[-55,18,8],[-45,30,-5],[-40,24,4],[-33,41,8],[-29,59,-6],[-27,52,-8],[-24,42,-13],[-20,39,-3],[-14,28,12],[-9,36,-9],[-3,47,-17],[2,43,-7],[7,53,12],[13,47,20],[16,54,3],[18,65,-14],[20,58,-9],[22,50,-8],[29,38,7],[35,41,-12],[43,30,15],[51,25,-4],[59,14,9],[69,2,-4],[78,-14,21],[87,-45,10]],[0x4e4f68,0x575b76,0x626b89]);
  ridge(g,'Near foothills',300,[[-82,-45,8],[-73,-22,12],[-62,-10,-9],[-54,-14,5],[-43,-1,9],[-35,1,-7],[-28,-9,-13],[-20,-4,-4],[-11,7,10],[-7,10,-3],[-2,7,-8],[4,-5,5],[9,3,12],[16,1,-10],[24,9,2],[31,13,-12],[38,5,-5],[44,9,10],[51,-3,6],[61,-8,-11],[69,-17,10],[79,-45,7]],[0x3f4258,0x474a66,0x555a75]);
 
- const lotMaps=modern?modernArchitectureTexture({profile:['Contemporary infill','stone'],datums:[3.8,3.25,4,23.5]},'mid-rise-lot',384,false):null;
+ const lotMaps=modern?modernTexture({profile:['Contemporary infill','stone'],datums:[3.8,3.25,4,23.5]},'mid-rise-lot',384,false):null;
  const districtLotMaterial=basinAir(new T.MeshStandardMaterial({map:lotMaps?.map??districtLotTexture(),side:T.DoubleSide,vertexColors:true,roughness:.92,metalness:.04}));
  const authored=skylineBuildings;
  const models=authored.map(p=>{
   const group=new T.Group();group.name=p.id;group.position.set(p.x,p.y,p.z);group.rotation.y=p.angle??(p.z>0?Math.PI:0);g.add(group);
-  const sourceArchitecture=architectureData[p.id],architecture=(modern?.massing?buildHeroArchitecture(p.id,sourceArchitecture):null)??sourceArchitecture;
+  const sourceArchitecture=architectureData[p.id];let architecture=(modern?.massing?buildHeroArchitecture(p.id,sourceArchitecture):null)??sourceArchitecture;
   if(!architecture)throw Error('Missing reviewed skyline model '+p.id);
-  const maps=modern?modernArchitectureTexture(architecture,p.id,modern.atlasSize):architectureTexture(architecture,p.id,5);
-  if(modern)facades.push(maps.evidence);
-  const nearMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:.28,roughnessMap:maps.roughnessMap,roughness:.76,metalness:.16,bumpMap:maps.bumpMap,bumpScale:.012,side:T.DoubleSide,vertexColors:true}));
-  const farMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:.18,roughnessMap:maps.roughnessMap,roughness:.80,metalness:.12,side:T.DoubleSide,vertexColors:true}));
-  if(modern){modernFacadeMaterial(nearMaterial,daylight);modernFacadeMaterial(farMaterial,daylight);}
+  let detail=0,faces=0;if(modern?.facades){const refined=refineHeroFacade(architecture,p.id);architecture=refined.architecture;detail=refined.extraTriangles;faces=refined.remappedFaces;detailTriangles+=detail;remappedFaces+=faces;}
+  const maps=modern?modernTexture(architecture,p.id,modern.atlasSize):architectureTexture(architecture,p.id,5);
+  if(modern)facades.push({...maps.evidence,detailTriangles:detail,remappedFaces:faces});
+  const nearMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:modern?.facades?.78:.28,roughnessMap:maps.roughnessMap,roughness:modern?.facades?.88:.76,metalness:modern?.facades?.08:.16,bumpMap:maps.bumpMap,bumpScale:.012,side:T.DoubleSide,vertexColors:true}));
+  const farMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:modern?.facades?.68:.18,roughnessMap:maps.roughnessMap,roughness:modern?.facades?.88:.80,metalness:modern?.facades?.06:.12,side:T.DoubleSide,vertexColors:true}));
+  if(modern?.facades){facadeMaterialC(nearMaterial,daylight);facadeMaterialC(farMaterial,daylight);facadeMaterials.add(nearMaterial);facadeMaterials.add(farMaterial);}
+  else if(modern){modernFacadeMaterial(nearMaterial,daylight);modernFacadeMaterial(farMaterial,daylight);}
   const near=new T.Mesh(bakedGeometry(architecture.geometry.near),nearMaterial);
   const far=new T.Mesh(bakedGeometry(architecture.geometry.far),farMaterial),middle=architecture.geometry.middle?new T.Mesh(bakedGeometry(architecture.geometry.middle),farMaterial):null;
   near.name='authored-near';far.name='authored-far';near.userData.budgetPriority=0;far.userData.budgetPriority=0;dynamic.add(near);dynamic.add(far);group.add(near,far);near.visible=false;
@@ -165,7 +170,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
   near.geometry.computeBoundingBox();far.geometry.computeBoundingBox();
   const bounds=near.geometry.boundingBox,farBounds=far.geometry.boundingBox;
   const a=bounds.getSize(new T.Vector3()),b=farBounds.getSize(new T.Vector3());
-  return {p,group,near,middle,far,hero:architecture.hero??null,height:a.y,fit:[a.x/b.x,a.y/b.y,a.z/b.z],coverage:0,level:'far'};
+  return {p,group,near,middle,far,maps,hero:architecture.hero??null,height:a.y,fit:[a.x/b.x,a.y/b.y,a.z/b.z],coverage:0,level:'far'};
  });
  const occupied=new Set(authored.filter(p=>p.lot).map(p=>p.lot.join(',')));
  const mid=cityLots.filter(([x,z])=>!occupied.has([x,z].join(','))).map(([x,z,w,d,h],i)=>[x,groundY(z)-.5+h/2,z,w,h,d, i<8?0:.12*(i%3-1)]);
@@ -268,7 +273,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
  }
  const upgrades=[];if(m04){for(let k=0;k<4;k++){const candidates=upgradeCandidates.filter(s=>s.k===k).sort((a,b)=>a.rank-b.rank).slice(0,4);for(const c of candidates){const index=c.items.indexOf(c.box);if(index<0)throw Error('M04 site not reserved');c.items.splice(index,1);upgrades.push({...c,type:'B'+String((upgrades.length%8)+1).padStart(2,'0')});}}}
  const shades=[0x53566b,0x5c5b6f,0x51596c,0x56576a,0x66667a,0x6a697c,0x626779,0x646579];
- const backgroundMaps=modern?['glass','brick','residential'].map((type,i)=>modernArchitectureTexture({profile:[archetypes[i],type],datums:[3.2,3.15,3,19]},'district-'+type,384,false).map):archetypes.map(id=>models.find(m=>m.p.id===id).far.material.map);
+ const backgroundMaps=modern?['glass','brick','residential'].map((type,i)=>modernTexture({profile:[archetypes[i],type],datums:[3.2,3.15,3,19]},'district-'+type,384,false).map):archetypes.map(id=>models.find(m=>m.p.id===id).far.material.map);
  const mapFor=i=>backgroundMaps[i];
  const sectorMats=shades.map((c,j)=>archetypes.map((_,i)=>basinAir(new T.MeshBasicMaterial({
   color:modern?new T.Color(0xc3c6c5).lerp(new T.Color(c),.13):new T.Color(c).lerp(new T.Color(0xc0b2b7),.74),
@@ -313,18 +318,31 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
  const ranking=modern?.massing?heroRanking(authored,architectureData):[];
  return {
   cloudObstacles(){const bounds=models.map(m=>{m.group.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(m.group);return {min:box.min.toArray(),max:box.max.toArray()};});for(const s of upgrades){const x=Math.abs(Math.cos(s.rot))*s.w/2+Math.abs(Math.sin(s.rot))*s.d/2,z=Math.abs(Math.sin(s.rot))*s.w/2+Math.abs(Math.cos(s.rot))*s.d/2;bounds.push({min:[s.x-x,s.y,s.z-z],max:[s.x+x,s.y+s.h,s.z+z]});}return bounds;},
-  cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length,modern:modernPlan?{style:'contemporary-irregular-grid',landmarks:facades.length,facades,atlasSize:modern.atlasSize,blocks:modernPlan.buildings.length,cells:modernPlan.cells,gridNodes:modernPlan.gridNodes,roadWidth:modernPlan.roadWidth,roofs:modernRoofs.length,streets:modernStreets,extraReflectionPasses:0,roofKit:roofKit?.evidence()??null,massing:modern?.massing?{heroCount:models.filter(m=>m.hero).length,ranking,heroes:models.filter(m=>m.hero).map(m=>({...m.hero,triangles:{near:m.near.geometry.index.count/3,middle:m.middle.geometry.index.count/3,far:m.far.geometry.index.count/3}}))}:null}:null}),
+  cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length,modern:modernPlan?{style:'contemporary-irregular-grid',landmarks:facades.length,facades,atlasSize:modern.atlasSize,blocks:modernPlan.buildings.length,cells:modernPlan.cells,gridNodes:modernPlan.gridNodes,roadWidth:modernPlan.roadWidth,roofs:modernRoofs.length,streets:modernStreets,extraReflectionPasses:0,roofKit:roofKit?.evidence()??null,facadePass:modern.facades?{families:[...new Set(facades.map(a=>a.family))],landmarks:facades.length,windowCells:facades.reduce((n,a)=>n+a.windows,0),occupiedCells:facades.reduce((n,a)=>n+a.occupied,0),suites:facades.reduce((n,a)=>n+a.suites,0),detailTriangles,remappedFaces,textures:facadeTextureBudget(modern.atlasSize),atlasCount:facadeTextures.size,additionalLights:0,extraPasses:0}:null,massing:modern?.massing?{heroCount:models.filter(m=>m.hero).length,ranking,heroes:models.filter(m=>m.hero).map(m=>({...m.hero,triangles:{near:m.near.geometry.index.count/3,middle:m.middle.geometry.index.count/3,far:m.far.geometry.index.count/3}}))}:null}:null}),
   force(value){if(value!==null&&!['near','middle','far'].includes(value))throw Error('Unknown skyline tier');force=value},
-  update(camera){daylight.value=m04?.daylight()??.62;camera.getWorldPosition(eye);for(const m of models){
+  update(camera){daylight.value=proofDaylight??m04?.daylight()??.62;camera.getWorldPosition(eye);for(const m of models){
    const d=Math.hypot(eye.x-m.p.x,eye.z-m.p.z,eye.y-(m.p.y+m.height*.5));
    m.coverage=skylineScreenHeight(m.height,d,camera.fov??65);
    m.level=force?(force==='middle'&&!m.middle?'far':force):m.middle?chooseHeroLod(m.level,m.coverage):chooseSkylineLod(m.level,m.coverage);
    m.near.visible=m.level==='near';m.far.visible=m.level==='far';if(m.middle)m.middle.visible=m.level==='middle';setRoofEquipmentTier(m,m.level);
   }},
   heroProof(id,tier){const m=models.find(m=>m.p.id===id);if(!m||!['near','middle','far'].includes(tier))throw Error('Unknown landmark proof');const source=m[tier]??m.far,scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.1,500);scene.background=new T.Color(0x899aa8);const object=new T.Mesh(source.geometry,source.material);object.rotation.y=m.group.rotation.y;scene.add(object);addRoofEquipmentProof(scene,m,tier);scene.add(new T.HemisphereLight(0xd9eaff,0x6e6357,2.1));const light=new T.DirectionalLight(0xfff2df,2.2);light.position.set(-35,70,42);scene.add(light);const h=m.height;camera.position.set(h*.85,h*.88,h*1.4);camera.lookAt(0,h*.49,0);return {scene,camera};},
+  setFacadeDaylight(value){if(value!==null&&(!Number.isFinite(value)||value<0||value>1))throw Error('Invalid facade preview daylight');proofDaylight=value;},
+  facadeSwatches(id){const m=models.find(x=>x.p.id===id);if(!m)throw Error('Unknown facade');return Object.fromEntries(['map','emissiveMap','roughnessMap','bumpMap'].filter(key=>m.maps[key]?.image?.toDataURL).map(key=>[key,m.maps[key].image.toDataURL('image/png')]));},
+  facadeProof(id,night=false,close=false){
+   const m=models.find(x=>x.p.id===id);if(!m)throw Error('Unknown facade proof');proofDaylight=night?0:1;
+   const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.1,500);scene.background=new T.Color(night?0x111b2c:0xa7b7c4);
+   const object=new T.Mesh(m.near.geometry,m.near.material);scene.add(object);
+   // Keep proof orientation fixed for matched face/height comparisons. The
+   // isolated facade study intentionally excludes roof kit geometry.
+   scene.add(new T.HemisphereLight(night?0x526d9e:0xe6f2ff,night?0x1e222a:0x777369,night?.30:2.0));const light=new T.DirectionalLight(night?0x9cbbf2:0xffedda,night?.16:2.25);light.position.set(-35,65,42);scene.add(light);
+   const h=m.height,b=m.near.geometry.boundingBox,center=b.getCenter(new T.Vector3());
+   if(close){const y=h*.53,z=b.max.z;camera.position.set(center.x+3.7,y+1.7,z+10.5);camera.lookAt(center.x,y,z);}
+   else{camera.position.set(h*.64,h*.72,h*1.30);camera.lookAt(center.x,h*.50,center.z);}
+   return {scene,camera};},
   roofAssetProof(id,tier){if(!roofKit)throw Error('Roof kit disabled');return roofKit.assetProof(id,tier);},
   roofAssemblyProof(id){return roofAssemblyProof(models.find(m=>m.p.id===id));},
-  dispose(){roofKit?.dispose();},
+  dispose(){roofKit?.dispose();for(const t of facadeTextures)t.dispose();for(const m of facadeMaterials)m.dispose();if(modern?.facades)for(const m of models)for(const t of [m.near,m.middle,m.far])t?.geometry.dispose();},
   evidence(){return models.map(m=>({id:m.p.id,level:m.level,coverage:m.coverage,fit:m.fit,attached:[m.near.parent===m.group,m.far.parent===m.group],visible:[m.near.visible&&m.near.parent===m.group,m.far.visible&&m.far.parent===m.group],middle:m.middle?.geometry.index.count/3||null,middleVisible:m.middle?.visible??false,near:m.near.geometry.index.count/3,far:m.far.geometry.index.count/3,position:m.group.position.toArray()}))}
  };
 }

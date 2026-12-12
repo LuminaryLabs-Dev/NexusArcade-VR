@@ -6,7 +6,7 @@
     "peakTriangles": 152822,
     "tests": 65
   },
-  "active": "M05-05B",
+  "active": "M05-05C",
   "sequence": [
     {
       "id": "M05-05A",
@@ -27,13 +27,23 @@
     {
       "id": "M05-05B",
       "title": "Modular rooftop equipment",
-      "status": "candidate",
-      "validation": "Validation/M05-05B.md"
+      "status": "accepted",
+      "validation": "Validation/M05-05B.md",
+      "evidence": {
+        "commit": "8c6266285acf6e6ddbb8b50a58e4490939b70712",
+        "workflowRun": 48955411107,
+        "tests": 75,
+        "browserPeak": 155554,
+        "galleryPeak": 33321,
+        "renderCaptures": 32,
+        "roofKitExportBytes": 321120,
+        "review": "User positively reviewed deployed B and authorized C. 75 tests, browser budget and actual 32-render gallery passed. Physical Quest remains pending."
+      }
     },
     {
       "id": "M05-05C",
       "title": "Facade and material realism",
-      "status": "blocked-by-B",
+      "status": "candidate",
       "validation": "Validation/M05-05C.md"
     },
     {

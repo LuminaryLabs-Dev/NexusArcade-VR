@@ -89,6 +89,10 @@ The twelve highest projected-coverage landmarks are reconstructed from editable 
 
 Sixteen reusable meter-scale kit families, with semantic near/middle/far meshes and a shared 256px atlas, are assembled on the actual roof sockets and verified district roof rectangles. Hero equipment follows its building LOD; district equipment is instanced by sector/family/tier. The complete all-visible equipment budget is 10,000 triangles, with optional distant equipment removed first if required. No extra lights, reflections or rendering passes. `?roofkit=0` restores the preceding A appearance (including its simple district housings). Source recipes live in `Project/Scenes/m05-roof-kit.mjs`; the build exports a portable GLB catalog and manifest. See [M05-05B](Validation/M05-05B.md).
 
+## M05-05C — contemporary facade materials
+
+Eight architectural facade systems cover all 25 landmarks. The twelve hero meshes retain their massing and roof sockets, but wall UVs now follow their local bay lengths and vary by face; restrained near-LOD piers, fins and balcony ledges are baked into existing meshes. Existing four-map atlas layout and resolution budgets are unchanged. Suite-level occupancy, blinds and warm/cool emission are distinct from daytime albedo, and analytic glazing uses the existing atmospheric daylight value, with no new lights or reflection passes. `?facades=0` restores B; combine `?facades=0&roofkit=0` for A or `?facades=0&massing=0` for M05-04. See [M05-05C](Validation/M05-05C.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

@@ -8,7 +8,7 @@ export async function captureSkylineMassing(page,base,heroes){
  await mkdir(root,{recursive:true});const records=[],state=()=>page.evaluate(()=>showroomQA.state());
  const waitFrame=async before=>page.waitForFunction(n=>{const s=showroomQA.state();return s.error||s.render.frame>n+1;},before);
  const load=async baseline=>{
-  await page.goto(base+'?offline=1&roofQA=1&debug=1'+(baseline?'&massing=0':''));
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&facades=0&roofkit=0'+(baseline?'&massing=0':''));
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const s=await state();assert(s.ready,s.error);
   await page.evaluate(()=>showroomQA.featureTime(0));
