@@ -19,7 +19,7 @@ test('signs distinguish 15 original genres and shared cabinet; mounting stays be
 });
 test('web and Quest profiles have bounded pass rates and cloud slice budgets; independent isolation',()=>{
  const w=visualProfile(),q=visualProfile('','quest'),l=visualProfile('','web','low');assert(w.floor&&w.signs&&w.clouds);assert.equal(w.floorSize,384);assert.equal(w.floorHz,12);assert.equal(w.cloudBanks*w.cloudSlices*2,30);assert.equal(q.floorSize,512);assert.equal(q.floorHz,15);assert.equal(q.cloudBanks*q.cloudSlices*2,64);assert.equal(l.floorSize,256);
- for(const field of ['signs','floor','clouds']){const p=visualProfile('?'+field+'=0');assert(!p[field]);for(const other of ['signs','floor','clouds'].filter(x=>x!==field))assert(p[other]);}assert(!visualProfile('?features=0').floor);assert(!visualProfile('','quest','high',true).clouds);
+ for(const field of ['signs','floor','clouds']){const p=visualProfile('?'+field+'=0');assert(!p[field]);for(const other of ['signs','floor','clouds'].filter(x=>x!==field))assert(p[other]);}assert(!visualProfile('?features=0').floor);assert(w.grate&&q.grate);assert(!visualProfile('?grate=0').grate&&visualProfile('?grate=0').floor);assert(!visualProfile('?floor=0').grate);assert(!visualProfile('','quest','high',true).grate);assert(!visualProfile('','quest','high',true).clouds);
 });
 test('cloud obstacle map encodes solid footprint and building top, with soft edge and clear exterior',()=>{
  const m=bakeCloudObstacles([{min:[-8,-20,-8],max:[8,15,8]}],64,32),at=(x,z)=>{const i=4*(Math.floor((z/64+.5)*64)*64+Math.floor((x/64+.5)*64));return [...m.rgba.slice(i,i+4)];};

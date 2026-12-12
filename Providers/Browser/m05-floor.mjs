@@ -5,6 +5,7 @@ import shader37 from '../../Assets/Shaders/Luminary/037.glsl';
 import shader263 from '../../Assets/Shaders/Luminary/263.glsl';
 import shader736 from '../../Assets/Shaders/Luminary/736.glsl';
 import {floorTimeline,FLOOR_SHADER_IDS,GLASS_FLOOR} from '../../Project/Scenes/m05-visual-policy.mjs';
+import {createIlluminatedGrate} from './m05-grate.mjs';
 const sources=[shader34,shader37,shader263,shader736],bpms=[120,114,120,120];
 const headers='uniform vec2 uResolution,uStateResolution;uniform float uTime,uQuality,uBpm,uDuration;uniform int uStep;uniform sampler2D uState;\n';
 export function createShaderFloor(deck,profile,dynamic){
@@ -56,6 +57,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,rimColor,glassRim*uFloorReady);
   .replace('#include <normal_fragment_maps>','vec3 m05FlatNormal=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,m05FlatNormal,glassCoverage*uFloorReady));')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=deckSignal*deckAmount*.25+vec3(.045,.15,.19)*rimLine*uFloorReady;');
  };
+ const grate=profile.grate?createIlluminatedGrate(deck,dynamic,u,glassUniforms):null;
  let last=-Infinity,updates=0,timeline=floorTimeline(0),displayed=-1,rendered=new Set(),failure=null,disposed=false;
  const find=i=>slots.find(s=>s.index===i);
  function draw(renderer,slot,index,seconds,now){
@@ -80,5 +82,5 @@ diffuseColor.rgb=mix(diffuseColor.rgb,rimColor,glassRim*uFloorReady);
   return updates-before;
  }
  function probe(renderer){const a=find(timeline.current);if(!a)return null;const pixels=new Uint8Array(16*16*4),off=Math.floor(size/2)-8;renderer.readRenderTargetPixels(a.target,off,off,16,16,pixels);let sum=0,signature=2166136261;for(let i=0;i<pixels.length;i++){if(i%4!==3)sum+=pixels[i];signature=Math.imul(signature^pixels[i],16777619)>>>0;}return {sum,signature};}
- return {update,probe,evidence:()=>({shaderIds:FLOOR_SHADER_IDS,currentId:FLOOR_SHADER_IDS[timeline.current],nextId:FLOOR_SHADER_IDS[timeline.next],displayedId:displayed<0?null:FLOOR_SHADER_IDS[displayed],blend:u.uFloorBlend.value,nextReady:Boolean(find(timeline.next)),renderedIds:[...rendered].map(i=>FLOOR_SHADER_IDS[i]),targetSize:size,maxHz:hz,updates,error:failure,ready:!!u.uFloorReady.value,surface:{kind:'flush-optical-glass',...GLASS_FLOOR,additionalGeometry:0,transmission:false}}),dispose(){if(disposed)return;disposed=true;deck.material=original;for(const s of slots)s.target.dispose();for(const m of materials)m.dispose();geometry.dispose();material.dispose();}};
+ return {update,probe,attachReceivers:models=>grate?.attachReceivers(models),evidence:()=>({shaderIds:FLOOR_SHADER_IDS,currentId:FLOOR_SHADER_IDS[timeline.current],nextId:FLOOR_SHADER_IDS[timeline.next],displayedId:displayed<0?null:FLOOR_SHADER_IDS[displayed],blend:u.uFloorBlend.value,nextReady:Boolean(find(timeline.next)),renderedIds:[...rendered].map(i=>FLOOR_SHADER_IDS[i]),targetSize:size,maxHz:hz,updates,error:failure,ready:!!u.uFloorReady.value,surface:{kind:'flush-optical-glass',...GLASS_FLOOR,additionalGeometry:0,transmission:false},grate:grate?.evidence()??null}),dispose(){if(disposed)return;disposed=true;grate?.dispose();deck.material=original;for(const s of slots)s.target.dispose();for(const m of materials)m.dispose();geometry.dispose();material.dispose();}};
 }

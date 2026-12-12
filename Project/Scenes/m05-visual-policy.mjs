@@ -28,7 +28,8 @@ export function genreSign(c){const [genre,color]=signTypes[c.id]??['ARCADE','#86
 export function signPlacement(c){const [x,,z]=c.position,yaw=c.rotation;return {x:x-Math.sin(yaw)*.28,y:2.55,z:z-Math.cos(yaw)*.28,yaw};}
 export function visualProfile(search='',platform='web',quality='balanced',safe=false){
  const p=new URLSearchParams(search),all=!safe&&p.get('features')!=='0',quest=platform==='quest',low=quality==='low';
- return Object.freeze({signs:all&&p.get('signs')!=='0',floor:all&&p.get('floor')!=='0',clouds:all&&p.get('clouds')!=='0',
+ const floor=all&&p.get('floor')!=='0';
+ return Object.freeze({signs:all&&p.get('signs')!=='0',floor,grate:floor&&p.get('grate')!=='0',clouds:all&&p.get('clouds')!=='0',
  floorSize:low?256:quest?512:384,floorHz:low?8:quest?15:12,
  cloudBanks:low?2:quest?4:3,cloudSlices:low?4:quest?8:5});
 }

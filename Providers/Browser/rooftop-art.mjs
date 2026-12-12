@@ -9,6 +9,7 @@ import {addM03Bench,createM03Landscape} from './m03-environment.mjs';
 import {createBudgetedLandscape} from './m04-foliage.mjs';
 import {createM05Features} from './m05-features.mjs';
 import {visualProfile} from '../../Project/Scenes/m05-visual-policy.mjs';
+import {GRATE} from '../../Project/Scenes/m05-grate-policy.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const seam=mat(0x292f40,.95),body=mat(0x232d3b,.77);
@@ -148,7 +149,7 @@ function buildRoundDeck(g){
 export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search=''}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat));
- const deck=buildRoundDeck(g),glassFloorActive=Boolean(stability&&visualProfile(search,stability.platform,stability.quality,stability.safe).floor);
+ const deck=buildRoundDeck(g),artProfile=stability?visualProfile(search,stability.platform,stability.quality,stability.safe):null,glassFloorActive=Boolean(artProfile?.floor),grateActive=Boolean(artProfile?.grate);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;
  buildM01Gardens(g,addObstacle,flora,Boolean(stability));
@@ -199,7 +200,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
  const names=['SOUTHEAST','NORTHWEST','NORTHEAST','SOUTHWEST'];
  for(const group of new Set(cabinets.map(c=>c.group))){
   const members=cabinets.filter(c=>c.group===group);const [x,z]=m04?[members.reduce((n,c)=>n+c.position[0],0)/members.length,members.reduce((n,c)=>n+c.position[2],0)/members.length]:roofCenters[group],y=Math.atan2(-x,-z);
-  const pool=put(g,poolGeometry,poolMaterial,x,.005,z);pool.rotation.x=-Math.PI/2;
+  if(!grateActive){const pool=put(g,poolGeometry,poolMaterial,x,.005,z);pool.rotation.x=-Math.PI/2;}
   const markerRadius=m04?10.15/Math.hypot(x,z):1.70;const sx=x*markerRadius,sz=z*markerRadius;
   const marker=new T.Group();marker.position.set(sx,0,sz);g.add(marker);
   put(marker,box(.08,1.1,.08),alloy,0,.55,0);
@@ -209,7 +210,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
   addObstacle(marker,'cross-sign-'+group);
   // Keep the station marker trim, but let the continuous glass show beneath every cabinet.
   if(!glassFloorActive){const badge=put(g,new T.CircleGeometry(1.87,64),seam,x,.008,z);badge.rotation.x=-Math.PI/2;}
-  const trim=put(g,new T.RingGeometry(glassFloorActive?1.70:1.85,glassFloorActive?1.72:1.87,64),warm,x,.011,z);trim.rotation.x=-Math.PI/2;
+  const trim=put(g,new T.RingGeometry(glassFloorActive?1.70:1.85,glassFloorActive?1.72:1.87,64),warm,x,grateActive?deck.position.y+GRATE.height+.002:.011,z);trim.rotation.x=-Math.PI/2;
  }
  for(const c of cabinets){
   const [x,,z]=c.position;
