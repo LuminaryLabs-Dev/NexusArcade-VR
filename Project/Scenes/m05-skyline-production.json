@@ -6,18 +6,28 @@
     "peakTriangles": 152822,
     "tests": 65
   },
-  "active": "M05-05A",
+  "active": "M05-05B",
   "sequence": [
     {
       "id": "M05-05A",
       "title": "Architectural massing and silhouettes",
-      "status": "candidate",
-      "validation": "Validation/M05-05A.md"
+      "status": "accepted",
+      "validation": "Validation/M05-05A.md",
+      "evidence": {
+        "commit": "e796d41d598081e6f4862574922f3837581c965f",
+        "workflowRun": 48917361869,
+        "tests": 70,
+        "browserPeak": 154879,
+        "galleryPeak": 160207,
+        "renderCaptures": 62,
+        "artifactId": 16591562179,
+        "review": "Reviewed eight matched skyline directions and twelve isolated near meshes; improved scale and silhouette accepted for B; facade repetition remains for C."
+      }
     },
     {
       "id": "M05-05B",
       "title": "Modular rooftop equipment",
-      "status": "blocked-by-A",
+      "status": "candidate",
       "validation": "Validation/M05-05B.md"
     },
     {

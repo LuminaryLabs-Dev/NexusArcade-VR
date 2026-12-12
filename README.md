@@ -85,6 +85,10 @@ M04 uses the original 25 landmark meshes and new contemporary facade atlases: ne
 
 The twelve highest projected-coverage landmarks are reconstructed from editable meter/story recipes (`Project/Scenes/m05-hero-massing.mjs`). Their accepted land parcels, orientation and street clearances are preserved; height, podiums, stepped and tapered masses, paired towers, crowns and coarse facade bands are upgraded. Three silhouette-consistent LODs use existing facade atlases and the original scene renderer. `?massing=0` retains the M05-04 architecture for comparisons; `?city=legacy` and M03 are unchanged. The browser gate and actual render-evidence gallery are required; see [M05-05A](Validation/M05-05A.md).
 
+## M05-05B — architectural rooftop equipment
+
+Sixteen reusable meter-scale kit families, with semantic near/middle/far meshes and a shared 256px atlas, are assembled on the actual roof sockets and verified district roof rectangles. Hero equipment follows its building LOD; district equipment is instanced by sector/family/tier. The complete all-visible equipment budget is 10,000 triangles, with optional distant equipment removed first if required. No extra lights, reflections or rendering passes. `?roofkit=0` restores the preceding A appearance (including its simple district housings). Source recipes live in `Project/Scenes/m05-roof-kit.mjs`; the build exports a portable GLB catalog and manifest. See [M05-05B](Validation/M05-05B.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

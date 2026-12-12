@@ -6,9 +6,11 @@ import {pathToFileURL} from 'node:url';
 import {engineRef,showroomHash,validateBindings} from '../Project/Scenes/scene-contract.mjs';
 import {readShowroomData,readShowroomAsset,sha} from './showroom-source.mjs';
 import {buildWebShowroom} from './build-web-showroom.mjs';
+import {writeRoofKit} from './export-roof-kit.mjs';
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
 function run(file,args,cwd){return execFileSync(file,args,{cwd,encoding:'utf8',timeout:300000,maxBuffer:20*1024*1024,stdio:['ignore','pipe','pipe']})}
 export async function buildShowroom(dist=resolve('dist'),{packageOnly=false}={}){
+ await writeRoofKit(dist);
  const {packed,source}=readShowroomAsset();
  const {layout,bindings}=readShowroomData();
  if(!packageOnly)validateBindings(layout,bindings,await json(join(dist,'catalog.json')));
