@@ -6,7 +6,7 @@
     "peakTriangles": 152822,
     "tests": 65
   },
-  "active": "M05-05D",
+  "active": "M05-05E",
   "sequence": [
     {
       "id": "M05-05A",
@@ -60,18 +60,36 @@
     {
       "id": "M05-05D",
       "title": "Urban density and street realism",
-      "status": "candidate",
-      "validation": "Validation/M05-05D.md"
+      "status": "accepted",
+      "validation": "Validation/M05-05D.md",
+      "evidence": {
+        "commit": "9b03ed0c0f5abdc0eecb746482db89a5c982866f",
+        "workflowRun": 48963190999,
+        "tests": 87,
+        "browserPeak": 163988,
+        "galleryPeak": 180112,
+        "galleryCityPeak": 44502,
+        "renderCaptures": 34,
+        "pairedViews": 17,
+        "artifactId": 16612098824,
+        "webBuildings": 444,
+        "fullDensityBuildings": 563,
+        "networkEdges": 478,
+        "networkComponents": 1,
+        "review": "Reviewed actual 17 matched C/D pairs. Corner neighborhoods fill vacant quadrants and streets connect the districts; density is clearly improved in elevated and plan views. Rooftop eye-level differences are subtler, with one camera obstructed by the existing horror elevator. Flat cool sky and uniform outer terrain edges remain E/G priorities. Accepted for onward integration; physical Quest and owner-device testing not certified."
+      }
     },
     {
       "id": "M05-05E",
       "title": "Atmosphere and environmental lighting",
-      "status": "isolated-candidate-awaiting-D-and-refinement",
+      "status": "ready-for-integration-and-refinement",
       "validation": "Validation/M05-05E.md",
       "evidence": {
         "branch": "m05-05e-atmosphere-candidate",
         "commit": "18eda2c70c022f5fd9cfa271ef15e7b0203642e3",
-        "review": "Owner reports atmosphere better but still drab. Do not promote without integrating validated D and a brighter, more natural atmospheric refinement."
+        "review": "Owner reports E atmosphere improved but drab. Integrate onto qualified D, refine daylight warmth, sky contrast, atmospheric depth and terrain transition, then rerun all gates and visually review. Do not mark isolated E accepted.",
+        "isolatedWorkflowRun": 48961341523,
+        "isolatedConclusion": "success"
       }
     },
     {
