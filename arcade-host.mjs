@@ -1,8 +1,11 @@
+import {openLibrary} from './live-library.mjs';
+import {yardKeys, yardMenu, paintYard} from './switchyard-controls.mjs';
 import {consoleHit,createCabinetConsole} from './cabinet-console.mjs';
 const neutral=()=>({x:0,y:0,a:false,b:false,library:false});
 const accepted=new Set(['KeyW','KeyA','KeyS','KeyD','Enter','NumpadEnter','ShiftRight','Escape','KeyL']);
-const keyName=code=>({Space:' ',Enter:'Enter',ShiftRight:'Shift',ShiftLeft:'Shift',Escape:'Escape',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'}[code]??code.replace(/^Key/,'').toLowerCase());
+const keyName=code=>code.startsWith('Digit')?code.slice(5):({Space:' ',Enter:'Enter',ShiftRight:'Shift',ShiftLeft:'Shift',Escape:'Escape',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'}[code]??code.replace(/^Key/,'').toLowerCase());
 const profiles={
+  'NXA-000017':{note:'Stick: switches and turbo · A/B: signals · Game UI: full controls'},
   'NXA-000003':{a:'Space',b:'Enter',note:'A: dash / select · B: enter / retry'},
   'NXA-000004':{a:'Space',b:'ShiftRight',note:'A: fire · B: overdrive · original UI for aiming/start'},
   'NXA-000006':{a:'Space',b:'Enter',note:'A: punch · B: enter'},
@@ -16,6 +19,7 @@ const profiles={
   'NXA-000016':{a:'KeyE',b:'Escape',note:'A: rescue · B: pause'}
 };
 export function mappedKeys(input,id){
+ if(id==='NXA-000017')return yardKeys(input);
  const p=profiles[id]??{a:'Space',b:'Enter'},out=new Set();
  if(input.x<-.2)out.add('KeyA');if(input.x>.2)out.add('KeyD');
  if(input.y<-.2)out.add('KeyW');if(input.y>.2)out.add('KeyS');
@@ -23,6 +27,7 @@ export function mappedKeys(input,id){
  return out;
 }
 export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
+ let live, pending, waitForRelease = false;
  const storageKey='nexus-arcade-vr:last-game:v1';let games=[],selected=0,mode='loading',active=null,frame=null,previous=neutral(),held=new Set(),ui=false,error='',generation=0,video=null,stream=null,sourceCanvas=null;
  const consoleView=onBack?createCabinetConsole({artFor}):null;
  const W=screen.canvas.width,H=screen.canvas.height;
@@ -33,23 +38,40 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
  function release(){for(const c of held)send('keyup',c);held.clear();previous=neutral()}
  function stopCapture(){if(stream)for(const t of stream.getTracks())t.stop();if(video){video.pause();video.srcObject=null}stream=null;video=null;sourceCanvas=null}
  function closeUI(){if(!ui)return;ui=false;if(frame)frame.classList.remove('original-game');uiButton.textContent='GAME UI';release();focus()}
- function unload(){consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
+ function unload(){pending?.abort();pending=null;consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
  function library(message=''){unload();mode=games.length?'library':'loading';error=typeof message==='string'?message:'';setStatus(games.length?'W/S select · Enter launch · L library':'Loading catalog…');focus()}
  function pick(index){selected=(index+games.length)%games.length;remember()}
  async function launch(id){
   const n=games.findIndex(g=>g.id===id);if(n<0)return;
   unload();selected=n;remember();active=games[n];mode='starting';error='';const token=generation;
-  const url=new URL(active.entry,location.href);
-  if(url.origin!==location.origin||!url.pathname.startsWith(new URL('./games/',location.href).pathname)){mode='error';error='Rejected game URL';return}
+  pending = new AbortController();
+  const game = active;
+  let url;
+  try {
+    setStatus('Checking ' + game.title + '…');
+    url = await live.install(game, pending.signal, update => {
+      if (token === generation) setStatus('Installing ' + game.title + ' · ' + Math.round(update.percent) + '%');
+    });
+    if (token !== generation) return;
+    const prefix = new URL('./runtime/' + game.id + '/' + game.version + '/', location.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith(prefix.pathname)) throw Error('Invalid runtime URL');
+  } catch (reason) {
+    if (token !== generation) return;
+    mode = 'error';
+    error = 'Install failed: ' + reason.message;
+    setStatus(error);
+    return;
+  }
   frame=document.createElement('iframe');frame.title=active.title;frame.className='arcade-game';frame.allow='autoplay; gamepad';frame.referrerPolicy='no-referrer';
   const current=frame;
   frame.addEventListener('load',()=>{
    if(generation!==token||current!==frame)return;
    try{
     const w=current.contentWindow,d=current.contentDocument;
-    if(!d||w.location.origin!==location.origin||!w.location.pathname.startsWith(new URL('./games/'+active.id+'/',location.href).pathname))throw Error('Unexpected game navigation');
+    if(!d||w.location.origin!==location.origin||!w.location.pathname.startsWith(new URL('./',url).pathname) || !d.body)throw Error('Unexpected game navigation');
     w.addEventListener('keydown',forward,true);w.addEventListener('keyup',forward,true);
     function forward(e){if(onBack&&e.isTrusted&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)onBack();return}if(ui||!e.isTrusted||!accepted.has(e.code))return;e.preventDefault();e.stopImmediatePropagation();window.dispatchEvent(new KeyboardEvent(e.type,{code:e.code,key:e.key,bubbles:true,cancelable:true}))}
+    waitForRelease = active.id === 'NXA-000017';
     mode='playing';uiButton.disabled=false;setStatus(active.title+' · '+(profiles[active.id]?.note??'Candidate controls · game UI for extra actions'));focus();
    }catch(e){mode='error';error=String(e.message);setStatus(error)}
   });
@@ -58,8 +80,9 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
  }
  function toggleUI(){if(!frame||mode!=='playing')return;if(ui){closeUI();return}release();ui=true;frame.classList.add('original-game');uiButton.textContent='RETURN TO CABINET';try{frame.contentWindow.focus()}catch{}}
  libraryButton.onclick=library;uiButton.onclick=toggleUI;
- fetch('./catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Catalog unavailable: build the project first');return r.json()}).then(c=>{
-  if(c.schemaVersion!==1||!Array.isArray(c.games)||!c.games.length)throw Error('Invalid catalog');
+ openLibrary().then(c=>{
+  live=c;
+  if(!Array.isArray(c.games)||!c.games.length)throw Error('Invalid catalog');
   games=c.games;let last;try{last=localStorage.getItem(storageKey)}catch{}const n=games.findIndex(g=>g.id===(last||'NXA-000003'));selected=n<0?0:n;mode='library';setStatus('W/S select · Enter launch · L library');
  }).catch(e=>{mode='error';error=e.message;setStatus(error)});
  function browse(input){
@@ -85,6 +108,16 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
    if(input.y>.2&&previous.y<=.2)pick(selected+1);
    if(rising('a'))launch(games[selected].id);
   }else if(mode==='playing'){
+   if (waitForRelease) {
+     waitForRelease = input.a || input.b;
+     previous = {...input};
+     return;
+   }
+   if(active.id==='NXA-000017' && yardMenu(frame.contentWindow, rising('a'))) {
+     waitForRelease = input.a || input.b;
+     previous={...input};
+     return;
+   }
    const next=mappedKeys(input,active.id);
    for(const c of held)if(!next.has(c))send('keyup',c);
    for(const c of next)if(!held.has(c))send('keydown',c);
@@ -99,7 +132,9 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
    if(c!==sourceCanvas){stopCapture();sourceCanvas=c;try{stream=c.captureStream(30);video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;video.play().catch(()=>{})}catch{}}
    const media=video&&video.readyState>=2&&video.videoWidth?video:c;
    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
-   screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);return true;
+   screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
+   if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow);
+   return true;
   }catch{return false}
  }
  function paint(now=performance.now()){
@@ -118,5 +153,5 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
   screen.restore();
  }
  window.addEventListener('pagehide',unload);
- return {browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,held:[...held],canvasReady:!!sourceCanvas,error})};
+ return {browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],canvasReady:!!sourceCanvas,error})};
 }

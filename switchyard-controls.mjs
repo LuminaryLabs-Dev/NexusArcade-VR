@@ -1,0 +1,54 @@
+// Canvas capture excludes Switchyard's DOM menus. Mirror their actions and status on the cabinet.
+const menus = {
+  TITLE: ['btn-play-standard', 'Start shift'],
+  WAVE_CLEAR: ['btn-next-wave', 'Next wave'],
+  GAME_OVER: ['btn-retry-run', 'Retry shift'],
+  VICTORY: ['btn-vic-endless', 'Endless yard'],
+  PAUSED: ['btn-resume', 'Resume']
+};
+
+export function yardMenu(win, confirm) {
+  const menu = menus[win.switchyard?.sim.state];
+  if (!menu) return false;
+  if (confirm) win.document.getElementById(menu[0])?.click();
+  return true;
+}
+
+export function yardKeys({ x, y, a, b }) {
+  const keys = new Set();
+  if (Math.abs(x) > Math.abs(y)) {
+    if (Math.abs(x) > .3) keys.add(x < 0 ? 'KeyA' : 'KeyC');
+  } else if (Math.abs(y) > .3) keys.add(y < 0 ? 'KeyB' : 'KeyW');
+  if (a) keys.add('Digit1');
+  if (b) keys.add('Digit2');
+  return keys;
+}
+
+export function paintYard(ctx, width, height, win) {
+  const sim = win.switchyard?.sim;
+  if (!sim) return;
+  const menu = menus[sim.state];
+  ctx.save();
+  ctx.scale(width / 960, height / 540);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#081321ee';
+  ctx.fillRect(0, 24, 960, 35);
+  ctx.fillRect(0, 494, 960, 46);
+  ctx.fillStyle = '#e2f2ff';
+  ctx.font = 'bold 21px system-ui';
+  const goal = win.document.getElementById('express-contract')?.textContent || '';
+  ctx.fillText(`Wave ${sim.currentWave}   ·   ${sim.lives} lives   ·   ${sim.score} pts     ${goal}`, 480, 42, 920);
+  ctx.fillText('Left A   Up B   Right C   Down Turbo      •      A / Enter: North      B / Shift: South', 510, 517, 836);
+  if (menu) {
+    ctx.fillStyle = '#071424ed';
+    ctx.fillRect(230, 204, 500, 132);
+    ctx.fillStyle = '#ffc258';
+    ctx.font = 'bold 32px system-ui';
+    ctx.fillText(sim.state === 'TITLE' ? 'SWITCHYARD' : sim.state.replaceAll('_', ' '), 480, 245);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 24px system-ui';
+    ctx.fillText('A / Enter  ·  ' + menu[1], 480, 299);
+  }
+  ctx.restore();
+}

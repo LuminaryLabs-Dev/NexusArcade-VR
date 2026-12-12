@@ -17,7 +17,7 @@ export async function build({packageOnly=false}={}){
  execFileSync(process.execPath,['--test','Tests/m05-roof-kit.test.mjs','Tests/m05-hero-massing.test.mjs','Tests/m05-modern-city.test.mjs','Tests/skyline-layout.test.mjs','Tests/m05-grate.test.mjs','Tests/m05-visual-policy.test.mjs','Tests/web-cabinet-asset.test.mjs','Tests/web-triangle-budget.test.mjs','Tests/realtime-locomotion.test.mjs','Tests/cabinet-lod.test.mjs','Tests/m04-foliage-budget.test.mjs','Tests/m04-stability.test.mjs','Tests/m04-infinite-sky.test.mjs','Tests/m04-sky-cache.test.mjs','Tests/m04-policy.test.mjs','Tests/rooftop-release.test.mjs'],{stdio:'inherit',timeout:120000});
  const index=await readJSON(REPO,REGISTRY_REF,'registry/index.json');
  if(index.schemaVersion!==1||!Array.isArray(index.games)||!index.games.length||index.games.length>100)throw Error('Invalid registry');
- const dist=resolve('dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});for(const f of ['index.html','arcade-host.mjs'])await copyFile(f,resolve(dist,f));
+ const dist=resolve('dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});for(const f of ['index.html','arcade-host.mjs','live-library.mjs','game-worker.mjs','switchyard-controls.mjs'])await copyFile(f,resolve(dist,f));
  const games=[];let total=0;const ids=new Set();
  for(const g of index.games){
   if(!/^NXA-\d{6}$/.test(g.id)||ids.has(g.id)||g.manifestPath!=='registry/games/'+g.id+'.json')throw Error('Invalid registry entry '+g.id);ids.add(g.id);
@@ -26,9 +26,11 @@ export async function build({packageOnly=false}={}){
   if(m.source.repository===REPO&&m.source.basePath!=='games/'+g.slug+'/build')throw Error('Unexpected source root');
   if(m.source.repository!==REPO&&(g.slug!=='the-long-haul'||m.source.basePath!=='.'))throw Error('Unexpected external source');
   const paths=new Set();for(const f of m.files){if(!safePath(f.path)||paths.has(f.path)||!Number.isSafeInteger(f.bytes)||f.bytes<0||f.bytes>25_000_000||!/^[a-f0-9]{64}$/.test(f.sha256))throw Error('Invalid file '+g.id);paths.add(f.path);total+=f.bytes}if(!paths.has(m.entry)||total>150_000_000)throw Error('Invalid entry or size budget');
-  for(let offset=0;offset<m.files.length;offset+=8)await Promise.all(m.files.slice(offset,offset+8).map(async f=>{const p=(m.source.basePath==='.'?'':m.source.basePath+'/')+f.path;const b=await get(raw(m.source.repository,m.source.ref,p));if(!verified(b,f))throw Error('Integrity failure '+g.id+'/'+f.path);const dest=resolve(dist,'games',g.id,f.path);await mkdir(dirname(dest),{recursive:true});await writeFile(dest,b)}));
-  games.push({id:g.id,title:g.title,slug:g.slug,version:g.version,genre:g.genre??'Arcade',controls:g.controls,offlineReady:m.offlineReady,source:m.source,entry:'./games/'+g.id+'/'+m.entry});console.log('Verified',g.id,g.title,m.files.length,'files');
+  // The fixed showroom bindings only need their original art. Players install from the live registry.
+  const covers=m.files.filter(file=>/^cover\.(png|webp|jpe?g)$/.test(file.path));
+  await Promise.all(covers.map(async f=>{const p=(m.source.basePath==='.'?'':m.source.basePath+'/')+f.path;const b=await get(raw(m.source.repository,m.source.ref,p));if(!verified(b,f))throw Error('Integrity failure '+g.id+'/'+f.path);const dest=resolve(dist,'games',g.id,f.path);await mkdir(dirname(dest),{recursive:true});await writeFile(dest,b)}));
+  games.push({id:g.id,title:g.title,slug:g.slug,version:g.version,genre:g.genre??'Arcade',controls:g.controls,offlineReady:m.offlineReady,source:m.source,entry:m.entry});console.log('Verified',g.id,g.title,m.files.length,'files');
  }
- await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Staged',games.length,'games',total,'verified bytes');await buildShowroom(dist,{packageOnly});
+ await writeFile(resolve(dist,'catalog.json'),JSON.stringify({schemaVersion:1,registryRef:REGISTRY_REF,games},null,2)+'\n');await writeFile(resolve(dist,'.nojekyll'),'');console.log('Prepared',games.length,'cabinet bindings; game downloads are on demand');await buildShowroom(dist,{packageOnly});
 }
 if(import.meta.url===pathToFileURL(resolve(process.argv[1]??'')).href)await build({packageOnly:process.argv.includes('--package-only')});

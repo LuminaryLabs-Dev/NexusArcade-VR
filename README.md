@@ -1,10 +1,10 @@
 # NexusArcade-VR
 
-Browser-first 3D arcade showroom and WebXR client for the 15-title Nexus Arcade catalog.
+Browser-first 3D arcade showroom and WebXR client for the live Nexus Arcade browser catalog.
 
 **Canonical GitHub Pages deployment:** [https://luminarylabs-dev.github.io/NexusArcade-VR/](https://luminarylabs-dev.github.io/NexusArcade-VR/)
 
-The public root and `showroom.html` both open the outdoor rooftop arcade. The rooftop has a central aquarium, 16 playable cabinet stations, and a skyline with 25 distinct building models. Every station uses the shared 15-title library. No route flag is needed: M04 is the default rooftop, with its day/night cycle, revised skyline, inward-facing cabinets and horror elevator. M04 currently runs in solo mode pending multiplayer qualification. Use `?m04=0` to open the previous M03 rooftop, including its shared-room preview. `?m04=1` remains compatible with existing bookmarks. `cabinet.html` opens a standalone cabinet, not a second showroom.
+The public root and `showroom.html` both open the outdoor rooftop arcade. The rooftop has a central aquarium, 16 playable cabinet stations, and a skyline with 25 distinct building models. Every station uses the shared live browser library. No route flag is needed: M04 is the default rooftop, with its day/night cycle, revised skyline, inward-facing cabinets and horror elevator. M04 currently runs in solo mode pending multiplayer qualification. Use `?m04=0` to open the previous M03 rooftop, including its shared-room preview. `?m04=1` remains compatible with existing bookmarks. `cabinet.html` opens a standalone cabinet, not a second showroom.
 
 ## Runtime and asset pipeline
 
@@ -19,7 +19,7 @@ The browser provider mounts the CAD-derived showroom GLB through the NexusEngine
 
 `showroom-bindings.json` maps and validates the 15 cabinet roots and screen/material identities. It is a runtime GLB binding manifest, not NexusEngine Authoring serialization. The editable CAD/STEP and Blender production sources are retained under `Assets/ProductionSource/`, `Assets/Cabinet/` and `Assets/Showroom/`; the R04 asset inventory records 62 model identities. The R04 screen artwork is authored title artwork, not original game cover art or gameplay capture.
 
-The build reads the pinned [NexusArcade-Games registry](https://github.com/LuminaryLabs-Dev/NexusArcade-Games/tree/bf8b7efc5edd536c978cfabe7fb4150b334a5621/registry), stages 15 titles, and verifies every source file against its manifest byte count and SHA-256. The build allowlist is limited to `LuminaryLabs-Dev/NexusArcade-Games` and the `the-long-haul` source in `LuminaryLabs-Publish/TheLongHaul`.
+The pinned 15-title catalog supplies the original physical bindings and cover art. Each cabinet reads the Games registry at runtime, filters browser entries, and uses the pinned NexusArcade BrowserInstaller and a scoped service worker to verify and cache games on demand. Serve from HTTPS or localhost. On Switchyard press A / Enter to start, advance or retry. Move left, up and right for switches A, B and C, down for turbo, and use A / Enter and B / Right Shift for north and south signals. GAME UI exposes the complete original game controls.
 
 ## Controls
 
