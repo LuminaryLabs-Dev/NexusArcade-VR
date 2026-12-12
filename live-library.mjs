@@ -36,7 +36,7 @@ export async function openLibrary() {
   const arcade = await import(packageURL);
   const fetchImpl = async (url, init) => {
     const options={...init,signal:init?.signal??AbortSignal.timeout(10000)};
-    const file=/^https:\/\/cdn\.jsdelivr\.net\/gh\/LuminaryLabs-Dev\/NexusArcade-Games@([a-f0-9]{40})\/(games\/[a-z0-9-]+\/build\/(?:scene\.json|game\.nexus))$/.exec(String(url));
+    const file=/^https:\/\/cdn\.jsdelivr\.net\/gh\/LuminaryLabs-Dev\/NexusArcade-Games@([a-f0-9]{40})\/(registry\/(?:index|games\/NXA-\d{6})\.json|games\/[a-z0-9-]+\/build\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*)$/.exec(String(url));
     if(!file)return fetch(url===arcade.DEFAULT_LATEST_URL?pointer:url,options);
     try {
       const response=await fetch(url,options);
