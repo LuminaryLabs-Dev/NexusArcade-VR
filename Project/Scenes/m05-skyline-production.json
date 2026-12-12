@@ -82,14 +82,16 @@
     {
       "id": "M05-05E",
       "title": "Atmosphere and environmental lighting",
-      "status": "ready-for-integration-and-refinement",
+      "status": "refined-candidate",
       "validation": "Validation/M05-05E.md",
       "evidence": {
         "branch": "m05-05e-atmosphere-candidate",
         "commit": "18eda2c70c022f5fd9cfa271ef15e7b0203642e3",
         "review": "Owner reports E atmosphere improved but drab. Integrate onto qualified D, refine daylight warmth, sky contrast, atmospheric depth and terrain transition, then rerun all gates and visually review. Do not mark isolated E accepted.",
         "isolatedWorkflowRun": 48961341523,
-        "isolatedConclusion": "success"
+        "isolatedConclusion": "success",
+        "parent": "28fcab85104b98397272bdbbc9218ae26c9c37f4",
+        "refinement": "E2 integrates the accepted D city; brighter morning arrival, lower solar arc, neutral haze, procedural high cloud layer, directional infill and extended graded terrain. Actual browser/visual acceptance pending."
       }
     },
     {

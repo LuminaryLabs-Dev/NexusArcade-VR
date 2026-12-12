@@ -14,7 +14,7 @@ views.push({id:'city-overview',eye:[0,435,1],target:[0,-18,0],normal:false});
 export async function captureUrbanD(page,base,expected){
  await mkdir(root,{recursive:true});const records=[],state=()=>page.evaluate(()=>showroomQA.state());
  const load=async baseline=>{
-  await page.goto(base+'?offline=1&roofQA=1&debug=1'+(baseline?'&urban=0':''));
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&atmosphereE=0'+(baseline?'&urban=0':''));
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const s=await state();assert(s.ready,s.error);const c=await page.evaluate(()=>showroomQA.city());
   assert.equal(c.modern.massing.heroCount,12);assert.equal(c.modern.roofKit.heroPlacements,39);assert.equal(c.modern.roofKit.districtPlacements,111);assert.equal(c.modern.facadePass.families.length,8);

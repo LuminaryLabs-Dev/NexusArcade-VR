@@ -31,9 +31,10 @@ function mergedInfill(placements,groundY,cache){
  }
  return geometry(p,c,ix,n,u);
 }
-export function mountUrbanD(parent,plan,groundY,dynamic,hazeMaterial,facades=true){
+export function mountUrbanD(parent,plan,groundY,dynamic,hazeMaterial,facades=true,directional=false){
  const group=new T.Group();group.name='M05-05D urban districts';group.userData.triangleCategory='city';parent.add(group);
  const textures=styles.map((_,i)=>atlas(i,facades)),materials=textures.map(map=>hazeMaterial(new T.MeshBasicMaterial({map,vertexColors:true,side:T.FrontSide})));
+ if(directional)for(const m of materials)m.userData.airDirectional=true;
  const streetMaterial=hazeMaterial(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),detailMaterial=hazeMaterial(new T.MeshBasicMaterial({vertexColors:true,side:T.FrontSide}));
  const street=urbanStreetGeometry(plan,groundY),infillTriangles=infillCost(plan),detailTriangles=urbanDetailCost(plan);
  if(street.stats.triangles>D_LIMITS.streetTriangles||infillTriangles>D_LIMITS.infillTriangles||detailTriangles>D_LIMITS.detailTriangles)throw Error('D exceeds urban geometry budget');

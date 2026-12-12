@@ -97,6 +97,10 @@ Eight architectural facade systems cover all 25 landmarks. The twelve hero meshe
 
 Preserves the C landmark parcels, base district layout and roof equipment. Adds four skewed corner neighborhoods and complementary infill with six low/mid-rise forms, a connected intersection graph and differentiated avenues, collectors, local streets and alleys. Continuous sector-batched asphalt, raised sidewalks, curb faces, crossings, access drives, parking pockets, planted gardens/plazas, street furniture and parked vehicles use static indexed and instanced geometry. Three shared 512px infill atlases carry floor-accurate 3/6/9-storey patterns; existing C atlases stay unchanged. Ground tones shift from purple to muted urban-earth colors. No additional scene lights, traffic simulation or reflection passes. `?urban=0` restores C; historical comparison scripts use that toggle. See [M05-05D](Validation/M05-05D.md).
 
+## M05-05E — refined atmosphere and natural daylight
+
+The E atmosphere is integrated with the qualified D street graph and district inventory. Default entry is clear morning; the original 720-second solar cycle remains continuous. Tilted sunlight, brighter blue sky with scattered procedural high clouds, warm bounce, neutral distance haze and a graded outer terrain mesh improve separation and preserve the urban datum. All city/arcade lighting uses existing lights and one analytic sky triangle; no new sky texture allocation in web compatibility, reflection capture, or additional scene render pass. `?airgrade=original` compares the original E grade on the D city, `?atmosphereE=0` restores D lighting; safe and legacy remain isolated. See [M05-05E](Validation/M05-05E.md).
+
 ## Build and verification
 
 Use Node 22 and network access:
