@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
+import {captureSkylineMassing} from './m05-skyline-proof.mjs';
 const root=resolve('dist'),mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),f=resolve(root,'.'+(p.endsWith('/')?p+'index.html':p));if(!f.startsWith(root+'/'))throw Error('path');res.writeHead(200,{'Content-Type':mime[extname(f)]??'application/octet-stream'});res.end(await readFile(f));}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser,page;
@@ -18,9 +19,9 @@ try{
  let peak=0;const samples=[];
  const sample=(s,label)=>{assert(s.ready,s.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission,JSON.stringify(s.render));assert(s.render.triangles>0&&s.render.triangles<=300000,label+' '+JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);peak=Math.max(peak,s.render.triangles);samples.push({label,triangles:s.render.triangles,budget:s.render.webBudget.submitted,omitted:s.render.webBudget.omitted});};
  sample(first,'spawn');
- const city=await page.evaluate(()=>showroomQA.city());assert.equal(city.modern.style,'contemporary-irregular-grid');assert.equal(city.modern.landmarks,25);assert.equal(city.modern.atlasSize,512);assert(city.modern.blocks>=180);assert(city.modern.streets.segments>=200&&city.modern.streets.triangles<15000);assert.equal(city.modern.streets.draws,3);assert.equal(city.modern.extraReflectionPasses,0);
+ const city=await page.evaluate(()=>showroomQA.city());assert.equal(city.modern.style,'contemporary-irregular-grid');assert.equal(city.modern.landmarks,25);assert.equal(city.modern.atlasSize,512);assert(city.modern.blocks>=180);assert(city.modern.streets.segments>=200&&city.modern.streets.triangles<15000);assert.equal(city.modern.streets.draws,3);assert.equal(city.modern.extraReflectionPasses,0);assert.equal(city.modern.massing.heroCount,12);assert.deepEqual(city.modern.massing.ranking.slice(0,12).map(x=>x.id).sort(),city.modern.massing.heroes.map(x=>x.id).sort());assert(city.modern.massing.heroes.every(h=>h.triangles.near<=2500&&h.triangles.middle<=900&&h.triangles.far<=500));
  for(const [i,target] of [[0,[-90,-12,-95]],[1,[110,-16,-35]],[2,[0,-18,150]],[3,[-150,-15,10]]]){const frame=(await state()).render.frame;await page.evaluate(target=>showroomQA.roofLook([0,14,0],target),target);await page.waitForFunction(n=>showroomQA.state().render.frame>n+1||showroomQA.state().error,frame);sample(await state(),'modern district '+i);}
- await page.evaluate(()=>showroomQA.roofLook([0,1.55,16.25],[0,1.2,0]));console.log('PASS M05 modern city',JSON.stringify({...city.modern,facades:city.modern.facades.map(x=>({id:x.id,windows:x.windows,occupied:x.occupied}))}));
+ await page.evaluate(()=>showroomQA.roofLook([0,1.55,16.25],[0,1.2,0]));console.log('PASS M05 modern city',JSON.stringify({...city.modern,massing:{heroCount:city.modern.massing.heroCount,heroes:city.modern.massing.heroes.map(({id,height,baselineHeight,triangles})=>({id,height,baselineHeight,triangles}))},facades:city.modern.facades.map(x=>({id:x.id,windows:x.windows,occupied:x.occupied}))}));
  const shaderSamples=[];
  for(const [time,id] of [[0,34],[300,37],[600,263],[900,736],[1200,34]]){
   await page.evaluate(t=>showroomQA.featureTime(t),time);
@@ -35,4 +36,5 @@ try{
  for(const c of first.cabinetLayout){const before=(await state()).render.frame;await page.evaluate(({anchor,position})=>showroomQA.roofLook([anchor[0],1.55,anchor[2]],[position[0],1.25,position[2]]),c);await page.waitForFunction(n=>showroomQA.state().render.frame>n+1||showroomQA.state().error,before);sample(await state(),c.id);}
  for(const p of [[0,0],[10,0],[-10,0],[0,10],[0,-10]]){const before=(await state()).render.frame;await page.evaluate(([x,z])=>showroomQA.roofLook([x,1.55,z],[x,1.55,z-10]),p);await page.waitForFunction(n=>showroomQA.state().render.frame>n+1||showroomQA.state().error,before);sample(await state(),'walk '+p);}
  console.log('PASS M05 illuminated grate',JSON.stringify((await state()).features.floor.grate));assert.deepEqual(errors,[]);console.log('PASS web triangle cap',JSON.stringify({peak,samples}));
+ await captureSkylineMassing(page,'http://127.0.0.1:'+server.address().port+'/',city.modern.massing.heroes);assert.deepEqual(errors,[]);
 }catch(e){if(page)console.error('WEB BUDGET STATE',JSON.stringify(await page.evaluate(()=>window.showroomQA?.state()).catch(()=>null)));throw e;}finally{await browser?.close();await new Promise(r=>server.close(r));}

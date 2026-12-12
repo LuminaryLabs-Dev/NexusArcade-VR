@@ -6,6 +6,7 @@ import {architectureTexture} from './skyline-architecture-appearance.mjs';
 import {modernArchitectureTexture,modernFacadeMaterial} from './m05-city-appearance.mjs';
 import {mountModernStreets} from './m05-city-streets.mjs';
 import {planModernCity} from '../../Project/Scenes/m05-modern-city.mjs';
+import {buildHeroArchitecture,heroRanking,chooseHeroLod,meshBounds} from '../../Project/Scenes/m05-hero-massing.mjs';
 export {roofSkyFar};
 
 function districtLotTexture(){
@@ -148,7 +149,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
  const authored=skylineBuildings;
  const models=authored.map(p=>{
   const group=new T.Group();group.name=p.id;group.position.set(p.x,p.y,p.z);group.rotation.y=p.angle??(p.z>0?Math.PI:0);g.add(group);
-  const architecture=architectureData[p.id];
+  const sourceArchitecture=architectureData[p.id],architecture=(modern?.massing?buildHeroArchitecture(p.id,sourceArchitecture):null)??sourceArchitecture;
   if(!architecture)throw Error('Missing reviewed skyline model '+p.id);
   const maps=modern?modernArchitectureTexture(architecture,p.id,modern.atlasSize):architectureTexture(architecture,p.id,5);
   if(modern)facades.push(maps.evidence);
@@ -156,12 +157,13 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
   const farMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:.18,roughnessMap:maps.roughnessMap,roughness:.80,metalness:.12,side:T.DoubleSide,vertexColors:true}));
   if(modern){modernFacadeMaterial(nearMaterial,daylight);modernFacadeMaterial(farMaterial,daylight);}
   const near=new T.Mesh(bakedGeometry(architecture.geometry.near),nearMaterial);
-  const far=new T.Mesh(bakedGeometry(architecture.geometry.far),farMaterial);
+  const far=new T.Mesh(bakedGeometry(architecture.geometry.far),farMaterial),middle=architecture.geometry.middle?new T.Mesh(bakedGeometry(architecture.geometry.middle),farMaterial):null;
   near.name='authored-near';far.name='authored-far';near.userData.budgetPriority=0;far.userData.budgetPriority=0;dynamic.add(near);dynamic.add(far);group.add(near,far);near.visible=false;
+  if(middle){middle.name='authored-middle';middle.userData.budgetPriority=0;middle.visible=false;dynamic.add(middle);group.add(middle);middle.geometry.computeBoundingBox();}
   near.geometry.computeBoundingBox();far.geometry.computeBoundingBox();
   const bounds=near.geometry.boundingBox,farBounds=far.geometry.boundingBox;
   const a=bounds.getSize(new T.Vector3()),b=farBounds.getSize(new T.Vector3());
-  return {p,group,near,far,height:a.y,fit:[a.x/b.x,a.y/b.y,a.z/b.z],coverage:0,level:'far'};
+  return {p,group,near,middle,far,hero:architecture.hero??null,height:a.y,fit:[a.x/b.x,a.y/b.y,a.z/b.z],coverage:0,level:'far'};
  });
  const occupied=new Set(authored.filter(p=>p.lot).map(p=>p.lot.join(',')));
  const mid=cityLots.filter(([x,z])=>!occupied.has([x,z].join(','))).map(([x,z,w,d,h],i)=>[x,groundY(z)-.5+h/2,z,w,h,d, i<8?0:.12*(i%3-1)]);
@@ -217,7 +219,8 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
   }
  }
  if(modern){
-  const landmarks=models.map(m=>{const b=m.near.geometry.boundingBox;return {...m.p,radius:Math.hypot(Math.max(Math.abs(b.min.x),Math.abs(b.max.x)),Math.max(Math.abs(b.min.z),Math.abs(b.max.z)))+2};});
+  // Use the original parcel envelope, so the approved street plan is invariant.
+  const landmarks=models.map(m=>{const b=meshBounds(architectureData[m.p.id].geometry.near);return {...m.p,radius:Math.hypot(Math.max(Math.abs(b.min[0]),Math.abs(b.max[0])),Math.max(Math.abs(b.min[2]),Math.abs(b.max[2])))+2};});
   modernPlan=planModernCity({landmarks,lots:cityLots,avenue:avenueX,compat:webCompatibility});
   modernStreets=mountModernStreets(g,modernPlan.roads,groundY);
   for(const a of modernPlan.buildings){
@@ -301,16 +304,18 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
  instances(g,faint,basinAir(color(0xae8a77)),box,'Far avenue and cross-street markers');
  if(m04){m04.mountSkyline(g,upgrades,dynamic);m04.addCityMaterials(g);}
  const eye=new T.Vector3();let force=null;
+ const ranking=modern?.massing?heroRanking(authored,architectureData):[];
  return {
   cloudObstacles(){const bounds=models.map(m=>{m.group.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(m.group);return {min:box.min.toArray(),max:box.max.toArray()};});for(const s of upgrades){const x=Math.abs(Math.cos(s.rot))*s.w/2+Math.abs(Math.sin(s.rot))*s.d/2,z=Math.abs(Math.sin(s.rot))*s.w/2+Math.abs(Math.cos(s.rot))*s.d/2;bounds.push({min:[s.x-x,s.y,s.z-z],max:[s.x+x,s.y+s.h,s.z+z]});}return bounds;},
-  cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length,modern:modernPlan?{style:'contemporary-irregular-grid',landmarks:facades.length,facades,atlasSize:modern.atlasSize,blocks:modernPlan.buildings.length,cells:modernPlan.cells,gridNodes:modernPlan.gridNodes,roadWidth:modernPlan.roadWidth,roofs:modernRoofs.length,streets:modernStreets,extraReflectionPasses:0}:null}),
-  force(value){if(value!==null&&value!=='near'&&value!=='far')throw Error('Unknown skyline tier');force=value},
+  cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length,modern:modernPlan?{style:'contemporary-irregular-grid',landmarks:facades.length,facades,atlasSize:modern.atlasSize,blocks:modernPlan.buildings.length,cells:modernPlan.cells,gridNodes:modernPlan.gridNodes,roadWidth:modernPlan.roadWidth,roofs:modernRoofs.length,streets:modernStreets,extraReflectionPasses:0,massing:modern?.massing?{heroCount:models.filter(m=>m.hero).length,ranking,heroes:models.filter(m=>m.hero).map(m=>({...m.hero,triangles:{near:m.near.geometry.index.count/3,middle:m.middle.geometry.index.count/3,far:m.far.geometry.index.count/3}}))}:null}:null}),
+  force(value){if(value!==null&&!['near','middle','far'].includes(value))throw Error('Unknown skyline tier');force=value},
   update(camera){daylight.value=m04?.daylight()??.62;camera.getWorldPosition(eye);for(const m of models){
    const d=Math.hypot(eye.x-m.p.x,eye.z-m.p.z,eye.y-(m.p.y+m.height*.5));
    m.coverage=skylineScreenHeight(m.height,d,camera.fov??65);
-   m.level=force??chooseSkylineLod(m.level,m.coverage);
-   m.near.visible=m.level==='near';m.far.visible=!m.near.visible;
+   m.level=force?(force==='middle'&&!m.middle?'far':force):m.middle?chooseHeroLod(m.level,m.coverage):chooseSkylineLod(m.level,m.coverage);
+   m.near.visible=m.level==='near';m.far.visible=m.level==='far';if(m.middle)m.middle.visible=m.level==='middle';
   }},
-  evidence(){return models.map(m=>({id:m.p.id,level:m.level,coverage:m.coverage,fit:m.fit,attached:[m.near.parent===m.group,m.far.parent===m.group],visible:[m.near.visible&&m.near.parent===m.group,m.far.visible&&m.far.parent===m.group],near:m.near.geometry.index.count/3,far:m.far.geometry.index.count/3,position:m.group.position.toArray()}))}
+  heroProof(id,tier){const m=models.find(m=>m.p.id===id);if(!m||!['near','middle','far'].includes(tier))throw Error('Unknown landmark proof');const source=m[tier]??m.far,scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.1,500);scene.background=new T.Color(0x899aa8);const object=new T.Mesh(source.geometry,source.material);object.rotation.y=m.group.rotation.y;scene.add(object);scene.add(new T.HemisphereLight(0xd9eaff,0x6e6357,2.1));const light=new T.DirectionalLight(0xfff2df,2.2);light.position.set(-35,70,42);scene.add(light);const h=m.height;camera.position.set(h*.85,h*.88,h*1.4);camera.lookAt(0,h*.49,0);return {scene,camera};},
+  evidence(){return models.map(m=>({id:m.p.id,level:m.level,coverage:m.coverage,fit:m.fit,attached:[m.near.parent===m.group,m.far.parent===m.group],visible:[m.near.visible&&m.near.parent===m.group,m.far.visible&&m.far.parent===m.group],middle:m.middle?.geometry.index.count/3||null,middleVisible:m.middle?.visible??false,near:m.near.geometry.index.count/3,far:m.far.geometry.index.count/3,position:m.group.position.toArray()}))}
  };
 }

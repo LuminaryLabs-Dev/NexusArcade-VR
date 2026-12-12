@@ -81,6 +81,10 @@ The effects are independently disableable with `?signs=0`, `?floor=0`, `?clouds=
 
 M04 uses the original 25 landmark meshes and new contemporary facade atlases: neutral concrete/stone, muted glass and metal cladding, realistic floor datums, window mullions, blinds and separate warm/cool occupancy emission. A low-cost analytic horizon sheen is restricted to glazed surfaces; no environment render target, transmission, or extra reflection pass is used. Foreground atlases are 512 px on web and 768 px on Quest instead of the previous 1024 px. District meshes keep lightweight envelope prototypes, with small rooftop utility housings. The surrounding blocks follow four deterministic, shared-corner skewed grids with varied road widths (5.8–7.9 m), sidewalks, broken lane paint and selected pedestrian crossings. Buildings align to their local block axes and avoid road/landmark clearances; the primary avenue and landmark placement remain. Web applies a lower distant building density. No arcade features or collision bounds change. `?city=legacy` restores the prior city appearance and block plan, as does safe mode. See [M05-04 validation](Validation/M05-04-modern-city.md).
 
+## M05-05A — skyline architectural massing
+
+The twelve highest projected-coverage landmarks are reconstructed from editable meter/story recipes (`Project/Scenes/m05-hero-massing.mjs`). Their accepted land parcels, orientation and street clearances are preserved; height, podiums, stepped and tapered masses, paired towers, crowns and coarse facade bands are upgraded. Three silhouette-consistent LODs use existing facade atlases and the original scene renderer. `?massing=0` retains the M05-04 architecture for comparisons; `?city=legacy` and M03 are unchanged. The browser gate and actual render-evidence gallery are required; see [M05-05A](Validation/M05-05A.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

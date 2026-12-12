@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "commit": "a1805fcfccb9f4d96ae150528da01087442441e8",
+    "workflowRun": 48915650701,
+    "peakTriangles": 152822,
+    "tests": 65
+  },
+  "active": "M05-05A",
+  "sequence": [
+    {
+      "id": "M05-05A",
+      "title": "Architectural massing and silhouettes",
+      "status": "candidate",
+      "validation": "Validation/M05-05A.md"
+    },
+    {
+      "id": "M05-05B",
+      "title": "Modular rooftop equipment",
+      "status": "blocked-by-A",
+      "validation": "Validation/M05-05B.md"
+    },
+    {
+      "id": "M05-05C",
+      "title": "Facade and material realism",
+      "status": "blocked-by-B",
+      "validation": "Validation/M05-05C.md"
+    },
+    {
+      "id": "M05-05D",
+      "title": "Urban density and street realism",
+      "status": "blocked-by-C",
+      "validation": "Validation/M05-05D.md"
+    },
+    {
+      "id": "M05-05E",
+      "title": "Atmosphere and environmental lighting",
+      "status": "blocked-by-D",
+      "validation": "Validation/M05-05E.md"
+    },
+    {
+      "id": "M05-05F",
+      "title": "Living city systems",
+      "status": "blocked-by-E",
+      "validation": "Validation/M05-05F.md"
+    },
+    {
+      "id": "M05-05G",
+      "title": "Visual cohesion and final qualification",
+      "status": "blocked-by-F",
+      "validation": "Validation/M05-05G.md"
+    }
+  ],
+  "constraints": {
+    "normalTriangles": 220000,
+    "stressTriangles": 260000,
+    "webHardCeiling": 300000,
+    "questFramebufferScale": 1,
+    "advanceOnlyAfter": [
+      "automated-regression",
+      "browser-budget",
+      "actual-render-review"
+    ]
+  }
+}

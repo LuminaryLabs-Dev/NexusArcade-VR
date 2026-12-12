@@ -26,6 +26,13 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Qualify flat web triangle ceiling
         run: node scripts/smoke-web-budget.mjs
+      - name: Retain skyline render evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M05-05A-skyline-renders
+          path: validation-renders/M05-05A
+          if-no-files-found: warn
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
