@@ -62,7 +62,8 @@ window.startScene=async function(data,runtimeURL){
  let current;
  function restart(){
    current?.dispose();root.replaceChildren();
-   const trim = scene.world?.id === 'counterweight' ? frameHistory() : null;
+   const trim = ((scene.world?.id === 'counterweight') ||
+      (scene.world?.id === 'mail-hook')) ? frameHistory() : null;
    current=runtime.mountGame(root,scene,state=>{
      trim?.(current?.game);
      window.gameLabel=runtime.gameMessage(state);
