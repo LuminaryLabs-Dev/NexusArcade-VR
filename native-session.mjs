@@ -298,11 +298,403 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  }};
 }
 
+// Trusted host implementation for Blood Maiden v0.4.0. Payload supplies data only.
+function isRavenWell(scene){
+ const c=scene.arcadeSession;
+ if(scene.world?.id!=='blood-maiden'||c?.format!=='crimson-pilgrimage/1')return false;
+ const expected={"pilgrimage.mjs":"4cf4d5f5fef0f50d2a51975ed5403aa829fef6740a55664c5795736be24565c6","garden.mjs":"f4b60b57746238b402b53ab1f18f5b0446d90f7b8f601469604baabcf366b2dd","host.mjs":"e0e3a98eb5e0aa9c2c134bdd7df462c72c4a2d9a2748928b4dda30b81cd3cc9c","realm.json":"61b9b90619d920e15600a2cde06c3f8cfa948cf73704638f235581a4499ac8b4"};
+ return Object.entries(expected).every(([file,h])=>c.sourceHashes?.[file]===h);
+}
+// Shared 60 Hz simulation. All coordinates are ground-plane metres.
+function pilgrimage(cfg) {
+ const {sites,home,realms}=cfg;
+ const roles=['Crimson Witch','Gloam Witch','Grave Oracle'];
+ const branches=[['Long Step','Raven Flight'],['Blood Ring','Eclipse']];
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), keep=(x,n)=>Math.min(n,Math.max(-n,x));
+ const s={mode:'title',choice:0,chimes:true,prior:'title',events:[]};
+ function emit(kind,p=s.p){s.events.push({kind,x:p.x,z:p.z})}
+ function menu(mode){s.mode=mode;s.choice=0}
+ function begin(role){
+  Object.assign(s,{role,p:{...home},t:0,wall:0,pause:0,hp:4,charge:0,score:0,realm:0,visits:0,carry:[],spirits:[],rings:[],ranks:[0,0],dash:0,dx:0,dz:-1,inv:0,next:2,upgrades:0,combo:0,tip:'Steal a flame, then return to the well',hint:5,events:[],waves:0,grace:0,seals:[],warning:12});
+  menu('run');emit('start')
+ }
+ const labels=()=>({
+  title:['Play','Settings'],role:roles,rites:branches.map((b,i)=>b[s.ranks?.[i]||0]),
+  pause:['Resume','Settings','Restart','Exit to title'],options:[s.chimes?'Mute chimes':'Enable chimes','Back'],
+  result:['Play again','Exit to title']
+ }[s.mode]||[]);
+ function key(k){
+  if(k==='pause'){
+   if(s.mode==='run')menu('pause');
+   else if(s.mode==='pause')menu('run');
+   else if(s.mode==='options')menu(s.prior);
+   return
+  }
+  if(s.mode==='run'){
+   if(k==='act'&&s.charge<=0){
+    s.dash=.19;s.inv=Math.max(s.inv,.45);
+    s.charge=(s.role===1?1.45:2.25)-s.ranks[0]*.36;
+    emit('step');pulse(1.7+s.ranks[1]*.72,false)
+   }
+   return
+  }
+  let n=labels().length;
+  if(k==='prev'||k==='next'){s.choice=(s.choice+(k==='next'?1:n-1))%n;return}
+  if(k!=='act')return;
+  const i=s.choice;
+  switch(s.mode){
+   case 'role':begin(i);break;
+   case 'result':menu(i?'title':'role');break;
+   case 'rites':s.ranks[i]++;s.upgrades++;menu('run');s.inv=1;emit('rite');break;
+   case 'options':if(i)menu(s.prior);else{s.chimes=!s.chimes;emit('rite')}break;
+   case 'title':case 'pause':
+    if(i===1){s.prior=s.mode;menu('options')}
+    else if(s.mode==='title')menu('role');
+    else if(i===2)begin(s.role);
+    else menu(i===3?'title':'run');
+  }
+ }
+ function pulse(r,banish){
+  s.rings.push({...s.p,r,t:0});
+  for(const e of s.spirits)if(d(s.p,e)<r){
+   if(banish||s.role===2||s.ranks[1]===2){e.gone=true;s.score+=15;emit('banish',e)}
+   else e.stun=2.2
+  }
+ }
+ function tip(msg){s.tip=msg;s.hint=2.3}
+ function advance(dt,x,z){
+  if(s.mode!=='run')return;
+  s.t+=dt;
+  for(const k of ['charge','dash','inv','hint','grace'])s[k]=Math.max(0,s[k]-dt);
+  const len=Math.hypot(x,z);
+  if(len&&s.dash<=0){s.dx=x/len;s.dz=z/len}
+  const speed=s.dash?15+s.ranks[0]*2:len?4.65:0;
+  s.p.x=keep(s.p.x+s.dx*dt*speed,10);
+  s.p.z=keep(s.p.z+s.dz*dt*speed,6.5);
+  s.walk=speed;
+  s.rings.forEach(r=>r.t+=dt);s.rings=s.rings.filter(r=>r.t<.56);
+  const pressure=s.carry.length;
+  const finale=s.t>=240;
+  // The Crown predicts an escape route. A warned seal can be crossed with Raven Step.
+  if(s.t>=s.warning){
+   const count=finale?3:s.realm>3?2:1;
+   const vx=s.p.x,vz=s.p.z;
+   for(let i=0;i<count;i++){
+    const k=(i-(count-1)/2)*3.7;
+    const u=s.walk?s.dx:0,v=s.walk?s.dz:1;
+    s.seals.push({x:keep(vx+u*3.2-v*k,9.6),z:keep(vz+v*3.2+u*k,6),age:0,spent:false})
+   }
+   s.warning=s.t+(finale?3.6:Math.max(4.8,8-.42*s.realm));emit('warn')
+  }
+  for(const a of s.seals){
+   a.age+=dt;
+   if(a.age<1.04||a.spent||d(s.p,a)>1.9)continue;
+   a.spent=true;
+   if(s.inv>0){s.score+=40;tip('Raven escape +40');emit('banish')}
+   else{s.combo=0;s.carry.pop();s.inv=1.6;emit('hit');tip('Seal broke your chain')}
+  }
+  s.seals=s.seals.filter(a=>a.age<1.63);
+  if(s.t>=s.next){
+   const angle=++s.waves*2.39996;
+   s.next=s.t+Math.max(1.4,5.8-s.realm*.21-pressure*.65-(finale?1:0));
+   if(s.spirits.length<10)s.spirits.push({x:Math.cos(angle)*10,z:Math.sin(angle)*6.4,stun:1,age:0});
+  }
+  for(const e of s.spirits){
+   e.age+=dt;e.stun=Math.max(0,e.stun-dt);
+   if(e.gone||e.stun>0)continue;
+   const gap=d(e,s.p)||.001;
+   const step=dt*(1.25+s.realm*.113+pressure*.46+(finale?.46:0));
+   if(gap<.72&&s.inv===0){
+    s.hp--;s.inv=1.65;s.combo=0;s.carry.pop();e.gone=true;emit('hit');tip('Caught • last flame lost');
+    if(s.hp<=0){Object.assign(s.p,home);s.hp=4;s.carry=[];s.spirits=[];s.score=Math.max(0,s.score-120);tip('Revived at the well • −120')}
+   }else if(gap<.9&&s.dash){e.gone=true;s.score+=15;emit('banish',e)}
+   else{e.x+=(s.p.x-e.x)*step/gap;e.z+=(s.p.z-e.z)*step/gap}
+  }
+  s.spirits=s.spirits.filter(e=>!e.gone&&e.age<28);
+  for(let i=0;i<sites.length;i++){
+   if(d(s.p,sites[i])>1.25||s.carry.includes(i)||s.grace)continue;
+   s.carry.push(i);emit('steal',sites[i]);
+   tip(s.carry.length===3?'Triple • return to the well':'Another flame multiplies the offering')
+  }
+  if(s.carry.length&&d(s.p,home)<1.42){
+   const n=s.carry.length;
+   const award=(n*n*50+10*Math.min(5,s.combo))*(finale?2:1);
+   s.score+=award;s.combo++;s.visits++;s.realm=Math.min(realms.length-1,Math.floor(s.visits/2));
+   s.hp=Math.min(4,s.hp+(s.role===0||n===3?1:0));
+   pulse(3.8+s.ranks[1],true);emit('bank');tip('Offering +'+award+' • '+realms[s.realm]);
+   s.carry=[];s.grace=.35;
+   if(s.upgrades<2&&s.visits>=[2,6][s.upgrades])menu('rites')
+  }
+ }
+ function tick(delta,x=0,z=0){
+  if(!['run','pause','rites','options'].includes(s.mode)||s.mode==='options'&&s.prior==='title')return;
+  const dt=Math.max(0,Math.min(delta,420-s.wall));s.wall+=dt;
+  let rest=dt;
+  if(s.mode!=='run'){
+   const use=Math.min(rest,120-s.pause);s.pause+=use;rest-=use;
+   if(s.pause>=120){
+    if(s.mode==='rites')key('act');else menu('run')
+   }
+  }
+  // When backgrounded, elapsed time still counts. Avoid unbounded catch-up.
+  if(rest>.5){s.t+=rest-.5;rest=.5}
+  while(rest>1e-8&&s.mode==='run'&&s.t<300){
+   const h=Math.min(1/60,rest);advance(h,x,z);rest-=h
+  }
+  if(s.t>=300-1e-6||s.wall>=420-1e-6){s.t=300;menu('result');emit('end')}
+ }
+ return {s,tick,key,labels,roles,branches}
+}
+
+function garden(T,root,cfg){
+ const world=new T.Scene(),camera=new T.OrthographicCamera(-14,14,8,-8,.2,100);
+ camera.position.set(0,24,20);camera.lookAt(0,0,0);
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+ renderer.setSize(1280,720,false);
+ const canvas=renderer.domElement;
+ canvas.style.cssText='width:100%;height:100%;object-fit:contain;display:block;background:#0b0813;touch-action:none';
+ root.replaceChildren(canvas);world.background=new T.Color(0x17152a);
+ const light=new T.DirectionalLight(0xcacafa,2.25);
+ light.position.set(-8,15,9);world.add(light,new T.HemisphereLight(0xffefe6,0x454072,1.85));
+ const gold=0xf7bd65,ivory=0xffdfae,red=0xaf1e43,rock=0x41364d,dark=0x161322,slate=0x69617a;
+ const geo={box:new T.BoxGeometry(),cone:new T.ConeGeometry(.5,1,8),drum:new T.CylinderGeometry(.5,.5,1,10),gem:new T.OctahedronGeometry(.5),loop:new T.TorusGeometry(.5,.023,6,48).rotateX(Math.PI/2),orb:new T.IcosahedronGeometry(.5,1),skirt:new T.CylinderGeometry(.21,.5,1,8)};
+ const materials=new Map(),batches=new Map(),tmp=new T.Object3D();
+ let seed=73;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const material=(color,glow)=>{let id=color+'-'+glow;if(!materials.has(id))materials.set(id,glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,flatShading:true,roughness:.86}));return materials.get(id)};
+ function item(parent,type,c,x,y,z,w,h,d=w,glow=false,rz=0,ry=0){
+  const m=material(c,glow);
+  if(!parent){
+   const key=type+'-'+m.uuid;
+   if(!batches.has(key))batches.set(key,{type,m,rows:[]});
+   tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(0,ry,rz);tmp.updateMatrix();
+   batches.get(key).rows.push(tmp.matrix.clone());return;
+  }
+  const a=new T.Mesh(geo[type],m);a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(0,ry,rz);parent.add(a);return a
+ }
+ const stone=(...v)=>item(null,...v);
+ function group(){const g=new T.Group();world.add(g);return g}
+ function glow(x,y,z,color,power=8){const p=new T.PointLight(color,power,5);p.position.set(x,y,z);world.add(p);return p}
+ stone('box',0x211c32,0,-.45,0,36,.6,28);
+ for(let z=-10;z<=10;z++)for(let x=-15;x<=15;x++){
+  const road=Math.abs(x)<2||Math.abs(z)<2&&Math.abs(x)<=9;
+  const tile=road?[0x706075,0x5c5066,0x665b6c]:[0x353044,0x40394c,0x463c50,0x393546];
+  stone('box',tile[Math.floor(rand()*tile.length)],x,-.13+rand()*.024,z,.976,.25,.977)
+ }
+ for(let i=0;i<680;i++){
+  const x=rand()*27-13.5,z=rand()*18-9;
+  if(Math.abs(x)<1.85||Math.abs(z)<1.55)continue;
+  stone('gem',rand()<.28?0xb64555:0x66546b,x,.025,z,.04+rand()*.09,.025,.18,false,0,rand()*6)
+ }
+ function tower(x,z,h){
+  stone('drum',dark,x,h*.5,z,1.8,h);
+  for(let i=0;i<5;i++)stone('drum',i===4?slate:rock,x,h*i/5+.17,z,1.98,.19);
+  stone('cone',0x392539,x,h+1.15,z,2.15,2.6);
+  stone('gem',gold,x,h+2.58,z,.28,.7);
+  for(let i=1;i<4;i++)stone('box',gold,x,h*i/4,z+.87,.17,.48,.13,true)
+ }
+ for(let i=-6;i<=6;i++){
+  let x=i*2.2;
+  stone('box',rock,x,.85,-8.7,2.16,1.7,1.2);
+  stone('box',slate,x,1.77,-8.7,2.24,.22,1.45);
+  stone('box',dark,x,2.12,-8.7,.9,.56,.9);
+  if(i%3===0)tower(x,-8.8,3+rand()*2)
+ }
+ for(const sign of [-1,1]){
+  for(let i=0;i<9;i++){
+   const z=-7+i*1.9,x=sign*(11.9+rand()*.8);
+   stone('drum',dark,x,1,z,.42,2);
+   for(let j=0;j<3;j++)stone('cone',j===2?0x43324e:0x241e36,x,1.8+j*.8,z,2.9-j*.67,2.6);
+  }
+  for(let z of [-4.6,4.9]){
+   let x=sign*9.6;
+   stone('box',rock,x,.45,z,1.1,.9,1);
+   stone('drum',gold,x,1,z,1.2,.16);
+   stone('gem',0xff914b,x,1.45,z,.61,1,.58,true);
+   glow(x,1.4,z,0xff6420,14)
+  }
+  for(let i=0;i<19;i++){
+   const x=sign*(2.8+rand()*7.3),z=(rand()<.5?-1:1)*(5.8+rand()*2.75);
+   stone('box',dark,x,.2,z,.54,.85,.28,false,rand()*.36-.18);
+   stone('box',0x65506c,x,.46,z,.81,.16,.24);
+   for(let k=0;k<5;k++)stone('gem',k===1?0xef4562:0x744453,x+rand()-.5,.18,z+rand()-.5,.32,.51)
+  }
+ }
+ const altars=cfg.sites.map(({x,z},i)=>{
+  stone('drum',dark,x,.06,z,3,.13);stone('drum',slate,x,.16,z,2.5,.16);
+  for(const sign of [-1,1]){
+   let u=x+sign*1.04;
+   stone('box',rock,u,1.14,z-.58,.36,2.3,.47);
+   stone('box',gold,u,1.78,z-.58,.44,.14,.54);
+   stone('box',slate,x+sign*.52,2.45,z-.58,1.56,.34,.5,false,-sign*.77);
+   stone('cone',dark,u,2.5,z-.58,.63,1.16);
+   stone('drum',ivory,x+sign*.77,.44,z+.46,.15,.44);
+   stone('gem',gold,x+sign*.77,.77,z+.46,.12,.22,.12,true)
+  }
+  stone('gem',gold,x,3.13,z-.58,.28,.65);
+  const aura=group();aura.position.set(x,0,z);
+  const ring=item(aura,'loop',0xffb367,0,.29,0,2.23,1,2.23,true);
+  const gem=item(aura,'gem',0xff6635,0,1,0,.82,1.49,.82,true);
+  item(gem,'gem',ivory,0,.02,.23,.48,.8,.58,true);
+  return {aura,gem,ring,light:glow(x,1.36,z,0xff5826,18)}
+ });
+ const home=cfg.home;
+ for(let i=0;i<3;i++)stone('drum',[rock,gold,dark][i],0,.085+i*.09,home.z,3.52-i*.28,.12);
+ stone('drum',0x298e9c,0,.34,home.z,2.45,.065);
+ const well=item(world,'loop',0x7efaff,0,.4,home.z,2.7,1,2.7,true);
+ glow(0,1,home.z,0x22eaff,14);
+ for(const {type,m,rows} of batches.values()){
+  let inst=new T.InstancedMesh(geo[type],m,rows.length);
+  rows.forEach((v,i)=>inst.setMatrixAt(i,v));world.add(inst)
+ }
+ const witch=group(),cloak=group();witch.add(cloak);
+ const shadow=item(witch,'drum',0x19111f,0,.05,0,1.29,.024,.87);
+ const robe=item(cloak,'skirt',red,0,.65,0,.99,1.17);
+ item(cloak,'drum',gold,0,.85,0,.68,.1);
+ item(cloak,'orb',ivory,0,1.26,0,.64,.64);
+ item(cloak,'drum',0x32182f,0,1.49,0,1.55,.105);
+ item(cloak,'cone',0x451c39,.08,1.91,0,.91,.96,.89,false,-.2);
+ item(cloak,'drum',0xff4a56,0,1.59,0,.84,.11);
+ item(cloak,'gem',gold,-.35,1.6,.1,.25,.3,.25,true);
+ const tail=item(cloak,'box',red,0,.9,-.72,.4,.13,1.35);
+ const sparks=[0,1,2].map(()=>item(witch,'gem',0xffd670,0,1,0,.33,.52,.33,true));
+ const ghosts=Array.from({length:10},()=>{
+  const a=group();
+  item(a,'skirt',0x211a3c,0,.69,0,.86,1.23);
+  item(a,'orb',0x533577,0,1.22,0,.87,.95);
+  item(a,'orb',0x130f24,0,1.19,.26,.74,.68,.46);
+  for(const j of [-1,1])item(a,'gem',0xff5580,j*.16,1.22,.51,.134,.21,.1,true);
+  item(a,'loop',0xd985e5,0,.08,0,1.05,1,1.05,true);return a
+ });
+ const rings=[0,1,2].map(()=>item(world,'loop',0xffce92,0,.54,0,2,1,2,true));
+ const seals=[0,1,2].map(()=>{
+  const a=group();item(a,'loop',0xff305f,0,.09,0,3.8,2,3.8,true);
+  for(let i=0;i<6;i++)item(a,'gem',0xff9668,1.8*Math.cos(i*1.047),.23,1.8*Math.sin(i*1.047),.22,.46,.22,true);
+  const flame=item(a,'gem',0xff3070,0,.65,0,.51,1.47,.51,true);
+  return {a,flame}
+ });
+ function draw(s,t){
+  seals.forEach(({a,flame},i)=>{
+   const q=s.seals?.[i];a.visible=!!q&&!q.spent;if(!q)return;
+   a.position.set(q.x,0,q.z);a.rotation.y=4*t;flame.scale.y=q.age<1.04?.3:3.8;
+   a.scale.setScalar(.9+.1*Math.sin(t*11))
+  });
+  const pos=s.p||home;witch.position.set(pos.x,0,pos.z);
+  cloak.position.y=.26+.08*Math.sin(t*5);cloak.rotation.y=Math.atan2(s.dx||0,s.dz||1);
+  cloak.rotation.z=s.walk?.09*Math.sin(t*16):0;cloak.visible=!s.inv||Math.sin(t*24)<.65;
+  tail.rotation.x=.23+.19*Math.sin(t*6);
+  robe.material=tail.material=material([red,0x3658db,0x418d82][s.role||0],false);
+  sparks.forEach((v,i)=>{v.visible=i<(s.carry?.length||0);v.position.set(Math.cos(t*3+2.09*i)*.88,1.5,Math.sin(t*3+2.09*i)*.88)});
+  ghosts.forEach((v,i)=>{const e=s.spirits?.[i];v.visible=!!e;if(!e)return;v.position.set(e.x,.12+Math.sin(4*t+i)*.14,e.z);v.scale.y=e.stun?.47:1});
+  altars.forEach((v,i)=>{v.aura.visible=!s.carry?.includes(i);v.light.intensity=v.aura.visible?16+Math.sin(t*7+i)*2:0;v.gem.position.y=1.39+.15*Math.sin(t*3+i);v.gem.rotation.y=t*2});
+  rings.forEach((v,i)=>{const r=s.rings?.[i];v.visible=!!r;if(!r)return;v.position.set(r.x,.55,r.z);v.scale.setScalar(r.r*2*Math.sin(r.t*2.72))});
+  well.scale.setScalar(1+.08*Math.sin(t*4));light.color.set(s.t>=240?0xff9164:cfg.tints[s.realm||0]);
+  renderer.render(world,camera)
+ }
+ return {canvas,draw,dispose(){world.traverse(o=>{if(o.isInstancedMesh)o.dispose()});for(const a of Object.values(geo))a.dispose();for(const m of materials.values())m.dispose();renderer.dispose();canvas.remove()}}
+}
+
+function mountMarch(T,root,cfg,notify,cabinet=false){
+ const {s,labels,key,roles,tick,branches}=pilgrimage(cfg),stage=garden(T,root,cfg);
+ const bag=new AbortController(),held=new Set(),opt={signal:bag.signal};
+ const hud=document.createElement('div');
+ hud.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 clamp(12px,1.5vw,20px) system-ui;color:#ffdfbf';
+ if(!cabinet)root.append(hud);
+ let last=performance.now(),raf,signature='',audio,t=0,drag;
+ const detail=()=>{
+  switch(s.mode){
+   case 'title':return 'Steal fire from three crypts. Return to the blue well. More flames draw faster pursuit. Step through red seals.';
+   case 'role':return ['Heal with every offering','Recover Raven Step faster','Banish nearby ghosts on every step'][s.choice];
+   case 'rites':return s.choice?['Widen the circle that stuns hunters','Banish every hunter inside the ring'][s.ranks[1]]:['Travel further and recharge faster','Master the longest and fastest step'][s.ranks[0]];
+   case 'pause':return roles[s.role]+' · '+s.score+' points';
+   case 'options':return 'Ritual bells and pursuit warnings';
+   case 'result':return s.score+' points · '+s.visits+' offerings · '+roles[s.role]+' · '+s.ranks.map((v,i)=>v?branches[i][v-1]:'').filter(Boolean).join(' + ');
+  }
+ };
+ function cue(event){
+  if(!s.chimes||!window.AudioContext)return;
+  audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const notes={warn:[165,146],bank:[392,587,784],steal:[659,988],hit:[146,98],step:[294],rite:[330,440,554],start:[220,330,440],end:[523,392,330,262],banish:[880]};
+  for(const [i,hz] of (notes[event.kind]||[]).entries()){
+   const o=audio.createOscillator(),v=audio.createGain(),at=audio.currentTime+i*.095;
+   o.type=event.kind==='hit'?'triangle':'sine';o.frequency.setValueAtTime(hz,at);
+   v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(.054,at+.012);v.gain.exponentialRampToValueAtTime(.0001,at+.56);
+   o.connect(v);v.connect(audio.destination);o.start(at);o.stop(at+.6)
+  }
+ }
+ function input(action){key(action);if(s.mode!=='run')held.clear();paint()}
+ const time=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+ function paint(){
+  for(const event of s.events.splice(0))cue(event);
+  const plays=s.mode==='run',rest=Math.ceil(120-(s.pause||0)),left=Math.ceil(300-(s.t||0));
+  const heading={title:'Blood Maiden',role:'Choose your path',rites:'Choose a rite',pause:'Intermission',options:'Settings',result:s.score>=cfg.target?'Crown of embers':'Dawn at the well'}[s.mode];
+  const isBreak=s.mode==='pause'||s.mode==='rites'||s.mode==='options'&&s.prior==='pause';
+  const line=isBreak?'Pause '+time(rest)+(rest<=10?' • resuming soon':''):(s.score||0)+' / '+cfg.target+'   •   '+time(left)+'   •   '+('♥'.repeat(s.hp||4));
+  const hint=plays?(s.t>=240?'DOUBLE  ·  ':'')+(s.seals.some(a=>a.age<1.04)?'Evade red seals • use Raven Step':s.hint?s.tip:cfg.realms[s.realm]+'   •   '+s.carry.length+' flames')+'   /   '+(s.charge?'Step '+s.charge.toFixed(1):'Step ready'):'';
+  const menu=plays?null:{title:heading,detail:detail(),labels:labels(),choice:s.choice};
+  const sig=JSON.stringify([menu,line,hint]);if(signature===sig)return;signature=sig;
+  notify(line,hint,menu);
+  if(cabinet)return;
+  const bar=(text,top)=>{const b=document.createElement('div');b.textContent=text;b.style.cssText='position:absolute;'+top+':2%;max-width:92%;text-align:center;background:#100a19ea;border:1px solid #83624c;padding:.45em 1em;letter-spacing:.05em';hud.append(b)};
+  hud.replaceChildren();bar(line,'top');
+  if(plays){bar(hint,'bottom');return}
+  const panel=document.createElement('section');
+  panel.style.cssText='background:linear-gradient(#291420fa,#100b17fa);border:1px solid #b88c60;box-shadow:0 0 0 5px #170d17,0 20px 100px #09050deb;padding:2.8vh 4vw;text-align:center;width:min(420px,75%);pointer-events:auto;max-height:74%;overflow:auto';
+  const tag=document.createElement('small');tag.textContent='✦   THE RAVEN WELL   ✦';tag.style.cssText='letter-spacing:.24em;color:#e5a665;font-size:.67em';
+  const h=document.createElement('h1');h.textContent=heading;h.style.cssText='font:normal clamp(24px,4.2vw,54px) Georgia;color:#ffe4c3;margin:1vh 0';
+  const sub=document.createElement('p');sub.textContent=menu.detail;sub.style.cssText='font:normal 0.91em/1.45 Georgia;color:#dbc2bd;min-height:2.7em;margin:1vh auto 2.4vh';
+  panel.append(tag,h,sub);
+  menu.labels.forEach((name,i)=>{
+   const b=document.createElement('button');b.textContent=name;b.style.cssText='cursor:pointer;width:100%;padding:1.1vh;margin:.42vh auto;display:block;font:600 1em Georgia;letter-spacing:.05em;color:#fff2dc;border:1px solid '+(s.choice===i?'#f7bf80;background:#942a43':'#654652;background:#251421');
+   b.onclick=()=>{s.choice=i;input('act')};panel.append(b)
+  });
+  hud.append(panel);bar('Arrows to move  ·  Space to step or choose  ·  P to pause','bottom')
+ }
+ const directions={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+ window.addEventListener('keydown',e=>{
+  const k=e.code;if(!directions[k]&&!['Space','Enter','KeyP','KeyR'].includes(k))return;
+  e.preventDefault();if(e.repeat)return;
+  if(directions[k]){if(s.mode==='run')held.add(k);else input(directions[k].reduce((a,b)=>a+b)>0?'next':'prev')}
+  else if(k==='KeyP'||cabinet&&k==='KeyR')input('pause');
+  else if(k==='KeyR')restart();else input('act')
+ },opt);
+ window.addEventListener('keyup',e=>held.delete(e.code),opt);
+ window.addEventListener('blur',()=>{held.clear();drag=null;if(s.mode==='run')input('pause')},opt);
+ stage.canvas.onpointerdown=e=>{
+  if(s.mode!=='run')return;
+  const rect=stage.canvas.getBoundingClientRect();
+  if(e.clientX>rect.left+.67*rect.width){input(e.clientY<rect.top+rect.height*.18?'pause':'act');return}
+  stage.canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,z:e.clientY,u:0,v:0}
+ };
+ stage.canvas.onpointermove=e=>{if(drag?.id===e.pointerId){drag.u=e.clientX-drag.x;drag.v=e.clientY-drag.z}};
+ stage.canvas.onpointercancel=stage.canvas.onpointerup=e=>{if(e.pointerId===drag?.id)drag=null};
+ function restart(){if(s.role==null)return;s.mode='role';s.choice=s.role;held.clear();drag=null;input('act')}
+ function frame(now){
+  let x=0,z=0;
+  for(const code of held){x+=directions[code][0];z+=directions[code][1]}
+  if(drag&&Math.hypot(drag.u,drag.v)>8){x=drag.u;z=drag.v}
+  const delta=Math.max(0,(now-last)/1000);last=now;
+  tick(delta,x,z);if(s.mode!=='run')held.clear();if(s.mode==='run')t+=delta;
+  paint();stage.draw(s,t);raf=requestAnimationFrame(frame)
+ }
+ frame(last);
+ return {restart,dispose(){bag.abort();cancelAnimationFrame(raf);audio?.close();stage.dispose();hud.remove()}}
+}
+
 window.startScene=async function(data,runtimeURL){
  const scene=JSON.parse(data);
  const runtime=await import(runtimeURL);
  const root=document.querySelector('main');
  let current;
+ if(isRavenWell(scene)){
+   const T=await import('three');
+   current=mountMarch(T,root,scene.arcadeSession,(line,hint,menu)=>{
+     window.gameLabel=line;window.cueHint=hint;
+     window.cueMenu=menu?{...menu,heading:menu.title}:null;
+   },true);
+   document.getElementById('restart').onclick=current.restart;
+   window.addEventListener('pagehide',()=>current.dispose(),{once:true});
+   return;
+ }
  if((scene.world?.id==='scene-change' && scene.arcadeSession?.format==='cue-relay/1') || (scene.world?.id==='shift-dock' && scene.arcadeSession?.format==='dock-freight/1') || (scene.world?.id==='skip-current' && scene.arcadeSession?.format==='storm-song/1')){
    current=mountRelay(root,scene,runtime.mountGame,(line,hint,menu)=>{
      window.gameLabel=line;window.cueHint=hint;window.cueMenu=menu;
@@ -333,7 +725,7 @@ export function paintScene(ctx,width,height,win,game){
   ctx.fillStyle='#fcf4cf';ctx.font='bold 21px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(game.title,24,20,470);ctx.textAlign='right';ctx.fillText(win.gameLabel||'',935,20,410);
   ctx.textAlign='center';ctx.fillStyle='white';
-  ctx.fillText(win.cueMenu?'Stick to choose · A select':win.cueHint?win.cueHint+(game.id==='NXA-000025'?'   /   A jump · B pause':'   /   A pause · B restart'):sceneHint(game),480,497,906);
+  ctx.fillText(win.cueMenu?'Stick to choose · A select':win.cueHint?win.cueHint+(game.id==='NXA-000001'?'   /   A step · B pause':game.id==='NXA-000025'?'   /   A jump · B pause':'   /   A pause · B restart'):sceneHint(game),480,497,906);
   if(win.cueMenu){
     const m=win.cueMenu;
     ctx.fillStyle='#07142ded';ctx.fillRect(64,80,832,380);
