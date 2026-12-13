@@ -59,7 +59,7 @@ function outerRadius(items){
  return r;
 }
 const $=s=>document.querySelector(s),canvas=$('#world'),status=$('#status'),hint=$('#hint'),loading=$('#loading'),engageButton=$('#engage'),directory=$('#directory'),directoryButton=$('#directory-button'),gameUI=$('#gameui'),xrButton=$('#xr');
-const keys=new Set(),accepted=new Set(['KeyW','KeyA','KeyS','KeyD','Enter','NumpadEnter','ShiftRight','Escape']);
+const keys=new Set(),accepted=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','Enter','NumpadEnter','ShiftRight','Escape']);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const vec=a=>new THREE.Vector3(...a);
 let roomFinish=null,runtime=null,renderer=null,scene=null,rig=null,camera=null,host=null,models=new Map(),obstacles=[],cabinets=[],spawnPosition=null,session=null,selected=null,active=null,awaiting=null,beganLoad=0,launchError='',lastFrame=0,lastPaint=0,yaw=0,pitch=-.06,zoom=1.0,drag=null,error='',ready=false,lastXRRelease=false,frameCount=0,renderStats={},geometryStats={},touchPointer=null;

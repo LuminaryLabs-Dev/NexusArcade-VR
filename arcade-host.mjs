@@ -1,12 +1,12 @@
 import {nativePage,paintScene,sceneHint,aim} from './native-session.mjs';
 import {openLibrary} from './live-library.mjs';
-import {yardKeys, yardMenu, paintYard} from './switchyard-controls.mjs';
+import {yardKeys, yardMenu, playYard, paintYard} from './switchyard-controls.mjs';
 import {consoleHit,createCabinetConsole} from './cabinet-console.mjs';
 const neutral=()=>({x:0,y:0,a:false,b:false,library:false});
-const accepted=new Set(['KeyW','KeyA','KeyS','KeyD','Enter','NumpadEnter','ShiftRight','Escape','KeyL']);
+const accepted=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','Enter','NumpadEnter','ShiftRight','Escape','KeyL']);
 const keyName=code=>code.startsWith('Digit')?code.slice(5):({Space:' ',Enter:'Enter',ShiftRight:'Shift',ShiftLeft:'Shift',Escape:'Escape',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'}[code]??code.replace(/^Key/,'').toLowerCase());
 const profiles={
-  'NXA-000017':{note:'Stick: switches and turbo · A/B: signals · Game UI: full controls'},
+  'NXA-000017':{note:'Stick: switches and turbo · A/B: signals · E: brake'},
   'NXA-000003':{a:'Space',b:'Enter',note:'A: dash / select · B: enter / retry'},
   'NXA-000004':{a:'Space',b:'ShiftRight',note:'A: fire · B: overdrive · original UI for aiming/start'},
   'NXA-000006':{a:'Space',b:'Enter',note:'A: punch · B: enter'},
@@ -27,7 +27,7 @@ export function mappedKeys(input,id){
  if(input.a)out.add(p.a);if(input.b)out.add(p.b);
  return out;
 }
-export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
+export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
  let live, pending, waitForRelease = false;
  const storageKey='nexus-arcade-vr:last-game:v1';let games=[],selected=0,mode='loading',active=null,frame=null,previous=neutral(),held=new Set(),ui=false,error='',generation=0,video=null,stream=null,sourceCanvas=null;
  const consoleView=onBack?createCabinetConsole({artFor}):null;
@@ -117,12 +117,17 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
    if(rising('a'))launch(games[selected].id);
   }else if(mode==='playing'){
    if (waitForRelease) {
-     waitForRelease = input.a || input.b;
+     waitForRelease = input.a || input.b || (active.id==='NXA-000017' && input.yButton);
      previous = {...input};
      return;
    }
-   if(active.id==='NXA-000017' && yardMenu(frame.contentWindow, rising('a'))) {
-     waitForRelease = input.a || input.b;
+   if(active.id==='NXA-000017'){
+     const win=frame.contentWindow;
+     if(yardMenu(win,rising('a'),rising('b'))){
+       waitForRelease=input.a || input.b || input.yButton;
+     }else if(['PLAYING','TUTORIAL'].includes(win.switchyard?.sim.state)){
+       playYard(win,input,previous);
+     }
      previous={...input};
      return;
    }
@@ -147,7 +152,7 @@ export function createArcadeHost({canvas,screen,status,libraryButton,uiButton,on
    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
    screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
    if(active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
-   if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow);
+   if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow,brakeLabel);
    return true;
   }catch{return false}
  }

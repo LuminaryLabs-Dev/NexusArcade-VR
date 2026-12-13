@@ -7,24 +7,46 @@ const menus = {
   PAUSED: ['btn-resume', 'Resume']
 };
 
-export function yardMenu(win, confirm) {
+function canPlayEndless(win) {
+  const button = win.document.getElementById('btn-play-endless');
+  return button && !button.disabled && win.switchyard.storage?.memoryData.endlessUnlocked;
+}
+
+export function yardMenu(win, confirm, alternate = false) {
   const menu = menus[win.switchyard?.sim.state];
   if (!menu) return false;
   if (confirm) win.document.getElementById(menu[0])?.click();
+  else if (alternate && win.switchyard.sim.state === 'TITLE' && canPlayEndless(win)) {
+    win.document.getElementById('btn-play-endless').click();
+  }
   return true;
 }
 
-export function yardKeys({ x, y, a, b }) {
+export function yardKeys({ x, y, a, b, yButton }) {
   const keys = new Set();
   if (Math.abs(x) > Math.abs(y)) {
     if (Math.abs(x) > .3) keys.add(x < 0 ? 'KeyA' : 'KeyC');
   } else if (Math.abs(y) > .3) keys.add(y < 0 ? 'KeyB' : 'KeyW');
   if (a) keys.add('Digit1');
   if (b) keys.add('Digit2');
+  if (yButton) keys.add('KeyE');
   return keys;
 }
 
-export function paintYard(ctx, width, height, win) {
+// Use the game's own action buttons so each press follows its normal UI and audio path.
+const buttons = {
+  KeyA: 'sw-a', KeyB: 'sw-b', KeyC: 'sw-c', KeyW: 'turbo-whistle',
+  Digit1: 'sig-n', Digit2: 'sig-s', KeyE: 'emergency-brake'
+};
+
+export function playYard(win, input, previous) {
+  const held = yardKeys(previous);
+  for (const action of yardKeys(input)) {
+    if (!held.has(action)) win.document.getElementById('btn-' + buttons[action])?.click();
+  }
+}
+
+export function paintYard(ctx, width, height, win, brakeLabel = 'Y / E') {
   const sim = win.switchyard?.sim;
   if (!sim) return;
   const menu = menus[sim.state];
@@ -39,7 +61,12 @@ export function paintYard(ctx, width, height, win) {
   ctx.font = 'bold 21px system-ui';
   const goal = win.document.getElementById('express-contract')?.textContent || '';
   ctx.fillText(`Wave ${sim.currentWave}   ·   ${sim.lives} lives   ·   ${sim.score} pts     ${goal}`, 480, 42, 920);
-  ctx.fillText('Left A   Up B   Right C   Down Turbo      •      A / Enter: North      B / Shift: South', 510, 517, 836);
+  const braking = sim.trains?.some(t => !t.isRemoved && t.isBraking);
+  const help = sim.state === 'TITLE' && canPlayEndless(win)
+    ? 'B / Right Shift  ·  Play Endless Yard'
+    : '← A   ↑ B   → C   ↓ Turbo     A / Enter: North    B / Shift: South    ' + brakeLabel + ': Brake';
+  ctx.fillStyle = braking ? '#ffc258' : '#e2f2ff';
+  ctx.fillText(braking ? 'BRAKING   ·   ' + brakeLabel + ' to release' : help, 480, 517, 918);
   if (menu) {
     ctx.fillStyle = '#071424ed';
     ctx.fillRect(230, 204, 500, 132);
