@@ -55,9 +55,72 @@ function frameHistory() {
   };
 }
 
-// Clock, input lifecycle and round presentation for the opt-in cue-relay/1 and dock-freight/1 scenes.
+// A crossing writes two notes. Only the first contact in each gap counts.
+function stormSong(config){
+ let notes,streak=0,falls,shields=0,gain=0,parameter,echo,feedback='',sustain=0;
+ const {phrases,lanes}=config;
+ const names=lanes.map(l=>l[0]),colors=['#ff6198','#ffd172','#56c9ff'];
+ const strip=document.createElement('div');
+ strip.style.cssText='position:absolute;top:1.5%;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:8px;pointer-events:none;background:#0c112de3;border:1px solid #65809b;padding:.34rem .9rem;border-radius:7px;white-space:nowrap;font:700 clamp(11px,2.25vmin,19px) system-ui';
+ const parts=Array.from({length:3},()=>strip.appendChild(document.createElement('span')));
+ function paint(){
+  for(let i=0;i<2;i++){
+   const hide=echo&&notes[0]!=null&&i===1&&notes[1]==null;
+   const hit=notes[i]==null?'':notes[i]===parameter[i]?'✓ ':'× ';
+   parts[i].textContent=hit+(hide?'Recall':names[parameter[i]])+(i?'':'  ›');
+   parts[i].style.color=hide?'#fff':colors[parameter[i]];
+  }
+  parts[2].textContent='  ×'+(1+streak);parts[2].style.color='#9bffe4';
+ }
+ return {
+  strip,
+  reset(){streak=shields=gain=0;feedback='';sustain=0},
+  build:()=>['Silk','Guard','Aegis'][shields]+' + '+['Bell','Chorus','Overtone'][gain],
+  begin(act){
+   const index=act%phrases.length;
+   parameter=phrases[(index+Math.floor(act/phrases.length)*3)%phrases.length];
+   notes=[null,null];falls=0;echo=(act+1)%config.memoryEvery===0;paint();
+  },
+  observe(state,playNote){
+   if(state.respawns>falls){
+    falls=state.respawns;
+    if(falls>shields)streak=0;
+    feedback=falls>shields?'Splash • chain broken':'Guard saved the chain';
+    playNote(155);sustain=performance.now()+950;paint();
+   }
+   for(let i=0;i<2;i++){
+    if(notes[i]!=null)continue;
+    const k=lanes.findIndex(l=>state.collected.includes(l[i+1]));
+    if(k<0)continue;
+    notes[i]=k;
+    playNote([392,493.88,587.33][k]);
+    paint();
+   }
+  },
+  hint(){
+   const lead=performance.now()<sustain?feedback:echo?'Echo • memorize both':'Play';
+   return lead+'  '+names[parameter[0]]+' › '+(echo&&notes[0]!=null&&notes[1]==null?'?':names[parameter[1]])+'  ×'+(1+streak);
+  },
+  award(multiplier){
+   const matches=notes.filter((v,i)=>v===parameter[i]).length;
+   const perfect=matches===2&&falls<=shields;
+   const value=2+matches*2+(perfect?(1+streak)*(2+gain)+(echo?5:0):0);
+   streak=perfect?Math.min(3,streak+1):0;
+   feedback=(perfect?'Harmony':matches?'Partial':'Crossed')+'  +'+value*multiplier;
+   sustain=performance.now()+800;
+   return value;
+  },
+  choose(show,done){
+   show('crew','Tune the bells','Guard protects your chain from one more fall per trip. Chorus boosts perfect chords.',
+    [[shields?'Aegis':'Guard',()=>{shields++;done()}],[gain?'Overtone':'Chorus',()=>{gain++;done()}]]);
+  }
+ };
+}
+
+// Timed sessions on the pinned native scene player.
 function mountRelay(root,scene,mount,report,cabinet=false){
  const config=scene.arcadeSession,lanes=config.lanes;
+ const song=config.format==='storm-song/1'?stormSong(config):null;
  const dock=config.format==='dock-freight/1';
  let drops=0,jetty='';
  const menu=document.createElement('section'),bar=document.createElement('button');
@@ -69,7 +132,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  let mode,player,active,lease,started,last,act,total,score,fly,spot,choice,items,heading,detail,generation=0,frame,closed=false;
  let audio,sound=true,lastBeat,route,tip='',until=0;
  const clock=n=>[Math.floor(Math.ceil(n)/60),Math.ceil(n)%60].map(x=>String(x).padStart(2,'0')).join(':');
- const build=()=>dock?['Deckhand','Pilot','Captain'][fly]+' + '+['Standard','Broker','Exporter'][spot]:['Apprentice','Fly crew','Head rigger'][fly]+' + '+['Hand','Spot crew','Light master'][spot];
+ const build=()=>song?song.build():dock?['Deckhand','Pilot','Captain'][fly]+' + '+['Standard','Broker','Exporter'][spot]:['Apprentice','Fly crew','Head rigger'][fly]+' + '+['Hand','Spot crew','Light master'][spot];
  function chime(hz){
   if(!sound||!window.AudioContext)return;
   try{
@@ -88,7 +151,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
   active=Math.max(0,active-dt);
   if(active<=.000001||now-started>=420000){
    active=0;if(mode==='run')player.game.pause();
-   show('end',dock?(total>=config.target?'Harbor master':'Shift ended'):total>=config.target?'Standing ovation':'Curtain call',total+' points • '+act+(dock?' loads • ':' acts • ')+build(),[['Restart',start],['Exit to title',title]]);
+   show('end',song?(total>=config.target?'Storm virtuoso':'Dawn chorus'):dock?(total>=config.target?'Harbor master':'Shift ended'):total>=config.target?'Standing ovation':'Curtain call',total+' points • '+act+(song?' crossings • ':dock?' loads • ':' acts • ')+build(),[['Restart',start],['Exit to title',title]]);
   }
  }
  function draw(){
@@ -100,7 +163,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
   if(mode==='run'&&active<=60&&lastBeat!==Math.ceil(active)){
    lastBeat=Math.ceil(active);if(lastBeat%3===0)chime(392);
   }
-  const hint=performance.now()<until?tip:(active<=60?'DOUBLE  ·  ':'')+(dock?lanes[act%3][0]+' +9 · '+jetty:'Call '+lanes[act%3][0]+' +5');
+  const hint=song?(active<=60?'DOUBLE · ':'')+song.hint():performance.now()<until?tip:(active<=60?'DOUBLE  ·  ':'')+(dock?lanes[act%3][0]+' +9 · '+jetty:'Call '+lanes[act%3][0]+' +5');
   report(line,mode==='run'?hint:'',mode==='run'?null:{heading,detail,choice,labels:items.map(x=>x[0])});
   frame=requestAnimationFrame(draw);
  }
@@ -137,10 +200,12 @@ function mountRelay(root,scene,mount,report,cabinet=false){
    }
    if(!dock&&v.player)b[id].speed=v.speed*(1+.075*fly);
   }
+  song?.begin(act);
   const trim=frameHistory();
   player=mount(root,{...scene,bindings:b},state=>{
    if(closed||pass!==generation||mode!=='run')return;
    trim(player?.game);
+   if(song)song.observe(state,chime);
    if(dock){
     const boats=Object.keys(b).filter(id=>b[id].movingPlatform);
     const dest=score>=4?boats.find(id=>b[id].travel[2]):boats.find(id=>b[id].travel[0]);
@@ -152,7 +217,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
     }
    }
    if(state.score>score){
-    score=state.score;chime(440+score*55);
+    score=state.score;if(!song)chime(440+score*55);
     for(const [label,...ids] of lanes)if(ids.some(x=>state.collected.includes(x)))route.add(label);
    }
    if(state.status==='won'){
@@ -162,10 +227,12 @@ function mountRelay(root,scene,mount,report,cabinet=false){
      tick();if(mode==='end')return;
      const contract=lanes[act%3];
      const called=dock?(act%3===0?score===8:contract.slice(1).every(id=>state.collected.includes(id))):route.has(contract[0]);
-     const reward=dock?(6+(score-8)*(2+spot*2)+(called?9:0)+(drops?0:4))*(active<=60?2:1):(score*2+(called?5:0)+(score>4?3+spot*2:0))*(active<=60?2:1);
+     const reward=song?song.award(active<=60?2:1)*(active<=60?2:1):dock?(6+(score-8)*(2+spot*2)+(called?9:0)+(drops?0:4))*(active<=60?2:1):(score*2+(called?5:0)+(score>4?3+spot*2:0))*(active<=60?2:1);
      total+=reward;act++;tip=(dock?'Load ':'Act ')+act+'  +'+reward+(called?(dock?' • contract':' • on cue'):'');until=performance.now()+1800;chime(1046);
      const proceed=()=>{mountAct();play()};
-     if(act===1||act===3){
+     if(song){
+      if(act===2||act===6)song.choose(show,proceed);else proceed();
+     }else if(act===1||act===3){
       if(dock)show('crew','Choose your crew','Pilot extends boarding time. Broker adds two points per red crate. Clock runs.',
        [[fly?'Captain':'Pilot',()=>{fly++;proceed()}],[spot?'Exporter':'Broker',()=>{spot++;proceed()}]]);
       else show('crew','Cast your crew','Fly → Rigger: faster cart, longer holds. Spot → Master: slower lights, extra bonus. Clock runs.',
@@ -179,9 +246,10 @@ function mountRelay(root,scene,mount,report,cabinet=false){
    controls.style.cssText='position:absolute;bottom:5%;left:3%;display:flex;gap:4px;touch-action:none';
    for(const b of controls.querySelectorAll('button'))b.style.cssText='min-width:44px;min-height:44px;background:#12213eee;border:1px solid #93c8d5;border-radius:8px;color:white;font-size:18px';
   }
+  if(song&&!cabinet)root.append(song.strip);
   root.append(bar,menu);
  }
- function reset(){total=act=fly=spot=score=0;lease=120;active=300;until=lastBeat=0}
+ function reset(){song?.reset();total=act=fly=spot=score=0;lease=120;active=300;until=lastBeat=0}
  function start(){
   reset();mode='starting';mountAct();last=started=performance.now();chime(523);play();
  }
@@ -191,7 +259,8 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  }
  function title(){
   reset();mode='title';mountAct();player.game.pause();
-  if(dock)show('title','Shift Dock','Take both gold seals north. Ride ferries or walk. Express skips red freight. East needs both pier crates. Target '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
+  if(song)show('title','Skip Current','Jump from each striped edge. Match Rose (left), Sun (center) or Rain (right), then land on gold. Echo hides note two. Target '+config.target+'.',[['Play',start],['Settings',settings]]);
+  else if(dock)show('title','Shift Dock','Take both gold seals north. Ride ferries or walk. Express skips red freight. East needs both pier crates. Target '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
   else show('title','Scene Change','Take 4 cues to gold. Left weave • center curtains • right moving lights. Reach '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
  }
  function pauseMenu(){show('paused','Intermission',build()+' • '+total+' points',[['Resume',resume],['Settings',settings],['Restart',start],['Exit to title',title]])}
@@ -206,6 +275,12 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  function key(e){
   if(closed)return;
   const k=e.code;
+  if(song&&mode==='run'&&k==='Space')return;
+  if(song&&(k==='KeyP'||(cabinet&&k==='KeyR'))){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat){if(mode==='run')pause();else if(mode==='paused')resume()}
+   return;
+  }
   if(k==='KeyR')return;
   if(mode==='run'&&!['Space','Enter','Escape'].includes(k))return;
   if(!['Space','Enter','Escape','KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return;
@@ -228,7 +303,7 @@ window.startScene=async function(data,runtimeURL){
  const runtime=await import(runtimeURL);
  const root=document.querySelector('main');
  let current;
- if((scene.world?.id==='scene-change' && scene.arcadeSession?.format==='cue-relay/1') || (scene.world?.id==='shift-dock' && scene.arcadeSession?.format==='dock-freight/1')){
+ if((scene.world?.id==='scene-change' && scene.arcadeSession?.format==='cue-relay/1') || (scene.world?.id==='shift-dock' && scene.arcadeSession?.format==='dock-freight/1') || (scene.world?.id==='skip-current' && scene.arcadeSession?.format==='storm-song/1')){
    current=mountRelay(root,scene,runtime.mountGame,(line,hint,menu)=>{
      window.gameLabel=line;window.cueHint=hint;window.cueMenu=menu;
    },true);
@@ -258,7 +333,7 @@ export function paintScene(ctx,width,height,win,game){
   ctx.fillStyle='#fcf4cf';ctx.font='bold 21px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(game.title,24,20,470);ctx.textAlign='right';ctx.fillText(win.gameLabel||'',935,20,410);
   ctx.textAlign='center';ctx.fillStyle='white';
-  ctx.fillText(win.cueMenu?'Stick to choose · A select':win.cueHint?win.cueHint+'   /   A pause · B restart':sceneHint(game),480,497,906);
+  ctx.fillText(win.cueMenu?'Stick to choose · A select':win.cueHint?win.cueHint+(game.id==='NXA-000025'?'   /   A jump · B pause':'   /   A pause · B restart'):sceneHint(game),480,497,906);
   if(win.cueMenu){
     const m=win.cueMenu;
     ctx.fillStyle='#07142ded';ctx.fillRect(64,80,832,380);
@@ -283,6 +358,7 @@ export function paintScene(ctx,width,height,win,game){
 }
 
 export function sceneHint(game){
+  if(game.id==='NXA-000025'&&game.version==='0.3.0')return 'A jump or select · B pause';
   if(game.id==='NXA-000026')return 'Aim with stick · A claim · B restart';
   return 'Stick to move'+(game.controls?.some(c=>c.includes('Jump'))?' · A jump':'')+' · B restart';
 }
