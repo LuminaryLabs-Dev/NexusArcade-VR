@@ -1,4 +1,4 @@
-import {preparePackage} from './package-player-c88ea08e37fa.mjs';
+import {preparePackage} from './package-player-ca0a5c2af82c.mjs';
 import {readScene} from './native-session.mjs';
 const packageURL = 'https://cdn.jsdelivr.net/gh/LuminaryLabs-Dev/NexusArcade@c7d1ac67063c9950d59a09c51d1cb068c1028652/dist/browser/nexus-arcade.mjs';
 const pointer = 'https://raw.githubusercontent.com/LuminaryLabs-Dev/NexusArcade-Games/main/registry/latest.json';
