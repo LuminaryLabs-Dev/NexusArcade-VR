@@ -64,3 +64,5 @@ test('E2 outer terrain expands and grades the basin without changing the city gr
  for(const z of [-690,-550,-400,0,400,550,690])assert(terrainToneE(600,z).every(v=>v>=0&&v<=1));
  assert(!close(terrainHeightE(650,0,groundY),groundY(0)));
 });
+
+test('E2 sky uses non-reserved GLSL identifiers',()=>{const s=readFileSync(new URL('../Providers/Browser/m05-atmosphere-render.mjs',import.meta.url),'utf8');assert(!/\bfloat\s+patch\b/.test(s));assert(s.includes('float cloudCoverage='));});

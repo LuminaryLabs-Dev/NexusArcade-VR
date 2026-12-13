@@ -67,10 +67,10 @@ export function createAnalyticSkyE(u,textures=null,refined=true){
    float cycle=t*6.2831853/720.;vec2 drift=vec2(sin(cycle),cos(cycle)-1.)*.42;
    vec2 q=p.xz/max(.12,p.y)*1.40+drift;
    float n=.68*skyNoise(q)+.32*skyNoise(q*2.35+vec2(13.4,5.8));
-   float patch=smoothstep(.55,.77,n)*smoothstep(.04,.17,p.y)*(1.-smoothstep(.76,1.,p.y));
+   float cloudCoverage=smoothstep(.55,.77,n)*smoothstep(.04,.17,p.y)*(1.-smoothstep(.76,1.,p.y));
    float edge=smoothstep(.58,.84,n);
    vec3 cloud=mix(uAirCloudShadow,uAirCloudLight,.58+.42*edge);
-   color=mix(color,cloud,patch*.82*smoothstep(.035,.22,uAirDay));
+   color=mix(color,cloud,cloudCoverage*.82*smoothstep(.035,.22,uAirDay));
   }
   #elif defined(E_SKY_CUBES)
   float a=t*.00055;vec3 drift=vec3(cos(a)*p.x-sin(a)*p.z,p.y,sin(a)*p.x+cos(a)*p.z);

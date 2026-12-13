@@ -82,7 +82,7 @@
     {
       "id": "M05-05E",
       "title": "Atmosphere and environmental lighting",
-      "status": "refined-candidate",
+      "status": "refined-candidate-requalifying",
       "validation": "Validation/M05-05E.md",
       "evidence": {
         "branch": "m05-05e-atmosphere-candidate",
@@ -91,7 +91,9 @@
         "isolatedWorkflowRun": 48961341523,
         "isolatedConclusion": "success",
         "parent": "28fcab85104b98397272bdbbc9218ae26c9c37f4",
-        "refinement": "E2 integrates the accepted D city; brighter morning arrival, lower solar arc, neutral haze, procedural high cloud layer, directional infill and extended graded terrain. Actual browser/visual acceptance pending."
+        "refinement": "E2 integrates the accepted D city; brighter morning arrival, lower solar arc, neutral haze, procedural high cloud layer, directional infill and extended graded terrain. Actual browser/visual acceptance pending.",
+        "failedWorkflowRun": 49038897085,
+        "correction": "Rename reserved GLSL patch variable; add source regression. Owner positive direction, browser gate required."
       }
     },
     {
