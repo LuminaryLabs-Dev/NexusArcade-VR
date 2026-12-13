@@ -176,5 +176,5 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
   screen.restore();
  }
  window.addEventListener('pagehide',unload);
- return {browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],canvasReady:!!sourceCanvas,error})};
+ return {playingTitle:()=>mode==='playing'&&sourceCanvas?active?.title??null:null,browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],canvasReady:!!sourceCanvas,error})};
 }

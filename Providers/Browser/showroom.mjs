@@ -14,6 +14,7 @@ import {Peer} from 'peerjs';
 import {connectShowroom} from '../../Kits/Multiplayer/showroom-bridge.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {createLiveMarquee} from './live-marquee.mjs';
 import {createArcadeHost} from '../../arcade-host.mjs';
 import {createShowroomRuntime} from './engine-runtime.mjs';
 import {validateBindings,showroomHash,showroomBytes,compressedHash,compressedBytes,isNearCabinet,keyboardActions,joystickActions,zeroActions} from '../../Project/Scenes/scene-contract.mjs';
@@ -74,6 +75,7 @@ soloButton.onclick=()=>{const old=multiplayer;multiplayer=null;void old?.close()
 const screenCanvas=document.createElement('canvas');screenCanvas.width=1920;screenCanvas.height=1080;
 const screen=screenCanvas.getContext('2d',{alpha:false});
 const liveTexture=new THREE.CanvasTexture(screenCanvas);liveTexture.colorSpace=THREE.SRGBColorSpace;liveTexture.flipY=false;liveTexture.generateMipmaps=false;liveTexture.minFilter=THREE.LinearFilter;liveTexture.magFilter=THREE.LinearFilter;
+const liveMarquee=createLiveMarquee(THREE);
 const liveMaterial=new THREE.MeshBasicMaterial({map:liveTexture,toneMapped:false});
 const forward=new THREE.Vector3(),right=new THREE.Vector3(),lookTarget=new THREE.Vector3();
 const ray=new THREE.Ray(),lodEye=new THREE.Vector3();let forcedLod=null;const xrPointers=new Set(),cabinetArt=new Map();
@@ -174,18 +176,19 @@ async function mountModel(gltf){
   const buttons={};for(const [label,id] of Object.entries({a:'M020_button_a.',b:'M021_button_b.',xButton:'M018_button_x.',yButton:'M019_button_y.'})){const group=prefix(gltf,cabinet,id),cap=group&&prefix(gltf,group,'button_'+(label.length===1?label:label[0])+'__01.');if(!cap)throw Error('Missing button '+label+' '+c.id);cap.traverse(o=>{if(o.isMesh)dynamic.add(o)});buttons[label]={cap,home:cap.position.clone()}}
   const marquee=prefix(gltf,cabinet,'MarqueeArtwork.');
   const art=marquee?.material?.map?.image??marquee?.material?.emissiveMap?.image;
+  if(marquee?.isMesh)dynamic.add(marquee);
   if(art)cabinetArt.set(c.id,art);
   markCabinetFineDetails(cabinet,o=>originalName(gltf,o),dynamic);
   lodBatches.push(mergeStatic(cabinet,dynamic,cabinet));
   cabinet.traverse(o=>{if(o.isMesh)dynamic.add(o)});
   const lod=createCabinetLods(cabinet,m04Mode?stability.cabinetLod:'dynamic');
-  models.set(c.id,{c,cabinet,display,lod,attract:display.material,tilt,buttons,bounds,center,front:vec(c.anchor).sub(vec(c.position)).setY(0).normalize()});
+  models.set(c.id,{c,cabinet,display,lod,marquee:marquee?.isMesh?marquee:null,attract:display.material,tilt,buttons,bounds,center,front:vec(c.anchor).sub(vec(c.position)).setY(0).normalize()});
  }
  for(const o of root.children){const name=originalName(gltf,o);if(/^(Stool_|Lounge bench|Lounge table|Planter|Reception|Queue barrier|Alcove_|Open entrance door)/.test(name))addObstacle(o,'obstacle-'+obstacles.length)}
  markStage('geometry-merge');geometryStats={...mergeStatic(root,dynamic),cabinetBatches:lodBatches.reduce((n,m)=>n+m.mergedDrawsSaved,0)};if(models.size!==cabinets.length)throw Error('Not all cabinet bindings resolved');
 }
 function animateModel(m,a=zeroActions()){if(!m)return;m.tilt.rotation.x=a.y*.20;m.tilt.rotation.z=-a.x*.20;for(const [k,v] of Object.entries(m.buttons)){v.cap.position.copy(v.home);if(a[k])v.cap.position.y-=.0045}}
-function cameraLookAt(point){const d=vec(point).sub(camera.getWorldPosition(new THREE.Vector3()));yaw=Math.atan2(-d.x,-d.z);pitch=Math.atan2(d.y,Math.hypot(d.x,d.z));camera.rotation.set(pitch,yaw,0,'YXZ')}
+function cameraLookAt(point,lift=0){const d=vec(point).sub(camera.getWorldPosition(new THREE.Vector3()));yaw=Math.atan2(-d.x,-d.z);pitch=Math.atan2(d.y,Math.hypot(d.x,d.z))+lift;camera.rotation.set(pitch,yaw,0,'YXZ')}
 function resetInput(){keys.clear();host?.release();animateModel(active);}
 function syncUI(){
  const m=active??selected,phase=runtime?.focus.snapshot().phase;
@@ -196,13 +199,13 @@ function syncUI(){
  else if(phase==='library'){hint.textContent='W/S browse · Enter play · Esc leave cabinet';status.textContent=launchError||'Choose a game on the cabinet screen'}
  else if(active)hint.textContent='WASD joystick · Enter A · Right Shift B · Esc back to library · Scroll zoom';
 }
-function resetAttract(){if(!active)return;active.display.material=active.attract;animateModel(active);active=null;awaiting=null;launchError=''}
+function resetAttract(){if(!active)return;if(!session)cameraLookAt(active.center.toArray());liveMarquee.restore();active.display.material=active.attract;animateModel(active);active=null;awaiting=null;launchError=''}
 function release(reason='manual'){xrPointers.clear();engageGeneration++;if(!runtime||!active){if(ready)syncUI();return;}if(multiplayer)void multiplayer.release().catch(()=>{});runtime.focus.release(reason);host.library();resetAttract();runtime.setEngaged(false);zoom=1;camera.fov=65;camera.updateProjectionMatrix();syncUI();canvas.focus({preventScroll:true})}
 function back(){
  xrPointers.clear();
  if(!active){if(engagePending)release('cancel');else if(!directory.hidden)directoryToggle();return;}
  if(!runtime.focus.backToLibrary()){release();return;}
- awaiting=null;launchError='';host.library();animateModel(active);syncUI();
+ awaiting=null;launchError='';liveMarquee.restore();host.library();animateModel(active);syncUI();
 }
 function play(gameId){
  if(!active||!gameId)return;
@@ -211,7 +214,7 @@ function play(gameId){
 }
 function choose(m){if(!m||active||!isNearCabinet(runtime.position(),m.c))return false;selected=m;syncUI();return true}
 function engage(m){if(!ready||active||engagePending||!m||occupied.has(m.c.id)||!['joined','solo'].includes(netState)||!isNearCabinet(runtime.position(),m.c)||!host.state().count)return false;if(!multiplayer)return engageLocal(m);engagePending=true;const ticket=++engageGeneration;syncUI();void multiplayer.acquire(m.c.id,runtime.position()).then(()=>{if(ticket!==engageGeneration||netState!=='joined'||!engageLocal(m))return multiplayer?.release()}).catch(e=>{status.textContent='Cabinet unavailable: '+e.message}).finally(()=>{engagePending=false;syncUI();});return true}
-function engageLocal(m){if(!ready||active||!m||!isNearCabinet(runtime.position(),m.c)||!host.state().count)return false;if(m04Mode)markStage('cabinet-engage',{cabinet:m.c.id,position:runtime.position()});selected=m;runtime.focus.engage(m.c.id,{selected:true,inRange:true,library:true});runtime.setEngaged(true);active=m;m.display.material=liveMaterial;host.library();if(!session){cameraLookAt(m.center.toArray());camera.fov=32;camera.updateProjectionMatrix()}syncUI();canvas.focus({preventScroll:true});return true}
+function engageLocal(m){if(!ready||active||!m||!isNearCabinet(runtime.position(),m.c)||!host.state().count)return false;if(m04Mode)markStage('cabinet-engage',{cabinet:m.c.id,position:runtime.position()});selected=m;runtime.focus.engage(m.c.id,{selected:true,inRange:true,library:true});runtime.setEngaged(true);active=m;m.display.material=liveMaterial;host.library();if(!session){cameraLookAt(m.center.toArray(),.082);camera.fov=32;camera.updateProjectionMatrix()}syncUI();canvas.focus({preventScroll:true});return true}
 function selectRay(origin,direction){ray.set(origin,direction);let best=null,dist=Infinity;for(const m of models.values()){const hit=ray.intersectBox(m.bounds,new THREE.Vector3());if(!hit)continue;const d=hit.distanceTo(origin);if(d<dist){best=m;dist=d}}return best&&isNearCabinet(runtime.position(),best.c)&&dist<2.5?best:null}
 function clickCabinet(clientX,clientY){const bounds=canvas.getBoundingClientRect();const p=new THREE.Vector2((clientX-bounds.left)/bounds.width*2-1,1-(clientY-bounds.top)/bounds.height*2),r=new THREE.Raycaster();r.setFromCamera(p,camera);const m=selectRay(r.ray.origin,r.ray.direction);if(m&&choose(m))engage(m);}
 function approach(m){if(session||active)return;const p=vec(m.c.anchor).addScaledVector(m.front,.15);if(!onRoof(p.x,p.z)||!runtime.canStand(p.x,p.z,obstacles))return;const newPosition=runtime.setPosition(p.toArray());rig.position.fromArray(newPosition);cameraLookAt(m.center.toArray());choose(m);directory.hidden=true;directoryButton.setAttribute('aria-expanded','false');canvas.focus({preventScroll:true})}
@@ -223,7 +226,7 @@ function update(t){if(!runtime||!ready)return;const dt=lastFrame?Math.min(.05,Ma
  const a=host.isGameUI()?zeroActions():inputs();const routed=runtime.focus.route(a);
  if(active){if(routed.target==='cabinet'&&routed.cabinetId===active.c.id){host.tick({...routed.actions,library:false});animateModel(active,routed.actions)}else{if(routed.target==='library')play(host.browse(routed.actions));animateModel(active)}}
  else if(routed.target==='locomotion'&&dt>0){const view=session?renderer.xr.getCamera(camera):camera;view.getWorldDirection(forward);forward.setY(0);if(forward.lengthSq()<1e-8)forward.set(0,0,-1);forward.normalize();right.crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();const x=right.x*a.x-forward.x*a.y,z=right.z*a.x-forward.z*a.y;const pos=runtime.walk(dt,x,z,obstacles);rig.position.fromArray(pos);if(!session){camera.getWorldDirection(forward);const pos=camera.getWorldPosition(new THREE.Vector3());const m=selectRay(pos,forward);if(m!==selected){selected=m;syncUI()}}}
- if(active&&t-lastPaint>=1000/30){host.paint(t);liveTexture.needsUpdate=true;lastPaint=t}
+ if(active&&t-lastPaint>=1000/30){host.paint(t);liveMarquee.sync(active.marquee,host.playingTitle());liveTexture.needsUpdate=true;lastPaint=t}
  if(multiplayer&&netState==='joined'){const view=session?renderer.xr.getCamera(camera):camera;const pose={position:runtime.position(),rotation:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw).toArray(),headPosition:view.getWorldPosition(new THREE.Vector3()).toArray(),headRotation:view.getWorldQuaternion(new THREE.Quaternion()).toArray(),xr:!!session};for(let i=0;i<2;i++){const g=renderer.xr.getController(i),src=session?.inputSources?.[i];if(src?.handedness==='left'||src?.handedness==='right'){const hand=src.handedness;pose[hand+'HandPosition']=g.getWorldPosition(new THREE.Vector3()).toArray();pose[hand+'HandRotation']=g.getWorldQuaternion(new THREE.Quaternion()).toArray()}}const action=routed.target==='cabinet'?routed.actions:zeroActions();multiplayer.frame(t,pose,active?{x:action.x,y:action.y,buttons:Number(action.a)+2*Number(action.b)+4*Number(action.xButton)+8*Number(action.yButton)}:null)}
  runtime.tick(dt);
  if(!session){const eye=camera.getWorldPosition(new THREE.Vector3()),target=eye.clone().add(camera.getWorldDirection(forward));runtime.cameraPose(eye.toArray(),target.toArray(),camera.fov)}
@@ -247,10 +250,10 @@ engageButton.onclick=()=>active?back():engage(selected);directoryButton.onclick=
 function key(e,down){if(!ready||!accepted.has(e.code)||(host.isGameUI()&&e.code!=='Escape'))return;if(e.target?.tagName==='BUTTON'&&e.code!=='Escape')return;e.preventDefault();if(e.code==='Escape'){if(down&&!e.repeat){back()}return}if(down)keys.add(e.code);else keys.delete(e.code)}
 addEventListener('keydown',e=>key(e,true),true);addEventListener('keyup',e=>key(e,false),true);addEventListener('blur',()=>setTimeout(()=>{if(document.hidden||!document.hasFocus()){resetInput();if(active)release('focus-loss')}},0));document.addEventListener('visibilitychange',()=>{if(document.hidden){resetInput();if(active)release('hidden')}});
 canvas.addEventListener('pointerdown',e=>{if(!ready||e.button!==0||session)return;drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true})});canvas.addEventListener('pointermove',e=>{if(!drag||session)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved&&!active){yaw-=e.movementX*.003;pitch=clamp(pitch-e.movementY*.003,-1.1,1.1);camera.rotation.set(pitch,yaw,0,'YXZ')}});canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&!session){if(!active)clickCabinet(e.clientX,e.clientY);else{const b=canvas.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),camera);sendScreenPointer(r.ray.origin,r.ray.direction,'pointerdown');sendScreenPointer(r.ray.origin,r.ray.direction,'pointerup')}}drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
-canvas.addEventListener('wheel',e=>{if(!active||session)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.65,1.75);camera.fov=clamp(32/zoom,22,58);camera.updateProjectionMatrix()},{passive:false});
-window.addEventListener('pagehide',()=>{if(m04Mode&&ready)markStage('closed');networkClosed=true;if(active||engagePending)release('pagehide');void multiplayer?.close().catch(()=>{});renderer?.setAnimationLoop(null);roomFinish?.features?.dispose();roomFinish?.dispose?.();m04?.dispose?.();renderer?.dispose()});
+canvas.addEventListener('wheel',e=>{if(!active||session)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.65,1.75);cameraLookAt(active.center.toArray(),.082*clamp(3-2*zoom,0,1));camera.fov=clamp(32/zoom,22,58);camera.updateProjectionMatrix()},{passive:false});
+window.addEventListener('pagehide',()=>{if(m04Mode&&ready)markStage('closed');networkClosed=true;if(active||engagePending)release('pagehide');void multiplayer?.close().catch(()=>{});renderer?.setAnimationLoop(null);roomFinish?.features?.dispose();roomFinish?.dispose?.();m04?.dispose?.();liveMarquee.dispose();renderer?.dispose()});
 if(m04Mode)window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),state:()=>({ready,error,stability:m04Mode?{profile:stability,checkpoint,previousCheckpoint,contextLost,pixelRatio:renderer?.getPixelRatio()??null,webBudget:session?null:webGovernor?.evidence()??null,modelSource:modelSource.url}:null,network:{status:netState,count:multiplayer?.state()?.room.count??0,room:multiplayer?.state()?.room.id??null,avatars:remoteAvatars.size,occupied:[...occupied]},selected:selected?.c.id??null,active:active?.c.id??null,bindings:models.size,lods:[...models.values()].map(m=>({id:m.c.id,level:m.lod.level(),triangles:m.lod.triangles()})),cabinetLayout:cabinets.map(c=>({id:c.id,position:c.position,anchor:c.anchor,yaw:c.rotation,group:c.group,slot:c.slot})),engine:runtime?.evidence(),position:runtime?.position(),texture:[screenCanvas.width,screenCanvas.height],host:host?.state(),geometry:geometryStats,botanical:roomFinish?.botanicalEvidence(),m04:m04?.evidence()??null,features:roomFinish?.features?.evidence()??null,render:renderStats,zoom,cameraFov:camera?.fov,buttons:active?Object.fromEntries(Object.entries(active.buttons).map(([k,v])=>[k,v.cap.position.y-v.home.y])):null,joystick:active?[active.tilt.rotation.x,active.tilt.rotation.z]:[0,0],xr:!!session,activeFrames:document.querySelectorAll('iframe.arcade-game').length})};
+window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),state:()=>({ready,error,stability:m04Mode?{profile:stability,checkpoint,previousCheckpoint,contextLost,pixelRatio:renderer?.getPixelRatio()??null,webBudget:session?null:webGovernor?.evidence()??null,modelSource:modelSource.url}:null,network:{status:netState,count:multiplayer?.state()?.room.count??0,room:multiplayer?.state()?.room.id??null,avatars:remoteAvatars.size,occupied:[...occupied]},selected:selected?.c.id??null,active:active?.c.id??null,bindings:models.size,lods:[...models.values()].map(m=>({id:m.c.id,level:m.lod.level(),triangles:m.lod.triangles()})),cabinetLayout:cabinets.map(c=>({id:c.id,position:c.position,anchor:c.anchor,yaw:c.rotation,group:c.group,slot:c.slot})),engine:runtime?.evidence(),position:runtime?.position(),texture:[screenCanvas.width,screenCanvas.height],host:host?.state(),marquee:liveMarquee.current(),geometry:geometryStats,botanical:roomFinish?.botanicalEvidence(),m04:m04?.evidence()??null,features:roomFinish?.features?.evidence()??null,render:renderStats,zoom,cameraFov:camera?.fov,buttons:active?Object.fromEntries(Object.entries(active.buttons).map(([k,v])=>[k,v.cap.position.y-v.home.y])):null,joystick:active?[active.tilt.rotation.x,active.tilt.rotation.z]:[0,0],xr:!!session,activeFrames:document.querySelectorAll('iframe.arcade-game').length})};
 if(roofQA){
  window.showroomQA.forceSkylineTier=tier=>roomFinish?.forceSkylineTier(tier);
  window.showroomQA.city=()=>roomFinish?.cityEvidence();
