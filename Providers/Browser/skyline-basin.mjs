@@ -12,6 +12,7 @@ import {refineHeroFacade,facadeTextureBudget} from '../../Project/Scenes/m05-fac
 import {facadeTextureC,facadeMaterialC} from './m05-facade-render.mjs';
 import {applyCityAtmosphereE} from './m05-atmosphere-render.mjs';
 import {terrainMeshE} from '../../Project/Scenes/m05-terrain-refinement.mjs';
+import {mountLivingCity} from './m05-living-city.mjs';
 import {planUrbanD} from '../../Project/Scenes/m05-urban-density.mjs';
 import {mountUrbanD} from './m05-urban-districts.mjs';
 import {mountRoofEquipment,setRoofEquipmentTier,addRoofEquipmentProof,roofAssemblyProof} from './m05-roof-equipment.mjs';
@@ -156,7 +157,7 @@ function ridge(parent,name,dist,crest,tones,refined=false){
 }
 export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern=null,atmosphere=m04){
  const air=atmosphere?.airUniforms?.()??null,refined=Boolean(air?.uAirRefined.value),airMaterials=new Set(),basinAir=air?m=>m:legacyBasinAir;
- const daylight={value:.62},facades=[],modernRoofs=[],facadeTextures=new Set(),facadeMaterials=new Set();let modernPlan=null,modernStreets=null,urbanPlan=null,urbanDistricts=null,proofDaylight=null,detailTriangles=0,remappedFaces=0;
+ const daylight={value:.62},facades=[],modernRoofs=[],facadeTextures=new Set(),facadeMaterials=new Set();let modernPlan=null,modernStreets=null,urbanPlan=null,urbanDistricts=null,livingCity=null,proofDaylight=null,detailTriangles=0,remappedFaces=0;
  const modernTexture=(...args)=>{const maps=modern?.facades?facadeTextureC(...args):modernArchitectureTexture(...args);if(modern?.facades)for(const key of ['map','emissiveMap','roughnessMap','bumpMap'])if(maps[key])facadeTextures.add(maps[key]);return maps;};
  const g=new T.Group();g.name='LA Basin / P01';g.userData.triangleCategory='city';parent.add(g);const terrainStats=terrain(g,Boolean(modern?.urban),refined);
  ridge(g,'Long mountain range',430,[[-88,-45,-2],[-77,-17,5],[-65,2,-13],[-55,18,8],[-45,30,-5],[-40,24,4],[-33,41,8],[-29,59,-6],[-27,52,-8],[-24,42,-13],[-20,39,-3],[-14,28,12],[-9,36,-9],[-3,47,-17],[2,43,-7],[7,53,12],[13,47,20],[16,54,3],[18,65,-14],[20,58,-9],[22,50,-8],[29,38,7],[35,41,-12],[43,30,15],[51,25,-4],[59,14,9],[69,2,-4],[78,-14,21],[87,-45,10]],refined?[0x656e65,0x818675,0x9b9b85]:[0x4e4f68,0x575b76,0x626b89],refined);
@@ -170,7 +171,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
   const sourceArchitecture=architectureData[p.id];let architecture=(modern?.massing?buildHeroArchitecture(p.id,sourceArchitecture):null)??sourceArchitecture;
   if(!architecture)throw Error('Missing reviewed skyline model '+p.id);
   let detail=0,faces=0;if(modern?.facades){const refined=refineHeroFacade(architecture,p.id);architecture=refined.architecture;detail=refined.extraTriangles;faces=refined.remappedFaces;detailTriangles+=detail;remappedFaces+=faces;}
-  const maps=modern?modernTexture(architecture,p.id,modern.atlasSize):architectureTexture(architecture,p.id,5);
+  const maps=modern?modernTexture(architecture,p.id,modern.atlasSize,true,Boolean(modern.living?.windows)):architectureTexture(architecture,p.id,5);
   if(modern)facades.push({...maps.evidence,detailTriangles:detail,remappedFaces:faces});
   const nearMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:modern?.facades?.78:.28,roughnessMap:maps.roughnessMap,roughness:modern?.facades?.88:.76,metalness:modern?.facades?.08:.16,bumpMap:maps.bumpMap,bumpScale:.012,side:T.DoubleSide,vertexColors:true}));
   const farMaterial=basinAir(new T.MeshStandardMaterial({map:maps.map,emissiveMap:maps.emissiveMap,emissive:0xffffff,emissiveIntensity:modern?.facades?.68:.18,roughnessMap:maps.roughnessMap,roughness:modern?.facades?.88:.80,metalness:modern?.facades?.06:.12,side:T.DoubleSide,vertexColors:true}));
@@ -331,6 +332,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
  if(m04)m04.mountSkyline(g,upgrades,dynamic);
  if(atmosphere&&(m04||air))atmosphere.addCityMaterials(g);
  if(air)g.traverse(o=>{if(!o.isMesh)return;for(const m of [o.material].flat()){if(!m?.isMeshStandardMaterial&&!m?.isMeshBasicMaterial)continue;applyCityAtmosphereE(m,air);airMaterials.add(m);}});
+ if(urbanPlan&&modern.living?.active)livingCity=mountLivingCity(g,models,urbanPlan,modern.living,dynamic,air?m=>applyCityAtmosphereE(m,air):basinAir,groundY);
  const eye=new T.Vector3();let force=null;
  const ranking=modern?.massing?heroRanking(authored,architectureData):[];
  return {
@@ -338,9 +340,9 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
    if(air&&modernPlan)for(const s of modernPlan.buildings){if(Math.hypot(s.x,s.z)>124)continue;const x=Math.abs(Math.cos(s.rot))*s.w/2+Math.abs(Math.sin(s.rot))*s.d/2,z=Math.abs(Math.sin(s.rot))*s.w/2+Math.abs(Math.cos(s.rot))*s.d/2,y=groundY(s.z);bounds.push({min:[s.x-x,y,s.z-z],max:[s.x+x,y+s.h+2,s.z+z]});}
    if(urbanPlan)for(const s of urbanPlan.infill){if(Math.hypot(s.x,s.z)>112)continue;const x=Math.abs(Math.cos(s.rot))*s.w/2+Math.abs(Math.sin(s.rot))*s.d/2,z=Math.abs(Math.sin(s.rot))*s.w/2+Math.abs(Math.cos(s.rot))*s.d/2,y=groundY(s.z);bounds.push({min:[s.x-x,y,s.z-z],max:[s.x+x,y+s.h,s.z+z]});}
    for(const s of upgrades){const x=Math.abs(Math.cos(s.rot))*s.w/2+Math.abs(Math.sin(s.rot))*s.d/2,z=Math.abs(Math.sin(s.rot))*s.w/2+Math.abs(Math.cos(s.rot))*s.d/2;bounds.push({min:[s.x-x,s.y,s.z-z],max:[s.x+x,s.y+s.h,s.z+z]});}return bounds;},
-  cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length,modern:modernPlan?{style:'contemporary-irregular-grid',landmarks:facades.length,facades,atlasSize:modern.atlasSize,blocks:modernPlan.buildings.length+(urbanPlan?.infill.length??0),baseBlocks:modernPlan.buildings.length,cells:modernPlan.cells,gridNodes:urbanPlan?.graph.nodes.length??modernPlan.gridNodes,roadWidth:urbanPlan?[Math.min(...urbanPlan.graph.edges.map(e=>e.width)),Math.max(...urbanPlan.graph.edges.map(e=>e.width))]:modernPlan.roadWidth,roofs:modernRoofs.length,streets:modernStreets,extraReflectionPasses:0,atmosphereE:air?{gradedMaterials:airMaterials.size,sharedSky:true,postLightingHaze:true,directionalInfill:refined,terrain:terrainStats,extraPasses:0}:null,urbanD:urbanDistricts?.evidence()??null,roofKit:roofKit?.evidence()??null,facadePass:modern.facades?{families:[...new Set(facades.map(a=>a.family))],landmarks:facades.length,windowCells:facades.reduce((n,a)=>n+a.windows,0),occupiedCells:facades.reduce((n,a)=>n+a.occupied,0),suites:facades.reduce((n,a)=>n+a.suites,0),detailTriangles,remappedFaces,textures:facadeTextureBudget(modern.atlasSize),atlasCount:facadeTextures.size,additionalLights:0,extraPasses:0}:null,massing:modern?.massing?{heroCount:models.filter(m=>m.hero).length,ranking,heroes:models.filter(m=>m.hero).map(m=>({...m.hero,triangles:{near:m.near.geometry.index.count/3,middle:m.middle.geometry.index.count/3,far:m.far.geometry.index.count/3}}))}:null}:null}),
+  cityStats:()=>({secondaryBlocks,addedBlocks,addedByArchetype,addedSectors:addedSectors.size,sectors:sectors.size,archetypes,infillLots,distantLights:distantWindows.length,modern:modernPlan?{style:'contemporary-irregular-grid',landmarks:facades.length,facades,atlasSize:modern.atlasSize,blocks:modernPlan.buildings.length+(urbanPlan?.infill.length??0),baseBlocks:modernPlan.buildings.length,cells:modernPlan.cells,gridNodes:urbanPlan?.graph.nodes.length??modernPlan.gridNodes,roadWidth:urbanPlan?[Math.min(...urbanPlan.graph.edges.map(e=>e.width)),Math.max(...urbanPlan.graph.edges.map(e=>e.width))]:modernPlan.roadWidth,roofs:modernRoofs.length,streets:modernStreets,extraReflectionPasses:0,atmosphereE:air?{gradedMaterials:airMaterials.size,sharedSky:true,postLightingHaze:true,directionalInfill:refined,terrain:terrainStats,extraPasses:0}:null,urbanD:urbanDistricts?.evidence()??null,livingF:livingCity?.evidence()??null,roofKit:roofKit?.evidence()??null,facadePass:modern.facades?{families:[...new Set(facades.map(a=>a.family))],landmarks:facades.length,windowCells:facades.reduce((n,a)=>n+a.windows,0),occupiedCells:facades.reduce((n,a)=>n+a.occupied,0),suites:facades.reduce((n,a)=>n+a.suites,0),detailTriangles,remappedFaces,textures:facadeTextureBudget(modern.atlasSize),atlasCount:facadeTextures.size,additionalLights:0,extraPasses:0}:null,massing:modern?.massing?{heroCount:models.filter(m=>m.hero).length,ranking,heroes:models.filter(m=>m.hero).map(m=>({...m.hero,triangles:{near:m.near.geometry.index.count/3,middle:m.middle.geometry.index.count/3,far:m.far.geometry.index.count/3}}))}:null}:null}),
   force(value){if(value!==null&&!['near','middle','far'].includes(value))throw Error('Unknown skyline tier');force=value},
-  update(camera){daylight.value=proofDaylight??atmosphere?.daylight()??.62;camera.getWorldPosition(eye);for(const m of models){
+  update(camera,now){daylight.value=proofDaylight??atmosphere?.daylight()??.62;livingCity?.update(now,camera,daylight.value);camera.getWorldPosition(eye);for(const m of models){
    const d=Math.hypot(eye.x-m.p.x,eye.z-m.p.z,eye.y-(m.p.y+m.height*.5));
    m.coverage=skylineScreenHeight(m.height,d,camera.fov??65);
    m.level=force?(force==='middle'&&!m.middle?'far':force):m.middle?chooseHeroLod(m.level,m.coverage):chooseSkylineLod(m.level,m.coverage);
@@ -348,6 +350,8 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
   }},
   heroProof(id,tier){const m=models.find(m=>m.p.id===id);if(!m||!['near','middle','far'].includes(tier))throw Error('Unknown landmark proof');const source=m[tier]??m.far,scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.1,500);scene.background=new T.Color(0x899aa8);const object=new T.Mesh(source.geometry,source.material);object.rotation.y=m.group.rotation.y;scene.add(object);addRoofEquipmentProof(scene,m,tier);scene.add(new T.HemisphereLight(0xd9eaff,0x6e6357,2.1));const light=new T.DirectionalLight(0xfff2df,2.2);light.position.set(-35,70,42);scene.add(light);const h=m.height;camera.position.set(h*.85,h*.88,h*1.4);camera.lookAt(0,h*.49,0);return {scene,camera};},
   urbanGraph(){return urbanDistricts?.graph()??null;},
+  setLivingTime:value=>livingCity?.setTime(value),
+  livingEvidence:()=>livingCity?.evidence()??null,
   setFacadeDaylight(value){if(value!==null&&(!Number.isFinite(value)||value<0||value>1))throw Error('Invalid facade preview daylight');proofDaylight=value;},
   facadeSwatches(id){const m=models.find(x=>x.p.id===id);if(!m)throw Error('Unknown facade');return Object.fromEntries(['map','emissiveMap','roughnessMap','bumpMap'].filter(key=>m.maps[key]?.image?.toDataURL).map(key=>[key,m.maps[key].image.toDataURL('image/png')]));},
   facadeProof(id,night=false,close=false){
@@ -363,7 +367,7 @@ export function buildBasin(parent,dynamic,m04=null,webCompatibility=false,modern
    return {scene,camera};},
   roofAssetProof(id,tier){if(!roofKit)throw Error('Roof kit disabled');return roofKit.assetProof(id,tier);},
   roofAssemblyProof(id){return roofAssemblyProof(models.find(m=>m.p.id===id));},
-  dispose(){urbanDistricts?.dispose();roofKit?.dispose();for(const t of facadeTextures)t.dispose();for(const m of facadeMaterials)m.dispose();if(modern?.facades)for(const m of models)for(const t of [m.near,m.middle,m.far])t?.geometry.dispose();},
+  dispose(){livingCity?.dispose();urbanDistricts?.dispose();roofKit?.dispose();for(const t of facadeTextures)t.dispose();for(const m of facadeMaterials)m.dispose();if(modern?.facades)for(const m of models)for(const t of [m.near,m.middle,m.far])t?.geometry.dispose();},
   evidence(){return models.map(m=>({id:m.p.id,level:m.level,coverage:m.coverage,fit:m.fit,attached:[m.near.parent===m.group,m.far.parent===m.group],visible:[m.near.visible&&m.near.parent===m.group,m.far.visible&&m.far.parent===m.group],middle:m.middle?.geometry.index.count/3||null,middleVisible:m.middle?.visible??false,near:m.near.geometry.index.count/3,far:m.far.geometry.index.count/3,position:m.group.position.toArray()}))}
  };
 }

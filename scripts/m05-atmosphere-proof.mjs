@@ -14,7 +14,7 @@ export async function captureAtmosphereE(page,base,urban){
  await mkdir(root,{recursive:true});const records=[],state=()=>page.evaluate(()=>showroomQA.state());
  const load=async mode=>{
   const suffix=mode==='D'?'&atmosphereE=0':mode==='E1'?'&airgrade=original':'';
-  await page.goto(base+'?offline=1&roofQA=1&debug=1'+suffix);
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&living=0'+suffix);
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const s=await state();assert(s.ready,s.error);assert.equal(Boolean(s.m04.atmosphereE),mode!=='D');if(mode!=='D')assert.equal(s.m04.atmosphereE.refined,mode==='E2');
   const c=await page.evaluate(()=>showroomQA.city());assert.equal(c.modern.blocks,urban.totalBuildings);assert.equal(c.modern.urbanD.network.edges,urban.network.edges);assert.equal(c.modern.massing.heroCount,12);assert.equal(c.modern.roofKit.assetFamilies,16);assert.equal(c.modern.facadePass.families.length,8);

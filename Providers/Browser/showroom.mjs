@@ -264,6 +264,8 @@ if(roofQA){
  window.showroomQA.facadeSwatches=id=>roomFinish.facadeSwatches(id);
  window.showroomQA.facadeDaylight=value=>roomFinish.setFacadeDaylight(value);
  window.showroomQA.atmosphereTime=value=>m04?.setAtmosphereTime(value);
+ window.showroomQA.livingTime=value=>roomFinish?.setLivingTime(value);
+ window.showroomQA.living=()=>roomFinish?.livingEvidence()??null;
  window.showroomQA.roofAssemblyProof=id=>{roomFinish.setFacadeDaylight(null);setRoofProof(roomFinish.roofAssemblyProof(id));};
  window.showroomQA.overview=(on,tight=false)=>{roomFinish?.setFacadeDaylight(null);proofScene=null;
   if(!on){proofCamera=null;return;}

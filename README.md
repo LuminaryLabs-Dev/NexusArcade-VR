@@ -101,6 +101,10 @@ Preserves the C landmark parcels, base district layout and roof equipment. Adds 
 
 The E atmosphere is integrated with the qualified D street graph and district inventory. Default entry is clear morning; the original 720-second solar cycle remains continuous. Tilted sunlight, brighter blue sky with scattered procedural high clouds, warm bounce, neutral distance haze and a graded outer terrain mesh improve separation and preserve the urban datum. All city/arcade lighting uses existing lights and one analytic sky triangle; no new sky texture allocation in web compatibility, reflection capture, or additional scene render pass. `?airgrade=original` compares the original E grade on the D city, `?atmosphereE=0` restores D lighting; safe and legacy remain isolated. See [M05-05E](Validation/M05-05E.md).
 
+## M05-05F — living city candidate
+
+F uses D's verified connected graph to select sparse, closed, separated right-lane traffic loops. Instanced cars move continuously with smooth intersection turns; their lamps respond to daylight. Roof warning beacons, four architectural digital signs, a distant aircraft and slowly changing suite occupancy use bounded existing scene resources. Window updates reuse C's emission atlases (one bounded CPU template per landmark), one building every half-second; no per-window geometry or GPU texture allocation. Optional switches: `?living=0`, `?traffic=0`, `?windows=0`, `?beacons=0`, `?citysigns=0`, `?aircraft=0`. Safe and legacy disable F. See [M05-05F](Validation/M05-05F.md).
+
 ## Build and verification
 
 Use Node 22 and network access:

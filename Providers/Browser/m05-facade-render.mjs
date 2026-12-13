@@ -1,9 +1,11 @@
 import * as T from 'three';
 import {facadeRecipeC} from '../../Project/Scenes/m05-facade-policy.mjs';
 import {cityRandom} from '../../Project/Scenes/m05-modern-city.mjs';
+import {livingWindows} from './m05-living-windows.mjs';
 // Preserve all eleven authored role cells and the original facade height
 // datum. Use broad architectural rhythms, not random high-frequency noise.
-export function facadeTextureC({profile,datums},id,size=512,aux=true){
+export function facadeTextureC({profile,datums},id,size=512,aux=true,living=false){
+ const rectangles=[];
  const [,type]=profile,[base,story,bays,height]=datums,recipe=facadeRecipeC(id,type,datums),s=recipe.style,W=760,glazed=s.detail==='fins';
  const make=(n,space,anisotropy)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Facade canvas unavailable');ctx.scale(n/1024,n/1024);const tex=new T.CanvasTexture(canvas);tex.colorSpace=space;tex.anisotropy=anisotropy;return {ctx,tex};};
  const a=make(size,T.SRGBColorSpace,4),e=aux?make(256,T.SRGBColorSpace,2):null,r=aux?make(256,T.NoColorSpace,2):null,b=aux?make(256,T.NoColorSpace,2):null;
@@ -54,7 +56,7 @@ export function facadeTextureC({profile,datums},id,size=512,aux=true){
   rough(gray(s.rough),x,top,w,h);bump(gray(.43),x,top,w,h);
   // Albedo never depends on occupancy. Warm/cool interior color is baked
   // only into emission, which the runtime daylight uniform attenuates.
-  if(lit){
+  if(lit||(living&&aux)){
    const high=warm?'#f5d6ab':'#c4d9e6',mid=warm?'#af8a65':'#7c99a9',low=warm?'#634d3e':'#3e545f';
    grad(e,x+1,top+1,w-2,h-2,[[0,high],[.27,mid],[1,low]]);
    em('rgba(0,0,0,'+(1-level).toFixed(3)+')',x+1,top+1,w-2,h-2);
@@ -70,6 +72,7 @@ export function facadeTextureC({profile,datums},id,size=512,aux=true){
    const side=curtain>.81?1:0,ww=w*(curtain>.81?.19:.12),xx=side?x+w-ww:x;
    paint('#b9b2a78c',xx,top,ww,h);em('#292a29',xx,top,ww,h);
   }
+  if(living&&aux){const px=Math.floor(x*.25),py0=Math.floor(top*.25),right=Math.ceil((x+w)*.25),bottom=Math.ceil((top+h)*.25);rectangles.push({suite:win.suite,lit,x:px,y:py0,w:right-px,h:bottom-py0});}
   const mull=Math.max(1.4,w*.028),count=glazed?2:1;
   for(let j=1;j<=count;j++){const xx=x+w*j/(count+1)-mull*.5;paint('#26343e',xx,top,mull,h);em('#0d151a',xx,top,mull,h);rough(gray(.68),xx,top,mull,h);}
   paint('#dce7e76b',x,top,w,Math.max(1,h*.035));paint('#17242b74',x,top+h-1.5,w,1.5);
@@ -91,7 +94,8 @@ export function facadeTextureC({profile,datums},id,size=512,aux=true){
   if(row===6&&id==='corner-theater'){a.ctx.textAlign='center';a.ctx.font='600 22px sans-serif';a.ctx.fillStyle='#f2e5d0';a.ctx.fillText('NEXUS CINEMA',896,y+h*.61);if(e){e.ctx.fillStyle='#dfc39b';e.ctx.textAlign='center';e.ctx.font='600 22px sans-serif';e.ctx.fillText('NEXUS CINEMA',896,y+h*.61);}}
   if(row===10){a.ctx.strokeStyle='#4a504d';a.ctx.lineWidth=4;a.ctx.beginPath();a.ctx.arc(896,y+h*.5,27,0,Math.PI*2);a.ctx.moveTo(896,y+h*.5);a.ctx.lineTo(906,y+h*.34);a.ctx.stroke();}
  });
- return {map:a.tex,emissiveMap:e?.tex??null,roughnessMap:r?.tex??null,bumpMap:b?.tex??null,evidence:{id,family:recipe.key,use:s.use,stories:recipe.stories,bays,windows:recipe.windows.length,occupied:recipe.litCount,suites:recipe.suites,size}};
+ const controller=living&&e?livingWindows(id,recipe,e,rectangles):null;
+ return {map:a.tex,emissiveMap:e?.tex??null,roughnessMap:r?.tex??null,bumpMap:b?.tex??null,living:controller,evidence:{id,family:recipe.key,use:s.use,stories:recipe.stories,bays,windows:recipe.windows.length,occupied:recipe.litCount,suites:recipe.suites,size}};
 }
 // Opaque analytic glazing. The emissive map contains only occupied suites,
 // while normal direction, roughness and Fresnel govern reflected sky.

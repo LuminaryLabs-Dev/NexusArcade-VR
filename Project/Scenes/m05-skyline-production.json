@@ -99,8 +99,13 @@
     {
       "id": "M05-05F",
       "title": "Living city systems",
-      "status": "blocked-by-E",
-      "validation": "Validation/M05-05F.md"
+      "status": "isolated-candidate-awaiting-E",
+      "validation": "Validation/M05-05F.md",
+      "evidence": {
+        "parent": "b90325c38e1d271db33e7c9b86dded5e8897dd50",
+        "branch": "m05-05f-living-city-candidate",
+        "review": "Owner requested F. E2 shader correction on main requalifying separately. Do not promote until E passes; F branch has independent non-deploying browser gate."
+      }
     },
     {
       "id": "M05-05G",
