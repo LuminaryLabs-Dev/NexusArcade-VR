@@ -24,6 +24,37 @@ export const nativePage=`<!DOCTYPE html><html><head>
 .game-controls{position:absolute;bottom:5%;left:4%}button{padding:12px;touch-action:none}#restart{position:absolute;top:4%;right:4%}</style>
 </head><body><main></main><button id="restart">Restart</button>
 <script>
+// Pinned configured-scene assigns move-N and contact-N once per increasing
+// frame. Keep the newest eight frames plus every non-frame operation.
+// Restore the current snapshot without advancing the simulation clock.
+function frameHistory() {
+  let ticks = 0, disabled = false;
+  return game => {
+    if (disabled || ++ticks % 48 !== 0 || !game?.getSnapshot || !game.loadSnapshot) return;
+    try {
+      const snap = game.getSnapshot();
+      if (snap.schema !== 'nexusengine.configured-scene-snapshot/1' ||
+          !Number.isSafeInteger(snap.frame) || snap.frame < 48) return;
+      let changed = false;
+      for (const [domain, pattern] of [['actionLocomotion', /^move-([1-9][0-9]*)$/], ['worldContact', /^contact-([1-9][0-9]*)$/]]) {
+        const receipts = snap.apis?.[domain]?.operationReceipts;
+        if (!receipts) continue;
+        for (const id of Object.keys(receipts)) {
+          const match = pattern.exec(id);
+          if (match && Number(match[1]) <= snap.frame - 8) {
+            delete receipts[id];
+            changed = true;
+          }
+        }
+      }
+      if (changed) game.loadSnapshot(snap);
+    } catch (error) {
+      disabled = true;
+      console.warn('Frame history retained', error);
+    }
+  };
+}
+
 window.startScene=async function(data,runtimeURL){
  const scene=JSON.parse(data);
  const runtime=await import(runtimeURL);
@@ -31,7 +62,11 @@ window.startScene=async function(data,runtimeURL){
  let current;
  function restart(){
    current?.dispose();root.replaceChildren();
-   current=runtime.mountGame(root,scene,state=>{window.gameLabel=runtime.gameMessage(state)});
+   const trim = scene.world?.id === 'counterweight' ? frameHistory() : null;
+   current=runtime.mountGame(root,scene,state=>{
+     trim?.(current?.game);
+     window.gameLabel=runtime.gameMessage(state);
+   });
  }
  document.getElementById('restart').onclick=restart;
  window.addEventListener('pagehide',()=>current?.dispose(),{once:true});
