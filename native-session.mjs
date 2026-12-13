@@ -55,9 +55,11 @@ function frameHistory() {
   };
 }
 
-// Clock, input lifecycle and round presentation for the opt-in cue-relay/1 scene.
+// Clock, input lifecycle and round presentation for the opt-in cue-relay/1 and dock-freight/1 scenes.
 function mountRelay(root,scene,mount,report,cabinet=false){
  const config=scene.arcadeSession,lanes=config.lanes;
+ const dock=config.format==='dock-freight/1';
+ let drops=0,jetty='';
  const menu=document.createElement('section'),bar=document.createElement('button');
  const original=root.style.position;
  root.style.position='relative';
@@ -67,7 +69,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  let mode,player,active,lease,started,last,act,total,score,fly,spot,choice,items,heading,detail,generation=0,frame,closed=false;
  let audio,sound=true,lastBeat,route,tip='',until=0;
  const clock=n=>[Math.floor(Math.ceil(n)/60),Math.ceil(n)%60].map(x=>String(x).padStart(2,'0')).join(':');
- const build=()=>['Apprentice','Fly crew','Head rigger'][fly]+' + '+['Hand','Spot crew','Light master'][spot];
+ const build=()=>dock?['Deckhand','Pilot','Captain'][fly]+' + '+['Standard','Broker','Exporter'][spot]:['Apprentice','Fly crew','Head rigger'][fly]+' + '+['Hand','Spot crew','Light master'][spot];
  function chime(hz){
   if(!sound||!window.AudioContext)return;
   try{
@@ -86,7 +88,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
   active=Math.max(0,active-dt);
   if(active<=.000001||now-started>=420000){
    active=0;if(mode==='run')player.game.pause();
-   show('end',total>=config.target?'Standing ovation':'Curtain call',total+' points • '+act+' acts • '+build(),[['Restart',start],['Exit to title',title]]);
+   show('end',dock?(total>=config.target?'Harbor master':'Shift ended'):total>=config.target?'Standing ovation':'Curtain call',total+' points • '+act+(dock?' loads • ':' acts • ')+build(),[['Restart',start],['Exit to title',title]]);
   }
  }
  function draw(){
@@ -94,11 +96,11 @@ function mountRelay(root,scene,mount,report,cabinet=false){
   tick();
   const paused=mode==='paused'||mode==='settings';
   const line=paused?'Pause '+clock(lease)+(lease<15?' • resuming soon':'')+'   /   '+clock(active):
-   total+' pts  ·  '+score+'/4  ·  '+clock(active);
+   total+' pts  ·  '+score+'/'+scene.settings.goal+'  ·  '+clock(active);
   if(mode==='run'&&active<=60&&lastBeat!==Math.ceil(active)){
    lastBeat=Math.ceil(active);if(lastBeat%3===0)chime(392);
   }
-  const hint=performance.now()<until?tip:(active<=60?'DOUBLE  ·  ':'')+'Call '+lanes[act%3][0]+' +5';
+  const hint=performance.now()<until?tip:(active<=60?'DOUBLE  ·  ':'')+(dock?lanes[act%3][0]+' +9 · '+jetty:'Call '+lanes[act%3][0]+' +5');
   report(line,mode==='run'?hint:'',mode==='run'?null:{heading,detail,choice,labels:items.map(x=>x[0])});
   frame=requestAnimationFrame(draw);
  }
@@ -124,7 +126,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  }
  function mountAct(){
   const pass=++generation;
-  player?.dispose();player=null;root.replaceChildren();score=0;route=new Set();
+  player?.dispose();player=null;root.replaceChildren();score=0;route=new Set();drops=0;jetty='';
   const b={};
   for(const [id,v] of Object.entries(scene.bindings)){
    b[id]={...v};
@@ -133,12 +135,22 @@ function mountRelay(root,scene,mount,report,cabinet=false){
     b[id].travelSeconds=v.travelSeconds*scale*(v.collectible?1+spot*.28:1);
     if(!v.collectible)b[id].pauseSeconds=v.pauseSeconds*(1+.32*fly);
    }
-   if(v.player)b[id].speed=v.speed*(1+.075*fly);
+   if(!dock&&v.player)b[id].speed=v.speed*(1+.075*fly);
   }
   const trim=frameHistory();
   player=mount(root,{...scene,bindings:b},state=>{
    if(closed||pass!==generation||mode!=='run')return;
    trim(player?.game);
+   if(dock){
+    const boats=Object.keys(b).filter(id=>b[id].movingPlatform);
+    const dest=score>=4?boats.find(id=>b[id].travel[2]):boats.find(id=>b[id].travel[0]);
+    const axis=score>=4?2:0;
+    const distance=Math.abs((state.platforms?.[dest]?.[axis]??10)-(axis===2?1.23:-2.18));
+    jetty=(axis===2?'Blue':'Orange')+(distance<.44?' docked':' en route');
+    if(state.respawns>drops){
+     drops=state.respawns;tip='Overboard • clean bonus lost';until=performance.now()+1350;chime(132);
+    }
+   }
    if(state.score>score){
     score=state.score;chime(440+score*55);
     for(const [label,...ids] of lanes)if(ids.some(x=>state.collected.includes(x)))route.add(label);
@@ -148,12 +160,15 @@ function mountRelay(root,scene,mount,report,cabinet=false){
     queueMicrotask(()=>{
      if(pass!==generation||closed||mode!=='award')return;
      tick();if(mode==='end')return;
-     const called=route.has(lanes[act%3][0]);
-     const reward=(score*2+(called?5:0)+(score>4?3+spot*2:0))*(active<=60?2:1);
-     total+=reward;act++;tip='Act '+act+'  +'+reward+(called?' • on cue':'');until=performance.now()+1800;chime(1046);
+     const contract=lanes[act%3];
+     const called=dock?(act%3===0?score===8:contract.slice(1).every(id=>state.collected.includes(id))):route.has(contract[0]);
+     const reward=dock?(6+(score-8)*(2+spot*2)+(called?9:0)+(drops?0:4))*(active<=60?2:1):(score*2+(called?5:0)+(score>4?3+spot*2:0))*(active<=60?2:1);
+     total+=reward;act++;tip=(dock?'Load ':'Act ')+act+'  +'+reward+(called?(dock?' • contract':' • on cue'):'');until=performance.now()+1800;chime(1046);
      const proceed=()=>{mountAct();play()};
      if(act===1||act===3){
-      show('crew','Cast your crew','Fly → Rigger: faster cart, longer holds. Spot → Master: slower lights, extra bonus. Clock runs.',
+      if(dock)show('crew','Choose your crew','Pilot extends boarding time. Broker adds two points per red crate. Clock runs.',
+       [[fly?'Captain':'Pilot',()=>{fly++;proceed()}],[spot?'Exporter':'Broker',()=>{spot++;proceed()}]]);
+      else show('crew','Cast your crew','Fly → Rigger: faster cart, longer holds. Spot → Master: slower lights, extra bonus. Clock runs.',
        [[fly?'Head rigger':'Fly crew',()=>{fly++;proceed()}],[spot?'Light master':'Spot crew',()=>{spot++;proceed()}]]);
      }else proceed();
     });
@@ -176,7 +191,8 @@ function mountRelay(root,scene,mount,report,cabinet=false){
  }
  function title(){
   reset();mode='title';mountAct();player.game.pause();
-  show('title','Scene Change','Take 4 cues to gold. Left weave • center curtains • right moving lights. Reach '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
+  if(dock)show('title','Shift Dock','Take both gold seals north. Ride ferries or walk. Express skips red freight. East needs both pier crates. Target '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
+  else show('title','Scene Change','Take 4 cues to gold. Left weave • center curtains • right moving lights. Reach '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
  }
  function pauseMenu(){show('paused','Intermission',build()+' • '+total+' points',[['Resume',resume],['Settings',settings],['Restart',start],['Exit to title',title]])}
  function resume(){player.game.pause();play()}
@@ -212,7 +228,7 @@ window.startScene=async function(data,runtimeURL){
  const runtime=await import(runtimeURL);
  const root=document.querySelector('main');
  let current;
- if(scene.world?.id==='scene-change' && scene.arcadeSession?.format==='cue-relay/1'){
+ if((scene.world?.id==='scene-change' && scene.arcadeSession?.format==='cue-relay/1') || (scene.world?.id==='shift-dock' && scene.arcadeSession?.format==='dock-freight/1')){
    current=mountRelay(root,scene,runtime.mountGame,(line,hint,menu)=>{
      window.gameLabel=line;window.cueHint=hint;window.cueMenu=menu;
    },true);
