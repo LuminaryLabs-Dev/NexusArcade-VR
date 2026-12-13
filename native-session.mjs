@@ -55,11 +55,171 @@ function frameHistory() {
   };
 }
 
+// Clock, input lifecycle and round presentation for the opt-in cue-relay/1 scene.
+function mountRelay(root,scene,mount,report,cabinet=false){
+ const config=scene.arcadeSession,lanes=config.lanes;
+ const menu=document.createElement('section'),bar=document.createElement('button');
+ const original=root.style.position;
+ root.style.position='relative';
+ menu.style.cssText='position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;background:#081229bb;color:#ffedce;text-align:center;font:600 clamp(13px,2vmin,19px) system-ui;overflow:auto;padding:12px;z-index:3';
+ bar.style.cssText='position:absolute;right:4%;bottom:5%;min-height:44px;border:1px solid #ffd790;border-radius:8px;background:#091932;color:white;padding:8px 18px';
+ bar.textContent='Pause';
+ let mode,player,active,lease,started,last,act,total,score,fly,spot,choice,items,heading,detail,generation=0,frame,closed=false;
+ let audio,sound=true,lastBeat,route,tip='',until=0;
+ const clock=n=>[Math.floor(Math.ceil(n)/60),Math.ceil(n)%60].map(x=>String(x).padStart(2,'0')).join(':');
+ const build=()=>['Apprentice','Fly crew','Head rigger'][fly]+' + '+['Hand','Spot crew','Light master'][spot];
+ function chime(hz){
+  if(!sound||!window.AudioContext)return;
+  try{
+   audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{});
+   const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+   o.frequency.value=hz;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+.35);
+  }catch{}
+ }
+ function tick(){
+  const now=performance.now();let dt=(now-last)/1000;last=now;
+  if(mode==='title'||mode==='options'||mode==='end'||closed)return;
+  if(mode==='paused'||mode==='settings'){
+   const use=Math.min(dt,lease);lease-=use;dt-=use;
+   if(lease<=0)resume();
+  }
+  active=Math.max(0,active-dt);
+  if(active<=.000001||now-started>=420000){
+   active=0;if(mode==='run')player.game.pause();
+   show('end',total>=config.target?'Standing ovation':'Curtain call',total+' points • '+act+' acts • '+build(),[['Restart',start],['Exit to title',title]]);
+  }
+ }
+ function draw(){
+  if(closed)return;
+  tick();
+  const paused=mode==='paused'||mode==='settings';
+  const line=paused?'Pause '+clock(lease)+(lease<15?' • resuming soon':'')+'   /   '+clock(active):
+   total+' pts  ·  '+score+'/4  ·  '+clock(active);
+  if(mode==='run'&&active<=60&&lastBeat!==Math.ceil(active)){
+   lastBeat=Math.ceil(active);if(lastBeat%3===0)chime(392);
+  }
+  const hint=performance.now()<until?tip:(active<=60?'DOUBLE  ·  ':'')+'Call '+lanes[act%3][0]+' +5';
+  report(line,mode==='run'?hint:'',mode==='run'?null:{heading,detail,choice,labels:items.map(x=>x[0])});
+  frame=requestAnimationFrame(draw);
+ }
+ function highlight(){
+  Array.from(menu.querySelectorAll('button')).forEach((b,i)=>{
+   b.style.background=i===choice?'#ffcc66':'#14294a';b.style.color=i===choice?'#10172a':'white';
+  });
+ }
+ function show(next,h,d,rows){
+  mode=next;heading=h;detail=d;items=rows;choice=0;bar.hidden=true;
+  menu.replaceChildren();menu.style.display='grid';
+  const title=document.createElement('strong'),copy=document.createElement('span');
+  title.textContent=h;title.style.cssText='color:#ffcc66;font:700 clamp(21px,4vmin,42px) Georgia';
+  copy.textContent=d;copy.style.maxWidth='46ch';menu.append(title,copy);
+  rows.forEach(([label,fn])=>{
+   const b=document.createElement('button');b.textContent=label;b.onclick=fn;
+   b.style.cssText='border:1px solid #987d5b;border-radius:8px;min-height:44px;width:min(320px,78vw);font:inherit';
+   menu.append(b);
+  });highlight();
+ }
+ function play(){
+  mode='run';bar.hidden=false;menu.style.display='none';root.focus();
+ }
+ function mountAct(){
+  const pass=++generation;
+  player?.dispose();player=null;root.replaceChildren();score=0;route=new Set();
+  const b={};
+  for(const [id,v] of Object.entries(scene.bindings)){
+   b[id]={...v};
+   if(v.movingPlatform){
+    const scale=Math.max(.65,1-.04*act);
+    b[id].travelSeconds=v.travelSeconds*scale*(v.collectible?1+spot*.28:1);
+    if(!v.collectible)b[id].pauseSeconds=v.pauseSeconds*(1+.32*fly);
+   }
+   if(v.player)b[id].speed=v.speed*(1+.075*fly);
+  }
+  const trim=frameHistory();
+  player=mount(root,{...scene,bindings:b},state=>{
+   if(closed||pass!==generation||mode!=='run')return;
+   trim(player?.game);
+   if(state.score>score){
+    score=state.score;chime(440+score*55);
+    for(const [label,...ids] of lanes)if(ids.some(x=>state.collected.includes(x)))route.add(label);
+   }
+   if(state.status==='won'){
+    mode='award';
+    queueMicrotask(()=>{
+     if(pass!==generation||closed||mode!=='award')return;
+     tick();if(mode==='end')return;
+     const called=route.has(lanes[act%3][0]);
+     const reward=(score*2+(called?5:0)+(score>4?3+spot*2:0))*(active<=60?2:1);
+     total+=reward;act++;tip='Act '+act+'  +'+reward+(called?' • on cue':'');until=performance.now()+1800;chime(1046);
+     const proceed=()=>{mountAct();play()};
+     if(act===1||act===3){
+      show('crew','Cast your crew','Fly → Rigger: faster cart, longer holds. Spot → Master: slower lights, extra bonus. Clock runs.',
+       [[fly?'Head rigger':'Fly crew',()=>{fly++;proceed()}],[spot?'Light master':'Spot crew',()=>{spot++;proceed()}]]);
+     }else proceed();
+    });
+   }
+  });
+  const controls=root.querySelector('.game-controls');
+  if(controls){
+   controls.style.cssText='position:absolute;bottom:5%;left:3%;display:flex;gap:4px;touch-action:none';
+   for(const b of controls.querySelectorAll('button'))b.style.cssText='min-width:44px;min-height:44px;background:#12213eee;border:1px solid #93c8d5;border-radius:8px;color:white;font-size:18px';
+  }
+  root.append(bar,menu);
+ }
+ function reset(){total=act=fly=spot=score=0;lease=120;active=300;until=lastBeat=0}
+ function start(){
+  reset();mode='starting';mountAct();last=started=performance.now();chime(523);play();
+ }
+ function settings(){
+  const inRun=mode!=='title'&&mode!=='options';
+  show(inRun?'settings':'options','Sound','Cue chimes and final-minute rhythm',[[sound?'Mute chimes':'Enable chimes',()=>{sound=!sound;chime(660);settings()}],['Back',inRun?pauseMenu:title]]);
+ }
+ function title(){
+  reset();mode='title';mountAct();player.game.pause();
+  show('title','Scene Change','Take 4 cues to gold. Left weave • center curtains • right moving lights. Reach '+config.target+' in five minutes.',[['Play',start],['Settings',settings]]);
+ }
+ function pauseMenu(){show('paused','Intermission',build()+' • '+total+' points',[['Resume',resume],['Settings',settings],['Restart',start],['Exit to title',title]])}
+ function resume(){player.game.pause();play()}
+ function pause(){
+  if(mode!=='run')return;
+  tick();if(mode!=='run')return;
+  if(lease<=0){tip='Pause time spent';until=performance.now()+1400;return}
+  player.game.pause();pauseMenu();
+ }
+ bar.onclick=pause;
+ function key(e){
+  if(closed)return;
+  const k=e.code;
+  if(k==='KeyR')return;
+  if(mode==='run'&&!['Space','Enter','Escape'].includes(k))return;
+  if(!['Space','Enter','Escape','KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return;
+  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  if(mode==='run'){pause();return}
+  if(mode==='award'||mode==='starting')return;
+  if(k==='Escape'){if(mode==='paused'||mode==='settings')resume();return}
+  if(k==='Space'||k==='Enter'){items[choice][1]();return}
+  choice=(choice+(['KeyW','KeyA','ArrowLeft','ArrowUp'].includes(k)?-1:1)+items.length)%items.length;highlight();
+ }
+ window.addEventListener('keydown',key,true);title();draw();
+ return {restart:start,dispose(){
+  closed=true;generation++;cancelAnimationFrame(frame);window.removeEventListener('keydown',key,true);
+  player?.dispose();menu.remove();bar.remove();root.style.position=original;audio?.close().catch(()=>{});
+ }};
+}
+
 window.startScene=async function(data,runtimeURL){
  const scene=JSON.parse(data);
  const runtime=await import(runtimeURL);
  const root=document.querySelector('main');
  let current;
+ if(scene.world?.id==='scene-change' && scene.arcadeSession?.format==='cue-relay/1'){
+   current=mountRelay(root,scene,runtime.mountGame,(line,hint,menu)=>{
+     window.gameLabel=line;window.cueHint=hint;window.cueMenu=menu;
+   },true);
+   document.getElementById('restart').onclick=current.restart;
+   window.addEventListener('pagehide',()=>current.dispose(),{once:true});
+   return;
+ }
  function restart(){
    current?.dispose();root.replaceChildren();
    const trim = ((scene.world?.id === 'counterweight') ||
@@ -82,7 +242,17 @@ export function paintScene(ctx,width,height,win,game){
   ctx.fillStyle='#fcf4cf';ctx.font='bold 21px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(game.title,24,20,470);ctx.textAlign='right';ctx.fillText(win.gameLabel||'',935,20,410);
   ctx.textAlign='center';ctx.fillStyle='white';
-  ctx.fillText(sceneHint(game),480,497,906);
+  ctx.fillText(win.cueMenu?'Stick to choose · A select':win.cueHint?win.cueHint+'   /   A pause · B restart':sceneHint(game),480,497,906);
+  if(win.cueMenu){
+    const m=win.cueMenu;
+    ctx.fillStyle='#07142ded';ctx.fillRect(64,80,832,380);
+    ctx.fillStyle='#ffcc66';ctx.font='bold 38px Georgia';ctx.fillText(m.heading,480,140,740);
+    ctx.font='bold 19px system-ui';ctx.fillStyle='#fff4df';ctx.fillText(m.detail,480,193,780);
+    m.labels.forEach((name,i)=>{
+      ctx.fillStyle=i===m.choice?'#ffcc66':'#14294a';ctx.fillRect(284,228+i*53,392,46);
+      ctx.fillStyle=i===m.choice?'#10172a':'white';ctx.fillText(name,480,251+i*53,360);
+    });
+  }
   ctx.restore();
   if(game.id==='NXA-000026'){
     const c=win.document.querySelector('canvas'),p=win.arcadeCursor;
