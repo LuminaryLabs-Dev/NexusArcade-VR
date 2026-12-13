@@ -118,8 +118,12 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
   }else if(mode==='playing'){
    if (waitForRelease) {
      waitForRelease = input.a || input.b || (active.id==='NXA-000017' && input.yButton);
-     previous = {...input};
-     return;
+     // A joystick edge can arrive on the very frame Start is released.
+     // Compare it with the previous frame before consuming this input.
+     if(waitForRelease || active.id!=='NXA-000017'){
+       previous = {...input};
+       return;
+     }
    }
    if(active.id==='NXA-000017'){
      const win=frame.contentWindow;
