@@ -8,7 +8,7 @@ const root='validation-renders/M05-05F';
 export async function captureLivingF(page,base,urban){
  await mkdir(root,{recursive:true});const records=[],state=()=>page.evaluate(()=>showroomQA.state()),read=()=>page.evaluate(()=>showroomQA.living());
  const load=async enabled=>{
-  await page.goto(base+'?offline=1&roofQA=1&debug=1&cohesion=0'+(enabled?'':'&living=0'));
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&architecture=0&cohesion=0'+(enabled?'':'&living=0'));
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const s=await state();assert(s.ready,s.error);assert(s.m04.atmosphereE?.refined);const c=await page.evaluate(()=>showroomQA.city());assert.equal(c.modern.blocks,urban.totalBuildings);assert.equal(c.modern.urbanD.network.edges,478);assert.equal(Boolean(c.modern.livingF),enabled);
   await page.evaluate(()=>showroomQA.featureTime(0));await page.addStyleTag({content:'header,footer,#directory,#loading,#hint,#status,#engage,#network-status,#gameui,#xr,#directory-button {visibility:hidden!important}'});

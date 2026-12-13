@@ -10,6 +10,8 @@ import {addM03Bench,createM03Landscape} from './m03-environment.mjs';
 import {createBudgetedLandscape} from './m04-foliage.mjs';
 import {createM05Features} from './m05-features.mjs';
 import {visualProfile} from '../../Project/Scenes/m05-visual-policy.mjs';
+import {H,hPoint} from '../../Project/Scenes/m05-architecture-H.mjs';
+import {mountArchitectureH} from './m05-architecture-H.mjs';
 import {GRATE} from '../../Project/Scenes/m05-grate-policy.mjs';
 
 const mat=(color,roughness=.7,metalness=.14)=>new T.MeshStandardMaterial({color,roughness,metalness});
@@ -98,7 +100,7 @@ function deckSurfaceMaterial(){
  for(const t of [map,roughnessMap,bumpMap]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,8);}
  return new T.MeshStandardMaterial({map,roughnessMap,bumpMap,roughness:.78,metalness:.18,bumpScale:.012});
 }
-function buildDeckDetails(g){
+function buildDeckDetails(g,architecture=null){
  const panelMaterial=mat(0x3b4855,.46,.62),insetMaterial=mat(0x202c37,.56,.48),screwMaterial=mat(0xaab4bf,.28,.82);
  const panels=new T.InstancedMesh(capsule(.46,.018,.28,.018),panelMaterial,16),insets=new T.InstancedMesh(box(.24,.004,.012),insetMaterial,16),screws=new T.InstancedMesh(new T.CylinderGeometry(.008,.008,.008,8),screwMaterial,64);
  const cursor=new T.Object3D(),axis=new T.Vector3(0,1,0);
@@ -106,7 +108,7 @@ function buildDeckDetails(g){
   for(const sx of [-.17,.17])for(const sz of [-.085,.085]){const p=new T.Vector3(sx,.025,sz).applyAxisAngle(axis,a).add(new T.Vector3(x,0,z));cursor.position.copy(p);cursor.rotation.set(0,0,0);cursor.updateMatrix();screws.setMatrixAt(k++,cursor.matrix);}
  }
  panels.instanceMatrix.needsUpdate=true;insets.instanceMatrix.needsUpdate=true;screws.instanceMatrix.needsUpdate=true;panels.name='Flush rooftop service panels';insets.name='Recessed service slots';screws.name='Service panel fasteners';g.add(panels,insets,screws);
- const railGlow=put(g,new T.TorusGeometry(roofRailRadius,.012,5,160),new T.MeshStandardMaterial({color:0x2b7377,emissive:0x1c7a80,emissiveIntensity:.32,roughness:.34,metalness:.38}),0,1.17,0);railGlow.rotation.x=-Math.PI/2;railGlow.name='Subtle perimeter handrail light';
+ const railGlow=put(g,new T.TorusGeometry(roofRailRadius,.012,5,160),new T.MeshStandardMaterial({color:0x2b7377,emissive:0x1c7a80,emissiveIntensity:.32,roughness:.34,metalness:.38}),0,architecture?H.guardHeight-.075:1.17,0);railGlow.rotation.x=-Math.PI/2;railGlow.name='Subtle perimeter handrail light';
  const ringMaterial=mat(0x687888,.42,.62);for(const [inner,outer] of [[17.18,17.205],[14.92,14.945]]){const ring=put(g,new T.RingGeometry(inner,outer,160),ringMaterial,0,.006,0);ring.rotation.x=-Math.PI/2;}
 }
 function detailPlanter(g,x,z,angle,flora){
@@ -119,7 +121,7 @@ function detailPlanter(g,x,z,angle,flora){
  }
  const uplight=mat(0x8a6846,.38,.55);uplight.emissive.setHex(0x8c5525);uplight.emissiveIntensity=.28;const geo=new T.CylinderGeometry(.028,.036,.026,8);for(const sx of [-.56,.56])for(const sz of [-.19,.19])put(foliage,geo,uplight,sx,.455,sz);
 }
-function buildRoundDeck(g){
+function buildRoundDeck(g,architecture=null){
  const segments=160;
  const core=new T.CylinderGeometry(roofRadius,roofRadius,14,segments,1,true);
  put(g,core,body,0,-7.36,0);
@@ -132,13 +134,14 @@ function buildRoundDeck(g){
  put(g,new T.CylinderGeometry(19.96,19.96,.45,segments,1,true),body,0,.225,0);
  put(g,new T.CylinderGeometry(19.72,19.72,.45,segments,true),new T.MeshStandardMaterial({color:0x394350,roughness:.77,side:T.BackSide}),0,.225,0);
  annulus(19.72,19.96,.45,alloy);
- put(g,new T.CylinderGeometry(roofRailRadius,roofRailRadius,.78,segments,1,true),glass,0,.84,0);
- const post=box(.068,.83,.077);
+ const guardTop=architecture?H.guardHeight:1.246,glassHeight=architecture?guardTop-.45-.025:.78;
+ put(g,new T.CylinderGeometry(roofRailRadius,roofRailRadius,glassHeight,segments,1,true),glass,0,.45+glassHeight/2,0);
+ const post=box(.068,architecture?guardTop-.41:.83,.077);
  for(let i=0;i<64;i++){
   const a=i*Math.PI/32;
-  put(g,post,alloy,Math.sin(a)*roofRailRadius,.84,Math.cos(a)*roofRailRadius,a);
+  put(g,post,alloy,Math.sin(a)*roofRailRadius,architecture?(.41+guardTop)/2:.84,Math.cos(a)*roofRailRadius,a);
  }
- const cap=put(g,new T.TorusGeometry(roofRailRadius,.048,6,segments),alloy,0,1.246,0);cap.rotation.x=-Math.PI/2;
+ const cap=put(g,new T.TorusGeometry(roofRailRadius,.048,6,segments),alloy,0,guardTop,0);cap.rotation.x=-Math.PI/2;
  // Thin facade ribs continue below the slab; the entire deck stays open to the sky.
  const rib=box(.118,13.5,.085);
  for(let i=0;i<80;i++){
@@ -147,22 +150,24 @@ function buildRoundDeck(g){
  }
  return top;
 }
-export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search=''}){
+export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,environment=null,m04=null,stability=null,search='',architecture=null}){
  const g=new T.Group();g.name='RooftopScene';root.add(g);
  const modernCity=stability&&!stability.safe&&new URLSearchParams(search).get('city')!=='legacy'?{atlasSize:stability.platform==='quest'?768:512,massing:new URLSearchParams(search).get('massing')!=='0',roofkit:new URLSearchParams(search).get('roofkit')!=='0',facades:new URLSearchParams(search).get('facades')!=='0',urban:new URLSearchParams(search).get('urban')!=='0',living:livingProfile(search,stability.platform,stability.safe)}:null;
  const skydome=sky(g,m04,dynamic),basin=buildBasin(g,dynamic,m04?.skylineEnabled?m04:null,Boolean(stability?.compat),modernCity,m04);
- const deck=buildRoundDeck(g),artProfile=stability?visualProfile(search,stability.platform,stability.quality,stability.safe):null,glassFloorActive=Boolean(artProfile?.floor),grateActive=Boolean(artProfile?.grate);
- buildDeckDetails(g);
+ const deck=buildRoundDeck(g,architecture),artProfile=stability?visualProfile(search,stability.platform,stability.quality,stability.safe):null,glassFloorActive=Boolean(artProfile?.floor),grateActive=Boolean(artProfile?.grate);
+ buildDeckDetails(g,architecture);
+ const architectural=architecture?mountArchitectureH(g,architecture,addBounds,dynamic):null;
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;
- buildM01Gardens(g,addObstacle,flora,Boolean(stability));
- for(let q=0;q<4;q++){
+ buildM01Gardens(g,addObstacle,flora,Boolean(stability),architecture,addBounds);
+ if(!architecture)for(let q=0;q<4;q++){
   const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
   for(const r of [5.1,6.9,9.1,11.2,13.2,15.2,17.2]){
    put(g,box(.19,.016,.1),cyan,x*r,.01,z*r,a);
   }
  }
- // Benches stay on the perimeter, tangent to the new circle.
- for(const [x,z,angle] of [[-6.1,-16.4,-.36],[6.1,-16.4,.36],[-16.4,4.8,1.86],[16.4,-4.8,1.86]]){
+ // H terrace bays: bench setback and fixture ties share the architectural policy.
+ if(architecture){for(const bay of architecture.bays){const [x,z]=bay.bench;const b=flora?addM03Bench(g,environment,x,z,bay.a):addGroundedBench(g,x,z,bay.a);addObstacle(b,bay.id+'-bench');for(const f of bay.fixtures){const p=planters(g,f.p[0],f.p[1],f.a,flora);p.updateWorldMatrix(true,true);const b=new T.Box3().setFromObject(p);addBounds(f.id+'-planter',[b.min.x,0,b.min.z],[b.max.x,.95,b.max.z]);}}}
+ else for(const [x,z,angle] of [[-6.1,-16.4,-.36],[6.1,-16.4,.36],[-16.4,4.8,1.86],[16.4,-4.8,1.86]]){
   const b=flora?addM03Bench(g,environment,x,z,angle):addGroundedBench(g,x,z,angle);addObstacle(b,'bench-'+x+'-'+z);
   const p=planters(g,x+Math.cos(angle)*1.85,z-Math.sin(angle)*1.85,angle,flora);addObstacle(p,'planter-'+x+'-'+z);
  }
@@ -200,7 +205,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
  const poolMaterial=new T.MeshBasicMaterial({map:poolTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  const poolGeometry=new T.PlaneGeometry(4.6,4.6);
  const names=['SOUTHEAST','NORTHWEST','NORTHEAST','SOUTHWEST'];
- for(const group of new Set(cabinets.map(c=>c.group))){
+ if(!architecture)for(const group of new Set(cabinets.map(c=>c.group))){
   const members=cabinets.filter(c=>c.group===group);const [x,z]=m04?[members.reduce((n,c)=>n+c.position[0],0)/members.length,members.reduce((n,c)=>n+c.position[2],0)/members.length]:roofCenters[group],y=Math.atan2(-x,-z);
   if(!grateActive){const pool=put(g,poolGeometry,poolMaterial,x,.005,z);pool.rotation.x=-Math.PI/2;}
   const markerRadius=m04?10.15/Math.hypot(x,z):1.70;const sx=x*markerRadius,sz=z*markerRadius;
@@ -221,5 +226,5 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
  flora?.finish();
  const aquarium=detailAquarium(g,named),fish=buildM01Fish(g,dynamic,root);
  const features=stability?createM05Features(g,deck,cabinets,basin.cloudObstacles(),dynamic,stability,search):null;
- return {features,tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),urbanGraph:()=>basin.urbanGraph(),livingEvidence:()=>basin.livingEvidence(),setLivingTime:value=>basin.setLivingTime(value),forceSkylineTier:tier=>basin.force(tier),heroProof:(id,tier)=>basin.heroProof(id,tier),roofAssetProof:(id,tier)=>basin.roofAssetProof(id,tier),roofAssemblyProof:id=>basin.roofAssemblyProof(id),facadeProof:(id,night,close)=>basin.facadeProof(id,night,close),facadeSwatches:id=>basin.facadeSwatches(id),setFacadeDaylight:value=>basin.setFacadeDaylight(value),dispose:()=>basin.dispose(),botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);if(!m04?.airUniforms?.()||!m04.skyEnabled)skydome.uniforms.t.value=t*.001;if(view)basin.update(view,t);aquarium.update(t);fish.update(t)}};
+ return {features,architectureEvidence:()=>architectural?.evidence()??null,tankFittings:aquarium.fittings,skylineEvidence:()=>basin.evidence(),cityEvidence:()=>basin.cityStats(),urbanGraph:()=>basin.urbanGraph(),livingEvidence:()=>basin.livingEvidence(),setLivingTime:value=>basin.setLivingTime(value),forceSkylineTier:tier=>basin.force(tier),heroProof:(id,tier)=>basin.heroProof(id,tier),roofAssetProof:(id,tier)=>basin.roofAssetProof(id,tier),roofAssemblyProof:id=>basin.roofAssemblyProof(id),facadeProof:(id,night,close)=>basin.facadeProof(id,night,close),facadeSwatches:id=>basin.facadeSwatches(id),setFacadeDaylight:value=>basin.setFacadeDaylight(value),dispose:()=>{architectural?.dispose();basin.dispose();},botanicalEvidence:()=>flora?.evidence()??{status:'fallback',error:environment?.error??'M03 unavailable'},update(t,view){flora?.update(t,view);if(!m04?.airUniforms?.()||!m04.skyEnabled)skydome.uniforms.t.value=t*.001;if(view)basin.update(view,t);aquarium.update(t);fish.update(t)}};
 }

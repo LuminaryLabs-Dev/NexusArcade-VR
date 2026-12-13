@@ -11,6 +11,7 @@ import {captureUrbanD} from './m05-urban-proof.mjs';
 import {captureAtmosphereE} from './m05-atmosphere-proof.mjs';
 import {captureLivingF} from './m05-living-proof.mjs';
 import {captureCohesionG} from './m05-cohesion-proof.mjs';
+import {captureArchitectureH} from './m05-architecture-proof.mjs';
 const root=resolve('dist'),mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),f=resolve(root,'.'+(p.endsWith('/')?p+'index.html':p));if(!f.startsWith(root+'/'))throw Error('path');res.writeHead(200,{'Content-Type':mime[extname(f)]??'application/octet-stream'});res.end(await readFile(f));}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser,page;
@@ -18,7 +19,7 @@ try{
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(90000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('crash',()=>errors.push('page crashed'));page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|M05 floor update|VALIDATE_STATUS/i.test(m.text()))errors.push(m.text().slice(0,2000));});
- await page.goto('http://127.0.0.1:'+server.address().port+'/?offline=1&roofQA=1&debug=1');
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?offline=1&roofQA=1&debug=1&architecture=0');
  await page.waitForFunction(()=>window.showroomQA?.state().render.frame>2||window.showroomQA?.state().error);
  const state=()=>page.evaluate(()=>showroomQA.state());const first=await state();
  assert(first.ready,first.error);assert.equal(first.stability.profile.platform,'web');assert(first.stability.profile.compat);assert(first.stability.profile.atmosphereE&&first.stability.profile.airRefined&&first.stability.profile.analyticSky);assert(first.m04.atmosphereE?.skyTriangles===1&&first.m04.atmosphereE.skyCubeTextures===0);assert(first.m04.atmosphereE.daylight>.95);assert.equal(first.stability.modelSource,'./assets/showroom-web.glb.gz');assert.equal(first.bindings,16);assert(first.lods.every(l=>l.triangles[0]<=9500),JSON.stringify(first.lods));assert.equal(first.botanical.instances,480);assert.deepEqual(first.texture,[1920,1080]);assert.equal(first.features.signs.count,16);assert.equal(first.features.signs.draws,3);assert.equal(first.features.floor.targetSize,384);assert.deepEqual({kind:first.features.floor.surface.kind,inner:first.features.floor.surface.innerRadius,outer:first.features.floor.surface.outerRadius,extra:first.features.floor.surface.additionalGeometry,transmission:first.features.floor.surface.transmission},{kind:'flush-optical-glass',inner:3.08,outer:10.7,extra:0,transmission:false});const grate=first.features.floor.grate;assert.equal(grate.kind,'raised-radial-cutout');assert.equal(grate.height,.025);assert.equal(grate.triangles,320);assert.equal(grate.draws,1);assert.equal(grate.extraLights,0);assert.equal(grate.extraPasses,0);assert(grate.receiverMeshes>0&&grate.receiverMaterials>0,JSON.stringify(grate));assert.equal(first.features.clouds.banks,3);assert.deepEqual(first.features.clouds.heightRange,[-48,96]);assert.equal(first.features.clouds.slicesPerBank,5);assert(first.features.clouds.obstacleCount>=25);
@@ -49,4 +50,5 @@ try{
  if(process.env.CAPTURE_M05_E==='1')await captureAtmosphereE(page,'http://127.0.0.1:'+server.address().port+'/',urban);
  await captureLivingF(page,'http://127.0.0.1:'+server.address().port+'/',urban);assert.deepEqual(errors,[]);
  if(process.env.CAPTURE_M05_G==='1')await captureCohesionG(page,'http://127.0.0.1:'+server.address().port+'/');assert.deepEqual(errors,[]);
+ if(process.env.CAPTURE_M05_H==='1')await captureArchitectureH(page,'http://127.0.0.1:'+server.address().port+'/');assert.deepEqual(errors,[]);
 }catch(e){if(page)console.error('WEB BUDGET STATE',JSON.stringify(await page.evaluate(()=>window.showroomQA?.state()).catch(()=>null)));throw e;}finally{await browser?.close();await new Promise(r=>server.close(r));}

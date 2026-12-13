@@ -1,0 +1,36 @@
+name: Qualify isolated M05-05H architecture candidate
+on:
+  push:
+    branches: [m05-05h-architectural-cohesion-candidate]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qualify-m05-h
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package and run regressions
+        run: node scripts/build.mjs --package-only
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Qualify G baseline and H architecture, collisions, engagement and actual renders
+        env:
+          CAPTURE_M05_H: '1'
+        run: node scripts/smoke-web-budget.mjs
+      - name: Retain qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M05-05H-qualification-renders
+          path: validation-renders
+          if-no-files-found: warn

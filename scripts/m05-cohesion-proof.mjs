@@ -11,7 +11,7 @@ export async function captureCohesionG(page,base){
  const waitFrame=async n=>page.waitForFunction(n=>{const s=showroomQA.state();return s.error||s.render.frame>n+2;},n);
  const check=(s,limit)=>{assert(s.ready,s.error);assert(s.features.floor.ready&&!s.features.floor.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission);assert(s.render.triangles>0&&s.render.triangles<=limit,JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);};
  for(const enabled of [false,true]){
-  await page.goto(base+'?offline=1&roofQA=1&debug=1'+(enabled?'':'&cohesion=0'));
+  await page.goto(base+'?offline=1&roofQA=1&debug=1&architecture=0'+(enabled?'':'&cohesion=0'));
   await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
   const first=await state();check(first,260000);assert.equal(first.features.cohesion.enabled,enabled);
   await page.evaluate(()=>{showroomQA.featureTime(0);showroomQA.livingTime(0);});

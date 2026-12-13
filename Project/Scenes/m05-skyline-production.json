@@ -6,7 +6,7 @@
     "peakTriangles": 152822,
     "tests": 65
   },
-  "active": "M05-05G",
+  "active": "M05-05H",
   "sequence": [
     {
       "id": "M05-05A",
@@ -111,13 +111,30 @@
     {
       "id": "M05-05G",
       "title": "Visual cohesion and final qualification",
-      "status": "implementation-candidate",
+      "status": "accepted-for-H",
       "validation": "Validation/M05-05G.md",
       "evidence": {
         "branch": "m05-05g-release-candidate",
         "parent": "69d817e8d4b7864acc29d8fcf01612aa7c8dfd64",
         "scope": "Day/night rooftop cohesion, budget ranking optimization, matched browser renders and sustained resource qualification",
-        "review": "Pending automated G gate, actual render review and physical Quest validation. No deployment or main promotion."
+        "review": "Owner positive review and requested H. Automated qualification passed; physical Quest not certified.",
+        "commit": "8a79d19d7bb56915b5a4ff5192fe3e7f0f9ef390",
+        "workflowRun": 49046650156,
+        "tests": 105,
+        "browserPeak": 164095,
+        "galleryPeak": 164088,
+        "artifactId": 16648268857
+      }
+    },
+    {
+      "id": "M05-05H",
+      "title": "Rooftop stage and architectural integration",
+      "status": "implementation-candidate",
+      "validation": "Validation/M05-05H.md",
+      "evidence": {
+        "branch": "m05-05h-architectural-cohesion-candidate",
+        "parent": "8a79d19d7bb56915b5a4ff5192fe3e7f0f9ef390",
+        "review": "Pending new layout geometry, live browser qualification and owner visual review."
       }
     }
   ],

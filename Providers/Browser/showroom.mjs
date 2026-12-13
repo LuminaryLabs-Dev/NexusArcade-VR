@@ -3,6 +3,7 @@ import {buildRooftop} from './rooftop-art.mjs';
 import {loadM03Environment} from './m03-environment.mjs';
 import {loadM04} from './m04-runtime.mjs';
 import {parseM04Stability,desktopPixelRatio} from '../../Project/Scenes/m04-stability.mjs';
+import {architectureHEnabled,layoutHCabinets,planArchitectureH} from '../../Project/Scenes/m05-architecture-H.mjs';
 import {candidateCabinetRows} from '../../Project/Scenes/m04-policy.mjs';
 import {layoutRooftop,onRoof,roofSpawn,roofCabinetScale} from '../../Project/Scenes/rooftop-layout.mjs';
 import {createCabinetLods,markCabinetFineDetails} from './cabinet-lod.mjs';
@@ -20,6 +21,7 @@ import {validateBindings,showroomHash,showroomBytes,compressedHash,compressedByt
 const roofQA=new URLSearchParams(location.search).get('roofQA')==='1';
 const m04Mode=new URLSearchParams(location.search).get('m04')!=='0';
 const stability=parseM04Stability(location.search,navigator.userAgent);
+const hEnabled=m04Mode&&architectureHEnabled(location.search,stability.safe);
 let webGovernor=null,modelSource=originalShowroomSource;
 let m04=null,m04Lights=null;
 let proofCamera=null,proofScene=null,roofMetrics=null;
@@ -151,7 +153,7 @@ async function mountModel(gltf){
   for(const o of [...root.children])if(/^Cabinet_NXA-/.test(originalName(gltf,o))&&!eligible.has(originalName(gltf,o)))o.removeFromParent();
   markStage('m03-assets');const environment=await loadM03Environment({budgeted:m04Mode});
   if(m04Mode){markStage('m04-assets');m04=await loadM04(stability,markStage);}
-  markStage('rooftop-mount');roomFinish=buildRooftop(root,original,cabinets,{addObstacle,addBounds,dynamic,environment,m04,stability:m04Mode?stability:null,search:location.search});
+  markStage('rooftop-mount');roomFinish=buildRooftop(root,original,cabinets,{addObstacle,addBounds,dynamic,environment,m04,stability:m04Mode?stability:null,search:location.search,architecture:hEnabled?planArchitectureH():null});
   if(roofQA){
    root.updateMatrixWorld(true);
    roofMetrics={tankRadius:outerRadius([original('AquariumStonePlinth'),...roomFinish.tankFittings]),cabinets:[]};
@@ -234,7 +236,7 @@ function update(t){if(!runtime||!ready)return;const dt=lastFrame?Math.min(.05,Ma
 }
 function resize(){if(!renderer||session||contextLost)return;const w=innerWidth,h=innerHeight;renderer.setPixelRatio(m04Mode?desktopPixelRatio(stability,w,h,devicePixelRatio||1):Math.min(devicePixelRatio||1,1.5,2560/Math.max(1,w),1440/Math.max(1,h)));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 async function startXR(){if(!ready||!navigator.xr||session)return;release('enter-xr');resetInput();try{const xr=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor'],optionalFeatures:['bounded-floor']});session=xr;xr.addEventListener('end',()=>{release('xr-end');session=null;lastXRRelease=false;camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.rotation.set(0,0,0);resetInput();resize();syncUI()},{once:true});xr.addEventListener('visibilitychange',()=>{if(xr.visibilityState!=='visible'){release('xr-visibility');resetInput()}});camera.position.set(0,0,0);camera.rotation.set(0,0,0);rig.rotation.y=yaw;renderer.xr.setReferenceSpaceType('local-floor');if(m04Mode)renderer.xr.setFramebufferScaleFactor(stability.xrScale);await renderer.xr.setSession(xr);directory.hidden=true;status.textContent='WebXR · native framebuffer scale · point and trigger to engage · left X to leave'}catch(e){status.textContent='VR unavailable: '+e.message;if(session)await session.end().catch(()=>{});session=null;camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.rotation.set(0,0,0);resize()}}
-async function start(){markStage('catalog');if(m04Mode)modelSource=validateWebModelSource(await json('./showroom-web-model.json'));const [layout,bindings,catalog]=await Promise.all([json('./showroom-layout.json'),json('./showroom-bindings.json'),json('./catalog.json')]);cabinets=(m04Mode?candidateCabinetRows:layoutRooftop)(validateBindings(layout,bindings,catalog));spawnPosition=roofSpawn;
+async function start(){markStage('catalog');if(m04Mode)modelSource=validateWebModelSource(await json('./showroom-web-model.json'));const [layout,bindings,catalog]=await Promise.all([json('./showroom-layout.json'),json('./showroom-bindings.json'),json('./catalog.json')]);cabinets=(hEnabled?layoutHCabinets:m04Mode?candidateCabinetRows:layoutRooftop)(validateBindings(layout,bindings,catalog));spawnPosition=roofSpawn;
  markStage('renderer-create');renderer=new THREE.WebGLRenderer({canvas,antialias:m04Mode?stability.antialias:true,preserveDrawingBuffer:false});if(m04Mode)installContextDiagnostics();markStage('renderer-created');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.xr.enabled=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x11151b);rig=new THREE.Group();camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.025,roofSkyFar);camera.position.set(0,1.55,0);camera.rotation.set(pitch,yaw,0,'YXZ');rig.add(camera);scene.add(rig);
  document.querySelector('header small').textContent='ROOFTOP ARCADE';
  const hemi=new THREE.HemisphereLight(0xa5c1f5,0x73747e,2.32);scene.add(hemi);const fill=new THREE.DirectionalLight(0xffd0a4,2.07);fill.position.set(-21,16,-14);scene.add(fill);const local=[];for(const x of [-4,0,4]){const l=new THREE.PointLight(0xffd7a3,26,8,2);l.position.set(x,2.9,-1);scene.add(l);local.push(l);}m04Lights={hemi,sun:fill,local};
@@ -254,6 +256,7 @@ window.showroomQA={canStand:(x,z)=>Boolean(runtime?.canStand(x,z,obstacles)),sta
 if(roofQA){
  window.showroomQA.forceSkylineTier=tier=>roomFinish?.forceSkylineTier(tier);
  window.showroomQA.city=()=>roomFinish?.cityEvidence();
+ window.showroomQA.architecture=()=>roomFinish?.architectureEvidence()??null;
  window.showroomQA.urbanGraph=()=>roomFinish?.urbanGraph();
  window.showroomQA.skyline=()=>roomFinish?.skylineEvidence();
  window.showroomQA.roofGeometry=()=>roofMetrics;
