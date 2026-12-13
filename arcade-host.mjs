@@ -15,8 +15,8 @@ const profiles={
   'NXA-000009':{a:'Space',b:'Escape',note:'A: pump · B: pause'},
   'NXA-000010':{a:'Space',b:'Enter',note:'A: close doors · B: recenter'},
   'NXA-000011':{a:'Space',b:'Enter',note:'A/B: switch junction · original UI for start'},
-  'NXA-000013':{a:'Space',b:'KeyE',note:'A: jump · B: grapple · extra controls in game UI'},
-  'NXA-000014':{a:'Space',b:'Enter',note:'A: jump · B: enter'},
+  'NXA-000013':{a:'Space',b:'KeyE',menus:['#intro #start','#clear #again'],note:'A: jump · B: grapple · extra controls in game UI'},
+  'NXA-000014':{a:'Space',b:'Enter',menus:['#panel #resume','#panel #levels button'],note:'A: jump · B: enter'},
   'NXA-000015':{a:'Enter',b:'Escape',note:'A: serve · B: pause · recipe controls in game UI'},
   'NXA-000016':{a:'KeyE',b:'Escape',note:'A: rescue · B: pause'}
 };
@@ -36,11 +36,11 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  const setStatus=t=>status.textContent=t;
  function remember(){try{localStorage.setItem(storageKey,games[selected]?.id??'')}catch{}}
  function focus(){try{window.focus();canvas.focus({preventScroll:true})}catch{}}
- function send(type,code){try{const w=frame?.contentWindow;if(!w)return;const key=keyName(code),e=new w.KeyboardEvent(type,{key,code,bubbles:true,cancelable:true,location:code==='ShiftRight'?2:0});w.dispatchEvent(e)}catch{}}
+ function send(type,code){try{const w=frame?.contentWindow;if(!w)return;const key=keyName(code),e=new w.KeyboardEvent(type,{key,code,bubbles:true,cancelable:true,location:code==='ShiftRight'?2:0});(profiles[active?.id]?.menus?w.document:w).dispatchEvent(e)}catch{}}
  function release(){for(const c of held)send('keyup',c);held.clear();previous=neutral()}
  function stopCapture(){if(stream)for(const t of stream.getTracks())t.stop();if(video){video.pause();video.srcObject=null}stream=null;video=null;sourceCanvas=null}
  function closeUI(){if(!ui)return;ui=false;if(frame)frame.classList.remove('original-game');uiButton.textContent='GAME UI';release();focus()}
- function unload(){pending?.abort();pending=null;
+ function unload(){choice=0;pending?.abort();pending=null;
  session?.dispose();session=null;container?.remove();container=null;consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
  function library(message=''){unload();mode=games.length?'library':'loading';error=typeof message==='string'?message:'';setStatus(games.length?'W/S select · Enter launch · L library':'Loading catalog…');focus()}
  function pick(index){selected=(index+games.length)%games.length;remember()}
@@ -127,6 +127,17 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
   if(hit?.action==='select')pick(hit.index);
   return null;
  }
+ // Some reviewed interfaces draw their start and resume controls outside the canvas.
+ function cabinetMenu(){
+   const selectors=profiles[active?.id]?.menus,doc=frame?.contentDocument;
+   if(!selectors||!doc)return null;
+   for(const selector of selectors){
+     const choices=Array.from(doc.querySelectorAll(selector)).filter(b=>b.getClientRects().length&&!b.disabled);
+     if(choices.length)return choices;
+   }
+   return null;
+ }
+ let choice=0;
  function tick(input){
   if(ui)return;
   const rising=(k)=>input[k]&&!previous[k];
@@ -162,6 +173,18 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
      previous={...input};
      return;
    }
+   const menu=cabinetMenu();
+   if(menu){
+     if(held.size)release();
+     if(Math.abs(input.y)>.3&&Math.abs(previous.y)<=.3)choice=(choice+menu.length+Math.sign(input.y))%menu.length;
+     if(rising('a')){
+       menu[choice%menu.length].click();
+       choice=0;
+       waitForRelease=true;
+     }
+     previous={...input};return;
+   }
+   choice=0;
    const next=mappedKeys(input,active.id);
    if(active.entry==='game.nexus'&&active.id==='NXA-000026'){
      next.clear();
@@ -183,6 +206,18 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
    screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
    if(!session&&!frame?.dataset.session&&active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
+   const menu=cabinetMenu();
+   if(menu){
+     screen.save();
+     screen.fillStyle='#08152b';screen.fillRect(0,0,W,H);
+     screen.textAlign='center';screen.fillStyle='#f2f7ff';screen.font='bold '+H*.087+'px system-ui';
+     screen.fillText(active.title,W/2,H*.34,W*.88);
+     screen.fillStyle='#75ead1';screen.font='bold '+H*.054+'px system-ui';
+     screen.fillText('A / ENTER   ·   '+menu[choice%menu.length].innerText.trim().replace(/\s+/g,' '),W/2,H*.56,W*.9);
+     screen.fillStyle='#ccd7ef';screen.font=H*.035+'px system-ui';
+     screen.fillText(menu.length>1?'Stick up / down to choose a stage':profiles[active.id].note,W/2,H*.74,W*.9);
+     screen.restore();
+   }
    if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow,brakeLabel);
    return true;
   }catch{return false}
