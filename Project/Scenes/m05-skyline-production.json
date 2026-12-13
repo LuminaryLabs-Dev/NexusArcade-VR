@@ -6,7 +6,7 @@
     "peakTriangles": 152822,
     "tests": 65
   },
-  "active": "M05-05E",
+  "active": "M05-05G",
   "sequence": [
     {
       "id": "M05-05A",
@@ -99,19 +99,26 @@
     {
       "id": "M05-05F",
       "title": "Living city systems",
-      "status": "isolated-candidate-awaiting-E",
+      "status": "accepted-by-owner",
       "validation": "Validation/M05-05F.md",
       "evidence": {
         "parent": "b90325c38e1d271db33e7c9b86dded5e8897dd50",
         "branch": "m05-05f-living-city-candidate",
-        "review": "Owner requested F. E2 shader correction on main requalifying separately. Do not promote until E passes; F branch has independent non-deploying browser gate."
+        "review": "Owner explicitly accepted F and authorized G. Independent automated qualification remains separate from owner approval.",
+        "commit": "69d817e8d4b7864acc29d8fcf01612aa7c8dfd64"
       }
     },
     {
       "id": "M05-05G",
       "title": "Visual cohesion and final qualification",
-      "status": "blocked-by-F",
-      "validation": "Validation/M05-05G.md"
+      "status": "implementation-candidate",
+      "validation": "Validation/M05-05G.md",
+      "evidence": {
+        "branch": "m05-05g-release-candidate",
+        "parent": "69d817e8d4b7864acc29d8fcf01612aa7c8dfd64",
+        "scope": "Day/night rooftop cohesion, budget ranking optimization, matched browser renders and sustained resource qualification",
+        "review": "Pending automated G gate, actual render review and physical Quest validation. No deployment or main promotion."
+      }
     }
   ],
   "constraints": {

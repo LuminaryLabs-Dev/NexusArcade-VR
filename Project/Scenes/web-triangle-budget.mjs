@@ -21,6 +21,8 @@ export function selectWebSubmissions(entries,target=WEB_TRIANGLE_TARGET,limit=WE
  let mandatory=0,requested=0;
  for(const e of entries){if(!Number.isSafeInteger(e.cost)||e.cost<0)throw Error('Invalid draw cost');requested+=e.cost;if(e.required)mandatory+=e.cost;}
  if(mandatory>limit)return {ok:false,mandatory,requested,submitted:0,omitted:0,chosen:new Set()};
+ // No sort or distance ranking is necessary when all draws fit.
+ if(requested<=Math.max(target,mandatory))return {ok:true,mandatory,requested,submitted:requested,omitted:0,chosen:new Set(entries.map(e=>e.id))};
  const chosen=new Set(),optional=[];
  for(const e of entries){if(e.required)chosen.add(e.id);else optional.push(e);}
  let submitted=mandatory;

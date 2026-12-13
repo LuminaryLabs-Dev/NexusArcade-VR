@@ -3,12 +3,12 @@ import {GLASS_FLOOR} from '../../Project/Scenes/m05-visual-policy.mjs';
 import {GRATE} from '../../Project/Scenes/m05-grate-policy.mjs';
 // One annulus, one opaque alpha-tested draw. Pattern is evaluated in world
 // meters, not screen coordinates; no geometry per individual bar.
-const signalHeader='uniform sampler2D uFloorA,uFloorB;uniform float uFloorBlend,uFloorReady,uGlassInner,uGlassOuter,uGlassRim;';
+const signalHeader='uniform sampler2D uFloorA,uFloorB;uniform float uFloorBlend,uFloorReady,uGlassInner,uGlassOuter,uGlassRim,uGSpillGain;';
 const signalFunction=`
 vec3 grateSignal(vec2 worldXZ){
  vec2 coord=clamp(worldXZ/(2.*uGlassOuter)+.5,0.,1.);
  vec3 raw=mix(texture2D(uFloorA,coord).rgb,texture2D(uFloorB,coord).rgb,uFloorBlend);
- return pow(clamp(raw,0.,1.),vec3(2.2))*uFloorReady;
+ return pow(clamp(raw,0.,1.),vec3(2.2))*uFloorReady*uGSpillGain;
 }
 float grateLuma(vec3 rgb){return dot(rgb,vec3(.2126,.7152,.0722));}
 `;
@@ -18,7 +18,7 @@ export function createIlluminatedGrate(deck,dynamic,floorUniforms,glassUniforms)
  const shared={...floorUniforms,...glassUniforms},geometry=new T.RingGeometry(GLASS_FLOOR.innerRadius,GLASS_FLOOR.outerRadius,GRATE.segments,1);
  const material=new T.MeshStandardMaterial({color:0x343c45,metalness:.66,roughness:.39,alphaTest:.5,transparent:false,side:T.FrontSide,depthWrite:true,depthTest:true});
  let grateCompiled=0,disposed=false;
- material.customProgramCacheKey=()=> 'm05-grate-underlight-v1';
+ material.customProgramCacheKey=()=> 'm05-grate-underlight-v2';
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,shared);grateCompiled++;
   shader.vertexShader='varying vec2 vGrateXZ;\n'+inject(shader.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nvGrateXZ=(modelMatrix*vec4(position,1.)).xz;');
@@ -60,7 +60,7 @@ totalEmissiveRadiance+=grateLight*(grateGlow+.54*grateFilteredOpening);
  function receiverMaterial(original){
   if(!original?.isMeshStandardMaterial||original.transparent||original.transmission>0||original.onBeforeCompile!==T.Material.prototype.onBeforeCompile)return original;
   if(clones.has(original))return clones.get(original);
-  const m=original.clone();m.customProgramCacheKey=()=> 'm05-grate-cabinet-spill-v1';
+  const m=original.clone();m.customProgramCacheKey=()=> 'm05-grate-cabinet-spill-v2';
   m.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,shared);receiverCompiled++;
    shader.vertexShader='varying vec3 vGrateReceiver;\n'+inject(shader.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nvGrateReceiver=(modelMatrix*vec4(position,1.)).xyz;');
