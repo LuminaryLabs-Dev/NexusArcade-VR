@@ -1,3 +1,4 @@
+import {surface} from './package-player-fbc3d8e39319.mjs';
 import {nativePage,paintScene,sceneHint,aim} from './native-session.mjs';
 import {openLibrary} from './live-library.mjs';
 import {yardKeys, yardMenu, playYard, paintYard} from './switchyard-controls.mjs';
@@ -81,13 +82,17 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
   }
   frame=document.createElement('iframe');frame.title=active.title;frame.className='arcade-game';frame.allow='autoplay; gamepad';frame.referrerPolicy='no-referrer';
   const current=frame;
-  const native=game.entry==='game.nexus';
+  const native=game.entry==='game.nexus'&&!url.mount;
+  if(url.mount)frame.dataset.session='interface';
   frame.addEventListener('load',async()=>{
    if(generation!==token||current!==frame)return;
    try{
     const w=current.contentWindow,d=current.contentDocument;
     if(!d||!d.body)throw Error('Missing game document');
-    if(native){
+    if(url.mount){
+      await url.mount(current,true);
+      if(generation!==token||current!==frame)return;
+    }else if(native){
       if(w.location.href!=='about:srcdoc'||typeof w.startScene!=='function')throw Error('Native console unavailable');
       await w.startScene(JSON.stringify(url.scene),url.runtime);
       if(generation!==token||current!==frame)return;
@@ -98,7 +103,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
     mode='playing';uiButton.disabled=false;setStatus(active.title+' · '+(native?sceneHint(active):(profiles[active.id]?.note??'Candidate controls · game UI for extra actions')));focus();
    }catch(e){if(generation!==token||current!==frame)return;mode='error';error=String(e.message);setStatus(error)}
   });
-  if(native)frame.srcdoc=nativePage;else frame.src=url.href;document.body.append(frame);setStatus('Opening '+active.title+'…');
+  if(url.mount)frame.srcdoc=surface;else if(native)frame.srcdoc=nativePage;else frame.src=url.href;document.body.append(frame);setStatus('Opening '+active.title+'…');
   setTimeout(()=>{if(generation===token&&mode==='starting'){mode='error';error='Game load timed out';setStatus(error)}},20000);
  }
  function toggleUI(){if(!frame||mode!=='playing')return;if(ui){closeUI();return}release();ui=true;frame.classList.add('original-game');uiButton.textContent='RETURN TO CABINET';try{frame.contentWindow.focus()}catch{}}
@@ -162,7 +167,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
      next.clear();
      aim(frame.contentWindow,input,rising('a'));
    }
-   if(active.entry==='game.nexus'&&input.b){next.delete('Enter');next.add('KeyR')}
+   if(!frame?.dataset.session&&active.entry==='game.nexus'&&input.b){next.delete('Enter');next.add('KeyR')}
    for(const c of held)if(!next.has(c))send('keyup',c);
    for(const c of next)if(!held.has(c))send('keydown',c);
    held=next;
@@ -177,7 +182,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
    const media=video&&video.readyState>=2&&video.videoWidth?video:c;
    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
    screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
-   if(!session&&active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
+   if(!session&&!frame?.dataset.session&&active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
    if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow,brakeLabel);
    return true;
   }catch{return false}
