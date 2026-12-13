@@ -100,6 +100,31 @@ export async function openLibrary() {
       }
       if (!complete) await installer.install(manifest, progress, { signal });
       save(key, { ref, manifest });
+      if(manifest.entry==='game.nexus'&&game.id==='NXA-000012'&&game.version==='0.2.2'){
+        const files=manifest.files.map(f=>[arcade.assertSafeRelativePath(f.path),f.bytes,f.sha256]).sort();
+        const inventory=JSON.stringify(files);
+        const digest=await arcade.sha256(new TextEncoder().encode(inventory));
+        if(digest!=='fbebfce954d540e51bb12f26bed36b2661bffa8bda1388b6d4011144649f4699')throw Error('Unknown session build');
+        if(manifest.source.ref!=='0ee1261913cbf703cca810a067500c1d2cf8b782')throw Error('Unreviewed source');
+        const localCache=await caches.open(cache);
+        await localCache.put(url('__inventory__/'+digest),new Response(inventory));
+        const root=new URL('verified-session/'+digest+'/cabinet/',scope);
+        const read=async path=>{
+          const file=manifest.files.find(f=>f.path===path);
+          if(!file)throw Error('Absent game file');
+          const response=await fetch(new URL(path,root),{signal,cache:'no-store',redirect:'error'});
+          const bytes=await response.arrayBuffer();
+          if(!response.ok||response.headers.get('X-Nexus-Arcade-Integrity')!==file.sha256||
+            bytes.byteLength!==file.bytes||await arcade.sha256(bytes)!==file.sha256)throw Error('Installed file mismatch');
+          return bytes;
+        };
+        const json=async path=>JSON.parse(new TextDecoder().decode(await read(path)));
+        const project=await json(manifest.entry);
+        const scene=await json(project.startScene);
+        if(project.id!==game.id||project.version!==game.version||!project.assets.includes(scene.session))throw Error('Wrong project');
+        await Promise.all(project.assets.map(read));
+        return {href:new URL(scene.session,root).href,save:project.saveNamespace,direct:true};
+      }
       if(manifest.entry==='game.nexus')return readScene(manifest,url,arcade,signal);
       return new URL(url(manifest.entry));
     };

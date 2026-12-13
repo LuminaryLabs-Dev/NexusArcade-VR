@@ -28,7 +28,7 @@ export function mappedKeys(input,id){
  return out;
 }
 export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
- let live, pending, waitForRelease = false;
+ let session,container,live, pending, waitForRelease = false;
  const storageKey='nexus-arcade-vr:last-game:v1';let games=[],selected=0,mode='loading',active=null,frame=null,previous=neutral(),held=new Set(),ui=false,error='',generation=0,video=null,stream=null,sourceCanvas=null;
  const consoleView=onBack?createCabinetConsole({artFor}):null;
  const W=screen.canvas.width,H=screen.canvas.height;
@@ -39,7 +39,8 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  function release(){for(const c of held)send('keyup',c);held.clear();previous=neutral()}
  function stopCapture(){if(stream)for(const t of stream.getTracks())t.stop();if(video){video.pause();video.srcObject=null}stream=null;video=null;sourceCanvas=null}
  function closeUI(){if(!ui)return;ui=false;if(frame)frame.classList.remove('original-game');uiButton.textContent='GAME UI';release();focus()}
- function unload(){pending?.abort();pending=null;consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
+ function unload(){pending?.abort();pending=null;
+ session?.dispose();session=null;container?.remove();container=null;consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
  function library(message=''){unload();mode=games.length?'library':'loading';error=typeof message==='string'?message:'';setStatus(games.length?'W/S select · Enter launch · L library':'Loading catalog…');focus()}
  function pick(index){selected=(index+games.length)%games.length;remember()}
  async function launch(id){
@@ -54,12 +55,26 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
       if (token === generation) setStatus('Installing ' + game.title + ' · ' + Math.round(update.percent) + '%');
     });
     if (token !== generation) return;
-    const prefix = new URL('./runtime/' + game.id + '/' + game.version + '/', location.href);
+    const prefix = url.direct ? new URL('./verified-session/fbebfce954d540e51bb12f26bed36b2661bffa8bda1388b6d4011144649f4699/cabinet/',location.href) : new URL('./runtime/' + game.id + '/' + game.version + '/', location.href);
     const entry = new URL(url.href);
     if (entry.origin !== location.origin || !entry.pathname.startsWith(prefix.pathname)) throw Error('Invalid runtime URL');
+    if(url.direct){
+      const {mount}=await import(entry.href);
+      if(token!==generation)return;
+      const scoped=k=>{if(k!==url.save)throw Error('Wrong records namespace');return k};
+      const records={read:k=>localStorage.getItem(scoped(k)),set:(k,v)=>localStorage.setItem(scoped(k),v)};
+      container=document.createElement('section');
+      container.inert=true;
+      container.style.cssText='position:fixed;left:-2000px;top:0;width:960px;height:540px;pointer-events:none';
+      document.body.append(container);
+      const loaded=await mount(container,{signal:pending.signal,records,cabinet:true});
+      if(token!==generation){loaded.dispose();return}
+      session=loaded;
+      mode='playing';waitForRelease=!!(previous.a||previous.b);focus();setStatus(game.title+' · Stick rotate · A act · B tools');return;
+    }
   } catch (reason) {
     if (token !== generation) return;
-    mode = 'error';
+    container?.remove();container=null;mode = 'error';
     error = 'Install failed: ' + reason.message;
     setStatus(error);
     return;
@@ -125,6 +140,13 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
        return;
      }
    }
+   if(session){
+     if(rising('a'))session.input('primary');
+     else if(rising('b'))session.input('secondary');
+     else if((Math.abs(input.x)>.2||Math.abs(input.y)>.2)&&Math.abs(previous.x)<=.2&&Math.abs(previous.y)<=.2)
+       session.input('rotate',input.x,input.y);
+     previous={...input};return;
+   }
    if(active.id==='NXA-000017'){
      const win=frame.contentWindow;
      if(yardMenu(win,rising('a'),rising('b'))){
@@ -150,12 +172,12 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  function copyFrame(){
   try{
    const canvases=[...(frame?.contentDocument?.querySelectorAll('canvas')??[])].filter(c=>c.width>1&&c.height>1);
-   const c=canvases.sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(!c)return false;
+   const c=session?.canvas??canvases.sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(!c)return false;
    if(c!==sourceCanvas){stopCapture();sourceCanvas=c;try{stream=c.captureStream(30);video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;video.play().catch(()=>{})}catch{}}
    const media=video&&video.readyState>=2&&video.videoWidth?video:c;
    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
    screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
-   if(active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
+   if(!session&&active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
    if(active.id==='NXA-000017')paintYard(screen,W,H,frame.contentWindow,brakeLabel);
    return true;
   }catch{return false}
@@ -176,5 +198,5 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
   screen.restore();
  }
  window.addEventListener('pagehide',unload);
- return {playingTitle:()=>mode==='playing'&&sourceCanvas?active?.title??null:null,browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],canvasReady:!!sourceCanvas,error})};
+ return {playingTitle:()=>mode==='playing'&&sourceCanvas?active?.title??null:null,browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],accepting:!!session&&!waitForRelease,canvasReady:!!sourceCanvas,error})};
 }
