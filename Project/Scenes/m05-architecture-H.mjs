@@ -1,7 +1,7 @@
 // H: authoritative metric spatial layout. Angles use Three.js Y-up yaw.
 import {candidateCabinetRows} from './m04-policy.mjs';
 import {roofRailRadius} from './rooftop-layout.mjs';
-export const H=Object.freeze({cabinetRadius:9.45,cabinetPitch:1.18,railRadius:10.52,railHalfSpan:2.58,railHeight:1.12,railDepth:.09,archInnerHalf:1.18,archOuterHalf:1.40,archHeight:2.78,archClearHeight:2.56,archDepth:.22,terraceInner:15.25,terraceOuter:19.72,terraceWalkRadius:16.0,benchRadius:17.55,guardHeight:1.32,guardRadius:roofRailRadius});
+export const H=Object.freeze({cabinetRadius:9.45,cabinetPitch:1.18,railRadius:10.52,railHalfSpan:2.58,railHeight:1.12,railDepth:.09,archInnerHalf:1.18,archOuterHalf:1.40,archHeight:2.78,archClearHeight:2.56,archDepth:.22,terraceInner:15.25,terraceOuter:19.72,terraceWalkRadius:16.0,gardenInnerRadius:11.85,gardenOuterRadius:13.75,gardenBedWidth:2.4,gardenBedDepth:1.8,benchRadius:17.55,guardHeight:1.32,guardRadius:roofRailRadius});
 export const H_AXES=Object.freeze([Math.PI/4,-3*Math.PI/4,3*Math.PI/4,-Math.PI/4]);
 export const H_WALKS=Object.freeze([0,Math.PI/2,Math.PI,3*Math.PI/2]);
 export const hPoint=(a,r,t=0)=>[Math.sin(a)*r+Math.cos(a)*t,Math.cos(a)*r-Math.sin(a)*t];
@@ -18,7 +18,9 @@ export function layoutHCabinets(existing){
 export function planArchitectureH(){
  const rails=H_AXES.map((a,i)=>({id:'H-rail-'+i,a,r:H.railRadius,half:H.railHalfSpan}));
  const arches=H_WALKS.flatMap((a,i)=>[11.95,14.5].map((r,j)=>({id:'H-arch-'+i+'-'+j,a,r})));
- const beds=Array.from({length:8},(_,i)=>[12.35,14.12].map((r,j)=>({id:i+'-H-'+j,a:(i+.5)*Math.PI/4,r}))).flat();
+ // Leave a clear ring even with the conservative world-axis collision boxes
+ // of the authored 2.4 x 1.8 m beds and the .22 m player collider.
+ const beds=Array.from({length:8},(_,i)=>[H.gardenInnerRadius,H.gardenOuterRadius].map((r,j)=>({id:i+'-H-'+j,a:(i+.5)*Math.PI/4,r}))).flat();
  const bays=H_AXES.map((a,i)=>({id:'H-bay-'+i,a,bench:hPoint(a,H.benchRadius),fixtures:[-1.62,1.62].map((t,j)=>{const p=hPoint(a,18.35,t);return {id:'H-fixture-'+i+'-'+j,p,a,guardAngle:Math.atan2(p[0],p[1]),r:Math.hypot(...p)};})}));
  return {rails,arches,beds,bays,walks:H_WALKS.map((a,i)=>({id:'H-walk-'+i,a,inner:10.72,outer:15.40,width:2.36})),foliageInstances:beds.length*6+bays.length*2*3};
 }

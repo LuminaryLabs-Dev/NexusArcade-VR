@@ -25,3 +25,27 @@ test('renderer and runtime both consume H plan with a legacy escape hatch',()=>{
  assert(room.includes('hEnabled?layoutHCabinets:m04Mode?candidateCabinetRows:layoutRooftop'));assert(room.includes('architecture:hEnabled?planArchitectureH():null'));
  assert(art.includes('mountArchitectureH(g,architecture,addBounds,dynamic)'));assert(arch.includes("a.id+'-foot-'+side"));assert(arch.includes('new T.InstancedMesh'));assert(!/new T\.(PointLight|SpotLight|WebGLRenderTarget)/.test(arch));assert(arch.includes('triangles>10000'));
 });
+
+// H1: the exact garden geometry that caused nine blocked promenade samples.
+// Decode the existing Blender-authored position buffer, rather than inventing
+// a smaller collider or relaxing the browser's canStand gate.
+test('authored garden footprints clear the entire terrace and the radial walks',()=>{
+ const source=readFileSync(new URL('../Providers/Browser/m01-environment-meshes.mjs',import.meta.url),'utf8');
+ const packed=source.match(/"?Garden_Bed"?:\["([^"]+)"/);
+ assert(packed,'Missing authored Garden_Bed position buffer');
+ const bytes=Buffer.from(packed[1],'base64'),xs=[],zs=[];
+ for(let i=0;i<bytes.length;i+=6){xs.push(bytes.readInt16LE(i)/1000);zs.push(bytes.readInt16LE(i+4)/1000);}
+ const w=Math.max(...xs)-Math.min(...xs),d=Math.max(...zs)-Math.min(...zs);
+ near(w,H.gardenBedWidth);near(d,H.gardenBedDepth);
+ near(Math.min(...xs),-w/2);near(Math.min(...zs),-d/2);
+ assert(H.gardenOuterRadius-H.gardenInnerRadius>=d+.09,'Beds must not overlap');
+ const plan=planArchitectureH(),boxes=plan.beds.map(b=>hBoxBounds(b.a,b.r,0,w,d,0,.95));
+ for(const b of boxes){
+  const outer=Math.max(...[b.min[0],b.max[0]].flatMap(x=>[b.min[2],b.max[2]].map(z=>Math.hypot(x,z))));
+  assert(outer+.22+.1<H.terraceWalkRadius-.1,'Conservative bed bounds intrude into continuous terrace');
+ }
+ const gap=(x,z,b)=>Math.hypot(Math.max(b.min[0]-x,0,x-b.max[0]),Math.max(b.min[2]-z,0,z-b.max[2]));
+ for(const w of plan.walks)for(let r=5.4;r<=16.01;r+=.2)for(const t of [-.8,0,.8]){
+  const [x,z]=hPoint(w.a,r,t);assert(boxes.every(b=>gap(x,z,b)>.22),'Garden blocks a radial walk');
+ }
+});

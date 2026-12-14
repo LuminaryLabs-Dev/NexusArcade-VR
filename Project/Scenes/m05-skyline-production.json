@@ -129,12 +129,17 @@
     {
       "id": "M05-05H",
       "title": "Rooftop stage and architectural integration",
-      "status": "implementation-candidate",
+      "status": "corrected-candidate-requalifying",
       "validation": "Validation/M05-05H.md",
       "evidence": {
         "branch": "m05-05h-architectural-cohesion-candidate",
         "parent": "8a79d19d7bb56915b5a4ff5192fe3e7f0f9ef390",
-        "review": "Pending new layout geometry, live browser qualification and owner visual review."
+        "review": "Owner reported failed qualification. H1 automated and visual acceptance pending.",
+        "failedWorkflowRun": 49067344934,
+        "initialCandidate": "d014230253371b43f0cb5650bab7483f1082b414",
+        "testsPassed": 109,
+        "failedGate": "H collision connectivity: nine terrace samples blocked",
+        "correction": "Move garden rows inward; actual authored mesh regression and early browser preflight; no relaxed gates."
       }
     }
   ],

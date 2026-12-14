@@ -11,7 +11,7 @@ import {captureUrbanD} from './m05-urban-proof.mjs';
 import {captureAtmosphereE} from './m05-atmosphere-proof.mjs';
 import {captureLivingF} from './m05-living-proof.mjs';
 import {captureCohesionG} from './m05-cohesion-proof.mjs';
-import {captureArchitectureH} from './m05-architecture-proof.mjs';
+import {captureArchitectureH,verifyArchitectureH} from './m05-architecture-proof.mjs';
 const root=resolve('dist'),mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),f=resolve(root,'.'+(p.endsWith('/')?p+'index.html':p));if(!f.startsWith(root+'/'))throw Error('path');res.writeHead(200,{'Content-Type':mime[extname(f)]??'application/octet-stream'});res.end(await readFile(f));}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser,page;
@@ -19,6 +19,11 @@ try{
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(90000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('crash',()=>errors.push('page crashed'));page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|M05 floor update|VALIDATE_STATUS/i.test(m.text()))errors.push(m.text().slice(0,2000));});
+ if(process.env.CAPTURE_M05_H==='1'){
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?offline=1&roofQA=1&debug=1');
+  await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
+  await verifyArchitectureH(page);assert.deepEqual(errors,[]);
+ }
  await page.goto('http://127.0.0.1:'+server.address().port+'/?offline=1&roofQA=1&debug=1&architecture=0');
  await page.waitForFunction(()=>window.showroomQA?.state().render.frame>2||window.showroomQA?.state().error);
  const state=()=>page.evaluate(()=>showroomQA.state());const first=await state();

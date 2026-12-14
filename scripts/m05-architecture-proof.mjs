@@ -6,17 +6,10 @@ import {H,hPoint} from '../Project/Scenes/m05-architecture-H.mjs';
 const root='validation-renders/M05-05H';
 const phases=[['day',180],['sunset',350],['night',540]];
 const views=[{id:'overhead',eye:[0,43,18],target:[0,0,0],stress:true},{id:'arrival',eye:[0,1.65,16.25],target:[0,1.4,0]},{id:'arch',eye:[0,1.65,-8.4],target:[0,1.6,-16]},{id:'terrace',eye:[-12,1.65,-12],target:[-45,1,-48]},{id:'guard-fixture',eye:[-10.9,2.2,-14.1],target:[-13.7,.9,-13.7]},{id:'stage-skyline',eye:[0,2.2,4.2],target:[-24,4,-40]},...Array.from({length:4},(_,i)=>{const a=[Math.PI/4,-3*Math.PI/4,3*Math.PI/4,-Math.PI/4][i],[x,z]=hPoint(a,5.1),[tx,tz]=hPoint(a,9.45);return {id:'cabinet-row-'+i,eye:[x,1.8,z],target:[tx,1.2,tz]};})];
-export async function captureArchitectureH(page,base){
- await mkdir(root,{recursive:true});
- const state=()=>page.evaluate(()=>showroomQA.state()),records=[],sustained=[],interaction=[];
- const waitFrame=async n=>page.waitForFunction(n=>{const s=showroomQA.state();return s.error||s.render.frame>n+2;},n);
- const check=(s,limit)=>{assert(s.ready,s.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission);assert(s.features.floor.ready&&!s.features.floor.error);assert(s.features.cohesion.enabled);assert(s.render.triangles>0&&s.render.triangles<=limit,JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);};
- for(const enabled of [false,true]){
-  await page.goto(base+'?offline=1&roofQA=1&debug=1'+(enabled?'':'&architecture=0'));
-  await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
-  const first=await state();check(first,220000);assert.equal(first.bindings,16);
-  const arch=await page.evaluate(()=>showroomQA.architecture());assert.equal(Boolean(arch),enabled);
-  if(enabled){
+// Run the same strict geometry and collision gate before expensive galleries.
+export async function verifyArchitectureH(page){
+ const first=await page.evaluate(()=>showroomQA.state()),arch=await page.evaluate(()=>showroomQA.architecture());
+ assert(first.ready,first.error);assert(arch?.enabled,'H architecture is not active');
    assert.equal(arch.rails.length,4);assert.equal(arch.arches.length,8);assert.equal(arch.bays.length,4);assert.equal(first.botanical.instances,120);assert(arch.triangles<=10000);assert.equal(arch.extraLights,0);assert.equal(arch.extraPasses,0);assert.equal(first.features.floor.grate.triangles,320);
    const city=await page.evaluate(()=>showroomQA.city());assert.equal(city.modern.blocks,444);assert.equal(city.modern.livingF.cars,36);assert.equal(city.modern.livingF.routes.length,11);
    // Actual visible cabinet vertices: radial rear clearance and containment.
@@ -27,13 +20,25 @@ export async function captureArchitectureH(page,base){
    const collisions=await page.evaluate(({walks,cabinets,arches,ring})=>{
     const clear=(x,z)=>showroomQA.canStand(x,z),bad=[];
     for(const w of walks)for(let r=5.4;r<=16.01;r+=.20){for(const t of [-.80,0,.80]){const x=Math.sin(w.a)*r+Math.cos(w.a)*t,z=Math.cos(w.a)*r-Math.sin(w.a)*t;if(!clear(x,z))bad.push(['walk',w.id,r,t]);}}
-    for(let a=0;a<Math.PI*2;a+=.025){if(!clear(Math.sin(a)*ring,Math.cos(a)*ring))bad.push(['terrace',a]);}
+    for(const rr of [ring-.1,ring,ring+.1])for(let a=0;a<Math.PI*2;a+=.025){if(!clear(Math.sin(a)*rr,Math.cos(a)*rr))bad.push(['terrace',a,rr]);}
     for(const c of cabinets){for(const d of [0,.15,.45])if(!clear(c.anchor[0]+Math.sin(c.yaw)*d,c.anchor[2]+Math.cos(c.yaw)*d))bad.push(['cabinet',c.id,d]);}
     for(const a of arches){for(const t of [-1.29,1.29])if(clear(Math.sin(a.a)*a.r+Math.cos(a.a)*t,Math.cos(a.a)*a.r-Math.sin(a.a)*t))bad.push(['arch-support',a.id,t]);}
     for(let a=0;a<Math.PI*2;a+=.1)if(clear(Math.sin(a)*19.9,Math.cos(a)*19.9))bad.push(['edge',a]);
     if(!clear(0,16.25))bad.push(['arrival']);return bad;
    },{walks:arch.walks,cabinets:first.cabinetLayout,arches:arch.arches,ring:H.terraceWalkRadius});assert.deepEqual(collisions,[],'H collision connectivity');
-  }
+ console.log('PASS H geometry and collision preflight',JSON.stringify({cabinetCount:first.cabinetLayout.length,terraceRadii:[H.terraceWalkRadius-.1,H.terraceWalkRadius,H.terraceWalkRadius+.1],blocked:collisions.length}));
+}
+export async function captureArchitectureH(page,base){
+ await mkdir(root,{recursive:true});
+ const state=()=>page.evaluate(()=>showroomQA.state()),records=[],sustained=[],interaction=[];
+ const waitFrame=async n=>page.waitForFunction(n=>{const s=showroomQA.state();return s.error||s.render.frame>n+2;},n);
+ const check=(s,limit)=>{assert(s.ready,s.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission);assert(s.features.floor.ready&&!s.features.floor.error);assert(s.features.cohesion.enabled);assert(s.render.triangles>0&&s.render.triangles<=limit,JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);};
+ for(const enabled of [false,true]){
+  await page.goto(base+'?offline=1&roofQA=1&debug=1'+(enabled?'':'&architecture=0'));
+  await page.waitForFunction(()=>{const s=window.showroomQA?.state();return s?.error||(s?.ready&&s.render.frame>2&&s.features?.floor?.ready);});
+  const first=await state();check(first,220000);assert.equal(first.bindings,16);
+  const arch=await page.evaluate(()=>showroomQA.architecture());assert.equal(Boolean(arch),enabled);
+  if(enabled)await verifyArchitectureH(page);
   await page.evaluate(()=>{showroomQA.featureTime(0);showroomQA.livingTime(0);});
   const css=await page.addStyleTag({content:'header,footer,#directory,#loading,#hint,#status,#engage,#network-status,#gameui,#xr,#directory-button {visibility:hidden!important}'});
   for(const [phase,solar] of phases)for(const view of views){
