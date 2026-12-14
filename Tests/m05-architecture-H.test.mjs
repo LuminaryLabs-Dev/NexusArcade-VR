@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {H,H_AXES,H_WALKS,hPoint,hBoxBounds,layoutHCabinets,planArchitectureH,architectureHEnabled} from '../Project/Scenes/m05-architecture-H.mjs';
+import {requestHGameLaunch} from '../scripts/m05-architecture-proof.mjs';
 import {onRoof,roofSpawn} from '../Project/Scenes/rooftop-layout.mjs';
 const near=(a,b)=>assert(Math.abs(a-b)<1e-8);
 const games=Array.from({length:15},(_,i)=>({id:'NXA-'+String(i+1).padStart(6,'0'),cabinetNode:'Cabinet_'+i}));
@@ -47,5 +48,15 @@ test('authored garden footprints clear the entire terrace and the radial walks',
  const gap=(x,z,b)=>Math.hypot(Math.max(b.min[0]-x,0,x-b.max[0]),Math.max(b.min[2]-z,0,z-b.max[2]));
  for(const w of plan.walks)for(let r=5.4;r<=16.01;r+=.2)for(const t of [-.8,0,.8]){
   const [x,z]=hPoint(w.a,r,t);assert(boxes.every(b=>gap(x,z,b)>.22),'Garden blocks a radial walk');
+ }
+});
+
+// H2: verify ordering in the test driver, including cleanup on failure.
+// This is not a substitute for the mandatory real browser/game launch.
+test('H launch driver holds Enter until a request is observed, then releases even on failure',async()=>{
+ for(const fail of [false,true]){
+  const calls=[],page={locator(sel){assert.equal(sel,'#world');return {async focus(){calls.push('focus')}}},keyboard:{async down(k){assert.equal(k,'Enter');calls.push('down')},async up(k){assert.equal(k,'Enter');calls.push('up')}},async waitForFunction(fn,g,opts){assert.equal(typeof fn,'function');assert.equal(g,7);assert.equal(opts.timeout,30000);calls.push('ack');assert.deepEqual(calls,['focus','down','ack']);if(fail)throw Error('no acknowledged request');}};
+  if(fail)await assert.rejects(requestHGameLaunch(page,7),/no acknowledged request/);else await requestHGameLaunch(page,7);
+  assert.deepEqual(calls,['focus','down','ack','up']);
  }
 });

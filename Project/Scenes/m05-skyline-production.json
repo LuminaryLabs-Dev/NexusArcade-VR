@@ -134,12 +134,27 @@
       "evidence": {
         "branch": "m05-05h-architectural-cohesion-candidate",
         "parent": "8a79d19d7bb56915b5a4ff5192fe3e7f0f9ef390",
-        "review": "Owner reported failed qualification. H1 automated and visual acceptance pending.",
+        "review": "H1 collision correction verified. H2 automated qualification and actual visual/headset review pending.",
         "failedWorkflowRun": 49067344934,
         "initialCandidate": "d014230253371b43f0cb5650bab7483f1082b414",
         "testsPassed": 109,
         "failedGate": "H collision connectivity: nine terrace samples blocked",
-        "correction": "Move garden rows inward; actual authored mesh regression and early browser preflight; no relaxed gates."
+        "correction": "Move garden rows inward; actual authored mesh regression and early browser preflight; no relaxed gates.",
+        "h1Commit": "ca0608d4eb137ca06dfa7c3f6c4fb5cd7896c6d7",
+        "h1WorkflowRun": 49204520946,
+        "h1UnitTests": 110,
+        "h1CollisionPreflight": {
+          "cabinetCount": 16,
+          "terraceRadii": [
+            15.9,
+            16,
+            16.1
+          ],
+          "blocked": 0
+        },
+        "h1ArtifactId": 16715981179,
+        "h1Failure": "Game-launch wait timed out in library, focus generation unchanged, no active iframe",
+        "h2Correction": "Hold actual keyboard input until focus acknowledges; release key; require live canvas and exclusive focus; run real interaction preflight before galleries."
       }
     }
   ],

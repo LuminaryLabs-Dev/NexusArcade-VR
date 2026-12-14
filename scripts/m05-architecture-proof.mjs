@@ -28,9 +28,68 @@ export async function verifyArchitectureH(page){
    },{walks:arch.walks,cabinets:first.cabinetLayout,arches:arch.arches,ring:H.terraceWalkRadius});assert.deepEqual(collisions,[],'H collision connectivity');
  console.log('PASS H geometry and collision preflight',JSON.stringify({cabinetCount:first.cabinetLayout.length,terraceRadii:[H.terraceWalkRadius-.1,H.terraceWalkRadius,H.terraceWalkRadius+.1],blocked:collisions.length}));
 }
-export async function captureArchitectureH(page,base){
+// Enter is sampled by the production animation loop, unlike the synchronous
+// Escape event handler. A zero-duration press can fall entirely between
+// software-rendered frames. Keep it down until focus acknowledges the request.
+export async function requestHGameLaunch(page,generation){
+ await page.locator('#world').focus();
+ await page.keyboard.down('Enter');
+ try{
+  await page.waitForFunction(g=>{const s=showroomQA.state();return !s.ready||s.engine.focus.generation>g;},generation,{timeout:30000});
+ }finally{
+  await page.keyboard.up('Enter');
+ }
+}
+// Real keyboard/DOM interactions only: do not call host.launch or bypass focus.
+export async function verifyArchitectureHInteraction(page){
  await mkdir(root,{recursive:true});
- const state=()=>page.evaluate(()=>showroomQA.state()),records=[],sustained=[],interaction=[];
+ const state=()=>page.evaluate(()=>showroomQA.state()),interaction=[];
+ const receipt=async status=>writeFile(join(root,'interaction.json'),JSON.stringify({status,interaction},null,2)+'\n');
+ try{
+  await page.waitForFunction(()=>{const s=showroomQA.state();return s.error||s.host.mode==='error'||(s.host.count>0&&s.network.status==='solo');},undefined,{timeout:120000});
+  const initial=await state();assert(initial.ready,initial.error);assert(initial.host.count>0&&initial.host.mode!=='error',initial.host.error);
+  assert.equal(initial.cabinetLayout.length,16);
+  for(const c of initial.cabinetLayout){
+   await page.locator('#directory-button').click();
+   await page.locator('[data-game="'+c.id+'"]').click();
+   await page.waitForFunction(id=>showroomQA.state().selected===id,c.id);
+   await page.locator('#engage').click();
+   await page.waitForFunction(id=>{const s=showroomQA.state();return s.active===id&&s.engine.focus.phase==='library'&&!s.engine.focus.awaitNeutral;},c.id);
+   const engaged=await state();assert.equal(engaged.engine.player,'disabled');
+   const first=interaction.length===0;let gameId=null;
+   if(first){
+    const generation=engaged.engine.focus.generation,selected=engaged.host.selected;
+    assert(selected,'Library has no selected game');
+    await requestHGameLaunch(page,generation);
+    const requested=await state();
+    assert(requested.ready,requested.error);
+    assert(['loading','playing'].includes(requested.engine.focus.phase)&&requested.engine.focus.gameId===selected,'Game request was not acknowledged: '+JSON.stringify({focus:requested.engine.focus,host:requested.host,status:await page.locator('#status').innerText()}));
+    console.log('PASS H game request acknowledged',JSON.stringify({cabinet:c.id,game:selected,generation:requested.engine.focus.generation}));
+    await page.waitForFunction(()=>{const s=showroomQA.state(),phase=s.engine.focus.phase;return !s.ready||s.host.mode==='error'||phase==='library'||(phase==='playing'&&s.host.canvasReady);},undefined,{timeout:120000});
+    const playing=await state();
+    assert(playing.ready,playing.error);
+    assert(playing.engine.focus.phase==='playing'&&playing.host.canvasReady&&playing.host.active===selected,'Live game failed: '+JSON.stringify({focus:playing.engine.focus,host:playing.host,status:await page.locator('#status').innerText()}));
+    assert.equal(playing.activeFrames,1);assert.equal(playing.engine.player,'disabled');assert.deepEqual(playing.position,engaged.position);gameId=selected;
+    await page.locator('#world').focus();await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>{const s=showroomQA.state();return s.engine.focus.phase==='library'&&s.activeFrames===0&&!s.engine.focus.awaitNeutral;});
+   }
+   await page.locator('#world').focus();await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>{const s=showroomQA.state();return !s.active&&s.activeFrames===0&&s.engine.focus.phase==='explore'&&!s.engine.focus.awaitNeutral;});
+   assert.equal((await state()).engine.player,'enabled');
+   interaction.push({id:c.id,engagement:true,gameLaunch:first,gameId});await receipt('in-progress');
+   console.log('PASS H cabinet engagement and release',c.id);
+  }
+  assert.equal(interaction.length,16);assert.equal(interaction.filter(x=>x.gameLaunch).length,1);await receipt('passed');return interaction;
+ }catch(error){
+  await receipt('failed');
+  console.error('H interaction failure',JSON.stringify({completed:interaction,reason:error.message,status:await page.locator('#status').innerText().catch(()=>null),state:await state().catch(()=>null)}));
+  throw error;
+ }
+}
+export async function captureArchitectureH(page,base,interaction){
+ await mkdir(root,{recursive:true});
+ const state=()=>page.evaluate(()=>showroomQA.state()),records=[],sustained=[];
+ assert(Array.isArray(interaction)&&interaction.length===16&&interaction.filter(x=>x.gameLaunch).length===1,'H interaction preflight receipt required');
  const waitFrame=async n=>page.waitForFunction(n=>{const s=showroomQA.state();return s.error||s.render.frame>n+2;},n);
  const check=(s,limit)=>{assert(s.ready,s.error);assert(s.render.webBudget?.ok&&!s.render.webBudget.transmission);assert(s.features.floor.ready&&!s.features.floor.error);assert(s.features.cohesion.enabled);assert(s.render.triangles>0&&s.render.triangles<=limit,JSON.stringify(s.render));assert(s.render.webBudget.submitted<=300000);};
  for(const enabled of [false,true]){
@@ -48,19 +107,7 @@ export async function captureArchitectureH(page,base){
   }
   await css.evaluate(el=>el.remove());
   if(enabled){
-   // Return from proof camera to the actual player camera; exercise all 16
-   // directory approaches and genuine exclusive cabinet focus transitions.
    await page.evaluate(()=>{showroomQA.overview(false);showroomQA.featureTime(null);showroomQA.livingTime(null);showroomQA.atmosphereTime(null);});
-   await page.waitForFunction(()=>showroomQA.state().host.count>0,undefined,{timeout:120000});
-   for(const c of first.cabinetLayout){
-    await page.locator('#directory-button').click();await page.locator('[data-game="'+c.id+'"]').click();await page.waitForFunction(id=>showroomQA.state().selected===id,c.id);
-    await page.locator('#engage').click();await page.waitForFunction(id=>{const s=showroomQA.state();return s.active===id&&s.engine.focus.phase==='library'&&!s.engine.focus.awaitNeutral;},c.id);
-    assert.equal((await state()).engine.player,'disabled');
-    // The same verified live library is available on each machine. Launch
-    // its selected game on the first station; every other station tests focus.
-    if(interaction.length===0){await page.locator('#world').focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>{const s=showroomQA.state();return s.engine.focus.phase==='playing'&&s.host.canvasReady;},undefined,{timeout:120000});assert.equal((await state()).activeFrames,1);await page.keyboard.press('Escape');await page.waitForFunction(()=>showroomQA.state().engine.focus.phase==='library');}
-    await page.keyboard.press('Escape');await page.waitForFunction(()=>{const s=showroomQA.state();return !s.active&&s.activeFrames===0&&s.engine.focus.phase==='explore';});assert.equal((await state()).engine.player,'enabled');interaction.push({id:c.id,engagement:true,gameLaunch:interaction.length===0});
-   }
    const n=(await state()).render.frame;await page.evaluate(()=>showroomQA.roofLook([0,3.1,15.6],[0,1.35,0]));await waitFrame(n);const warm=await state();check(warm,260000);
    for(let i=0;i<6;i++){await page.waitForTimeout(15000);const s=await state();check(s,260000);assert(s.render.frame>(sustained.at(-1)?.frame??warm.render.frame));assert(s.render.textures<=warm.render.textures+3&&s.render.geometries<=warm.render.geometries+3);sustained.push({seconds:(i+1)*15,...s.render});}
   }
