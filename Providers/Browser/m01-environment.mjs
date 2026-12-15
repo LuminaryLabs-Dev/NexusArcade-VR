@@ -13,7 +13,7 @@ function item(parent,name,x,y,z,yaw=0,sx=1,sy=1,sz=1,material=gardenMaterial){
 export function addM01SignFrame(parent,x,y,z,yaw,width,height){
  return item(parent,'Sign_Frame',x-Math.sin(yaw)*.025,y,z-Math.cos(yaw)*.025,yaw,width*1.075,height/.24*1.18,1);
 }
-export function buildM01Gardens(parent,addObstacle,flora=null,optimizedFallback=false){
+export function buildM01Gardens(parent,addObstacle,flora=null,optimizedFallback=false,social=false){
  const group=new T.Group();group.name='M01 Eight rooftop gardens';parent.add(group);
  const leaves=[],cursor=new T.Object3D();let seed=4012;
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -22,6 +22,8 @@ export function buildM01Gardens(parent,addObstacle,flora=null,optimizedFallback=
  }
  function plantBed(a,r,id){
   const [x,z]=polar(a,r);
+  // Reserve both counters, their planters and the lounge seats before baking foliage.
+  if(social&&((z>9&&z<14&&Math.abs(x)>3.5&&Math.abs(x)<11)||(Math.abs(Math.abs(x)-10.5)<2&&Math.abs(Math.abs(z)-5.5)<2)))return;
   const b=item(group,'Garden_Bed',x,0,z,a);b.name='M01 planter '+id;addObstacle(b,'m01-bed-'+id);
   if(flora){flora.add('bed',id,x,z,a,.297);return;}
   for(let i=0;i<(optimizedFallback?8:40);i++){
@@ -37,6 +39,7 @@ export function buildM01Gardens(parent,addObstacle,flora=null,optimizedFallback=
   for(const i of [-1,1])plantBed(a+i*.10,12.25,sector+'-inner-'+i);
   for(const i of [-1,1]){
    const ang=a+i*.107,[x,z]=polar(ang,10.85);
+   if(social&&((z>7.5&&Math.abs(x)>4)||(Math.abs(x)>8&&Math.abs(z)>4)))continue;
    const r=item(group,'Garden_Rail',x,0,z,ang);r.name='M01 garden rail '+sector+' '+i;addObstacle(r,'m01-rail-'+sector+'-'+i);
   }
  }

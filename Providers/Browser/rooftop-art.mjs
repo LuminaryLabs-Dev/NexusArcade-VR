@@ -153,7 +153,7 @@ export function buildRooftop(root,named,cabinets,{addObstacle,addBounds,dynamic,
  const deck=buildRoundDeck(g),artProfile=stability?visualProfile(search,stability.platform,stability.quality,stability.safe):null,glassFloorActive=Boolean(artProfile?.floor),grateActive=Boolean(artProfile?.grate);
  buildDeckDetails(g);
  const flora=environment?.status==='loaded'?(stability?createBudgetedLandscape(g,environment,stability):createM03Landscape(g,environment)):null;
- buildM01Gardens(g,addObstacle,flora,Boolean(stability));
+ buildM01Gardens(g,addObstacle,flora,Boolean(stability),Boolean(stability&&!stability.safe));
  for(let q=0;q<4;q++){
   const a=q*Math.PI/2,x=Math.sin(a),z=Math.cos(a);
   for(const r of [5.1,6.9,9.1,11.2,13.2,15.2,17.2]){

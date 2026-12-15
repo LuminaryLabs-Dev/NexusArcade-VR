@@ -9,7 +9,7 @@ export const ATMOSPHERE_E_VIEWS=Object.freeze([['dawn',0],['day',180],['sunset',
 export const E_DEPTH_ORIGINAL=Object.freeze({near:38,middle:125,far:320,limit:480});
 export const E_DEPTH=Object.freeze({near:52,middle:155,far:355,limit:580});
 export const E_HAZE_WEIGHTS=Object.freeze([.07,.42,.36]);
-export const E_START_SECONDS=108;
+export const E_START_SECONDS=40;
 export function atmosphereEOriginalAt(seconds){
  const source=atmosphereAt(seconds),alt=source.sunDirection[1],daylight=smooth(-.18,.32,alt),direct=smooth(-.025,.45,alt);
  const twilight=(1-smooth(.03,.38,Math.abs(alt)))*smooth(-.30,-.07,alt),night=1-smooth(-.30,-.055,alt);
