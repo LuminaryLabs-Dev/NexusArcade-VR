@@ -31,3 +31,24 @@ test('M04 is default and M03 is an explicit fallback',()=>{
   assert.equal(runInNewContext(declaration+'m04Mode',{URLSearchParams,location:{search}}),want,search);
  }
 });
+
+test('a second cabinet press keeps focus inside a game that pauses on blur',()=>{
+ const source=file('Providers/Browser/showroom.mjs');
+ const start=source.indexOf("canvas.addEventListener('pointerdown'");
+ const end=source.indexOf("canvas.addEventListener('pointermove'",start);
+ assert(start>=0&&end>start);
+ const frame={},calls=[];
+ let press;
+ const canvas={
+  addEventListener(_name,handler){press=handler},
+  setPointerCapture(id){calls.push('capture '+id)},
+  focus(){calls.push('focus rooftop')}
+ };
+ const document={activeElement:canvas};
+ runInNewContext(source.slice(start,end),{canvas,active:true,document,ready:true,session:null,host:{frame:()=>frame}});
+ const hit=()=>press({button:0,pointerId:7,preventDefault(){calls.push('keep game focus')}});
+ hit();
+ document.activeElement=frame;
+ hit();
+ assert.deepEqual(calls,['capture 7','focus rooftop','capture 7','keep game focus']);
+});
