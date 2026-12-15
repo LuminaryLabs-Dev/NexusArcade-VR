@@ -19,7 +19,17 @@ The browser provider mounts the CAD-derived showroom GLB through the NexusEngine
 
 `showroom-bindings.json` maps and validates the 15 cabinet roots and screen/material identities. It is a runtime GLB binding manifest, not NexusEngine Authoring serialization. The editable CAD/STEP and Blender production sources are retained under `Assets/ProductionSource/`, `Assets/Cabinet/` and `Assets/Showroom/`; the R04 asset inventory records 62 model identities. The R04 screen artwork is authored title artwork, not original game cover art or gameplay capture.
 
-The pinned 15-title catalog supplies the original physical bindings and cover art. Each cabinet reads the Games registry at runtime, filters browser entries, and uses the pinned NexusArcade BrowserInstaller and a scoped service worker to verify and cache games on demand. Serve from HTTPS or localhost. On Switchyard press A / Enter to start, advance or retry. Move left, up and right for switches A, B and C, down for turbo, and use A / Enter and B / Right Shift for north and south signals. GAME UI exposes the complete original game controls.
+The pinned 15-title catalog supplies the original physical bindings and cover art. Each cabinet reads the Games registry at runtime, filters browser entries, and uses the pinned NexusArcade BrowserInstaller and a scoped service worker to verify and cache games on demand. Serve from HTTPS or localhost. On Switchyard press A / Enter to start, advance or retry. Move left, up and right for switches A, B and C, down for turbo, and use A / Enter and B / Right Shift for north and south signals. Double-tap B to reserve the high line. Double-tap Y or E to pause. Move the stick to highlight a choice on the station sign, then press A to select it.
+
+## Game-owned cabinet UI
+
+The rooftop and standalone cabinet use the same verified player. After a successful mount, the host chooses a presentation for that session. Exiting to the library clears that choice.
+
+- A package that supplies a cabinet adapter through the scene’s `cabinet` field owns its board when the player signals `nexus-board`. The host copies that board directly. It skips mirrored labels, extra menus and the handoff tint.
+- For a self-contained spatial game, set `"data-nexus-ui": "spatial"` in `interface.root` in the signed scene or put the same attribute on the playable canvas before mounting finishes. Marking the canvas selects it ahead of larger helper canvases. Draw the controls, tutorial, settings, feedback and results in the world. Keep the primary actions and retry available with cabinet input. Spatial games never need the original-page viewer.
+- Older games without a board or declaration retain the cabinet’s existing controls and prompts. A board can explicitly request these helpers with `data-nexus-ui="host"`. A board declaration determines presentation only. Physical VR acceptance requires actual headset testing.
+
+Display clicks and controller rays map through the same aspect-ratio fit as the game image. The black margins ignore input. Move the mouse to the navigation area or use Tab for desktop navigation during a game. Escape or left X returns to the library and a second press leaves the cabinet. Run the focused checks with `node --test Tests/cabinet-console.test.mjs Tests/switchyard-controls.test.mjs`.
 
 ## Controls
 
@@ -27,8 +37,8 @@ The pinned 15-title catalog supplies the original physical bindings and cover ar
 
 - `WASD` walks; drag to look; mouse wheel zooms.
 - Click a nearby cabinet to engage, or approach a selected cabinet and use **PLAY CABINET**.
-- **GAMES** opens the title directory; **GAME UI** switches the active title to its original UI mode; **ENTER VR** requests an immersive session.
-- While a cabinet is engaged: `Enter` / `Return` = A, `Right Shift` = B, and `Escape` releases the cabinet.
+- **GAMES** opens the directory. **GAME UI** opens the original controls for compatible older titles. **ENTER VR** requests an immersive session.
+- While a cabinet is engaged: `Enter` / `Return` = A, `Right Shift` = B, and `Escape` goes back one level.
 
 ### WebXR
 

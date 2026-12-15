@@ -1,13 +1,13 @@
 import {surface} from './package-player-35eca0668c42.mjs';
 import {nativePage,paintScene,sceneHint,aim} from './native-session.mjs';
 import {openLibrary} from './live-library.mjs';
-import {yardKeys, yardMenu, playYard, paintYard} from './switchyard-controls.mjs';
+import {yardKeys, yardMenu, playYard, paintYard, connectYardMenu} from './switchyard-controls.mjs';
 import {consoleHit,createCabinetConsole} from './cabinet-console.mjs';
 const neutral=()=>({x:0,y:0,a:false,b:false,library:false});
 const accepted=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','Enter','NumpadEnter','ShiftRight','Escape','KeyL']);
 const keyName=code=>code.startsWith('Digit')?code.slice(5):({Space:' ',Enter:'Enter',ShiftRight:'Shift',ShiftLeft:'Shift',Escape:'Escape',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'}[code]??code.replace(/^Key/,'').toLowerCase());
 const profiles={
-  'NXA-000017':{note:'Stick: switches and turbo · A/B: signals · E: brake'},
+  'NXA-000017':{connectMenu:connectYardMenu,note:'Stick: switches and turbo · A/B: signals · E: brake'},
   'NXA-000003':{a:'Space',b:'Enter',note:'A: dash / select · B: enter / retry'},
   'NXA-000004':{a:'Space',b:'ShiftRight',note:'A: fire · B: overdrive · original UI for aiming/start'},
   'NXA-000006':{a:'Space',b:'Enter',note:'A: punch · B: enter'},
@@ -28,11 +28,45 @@ export function mappedKeys(input,id){
  if(input.a)out.add(p.a);if(input.b)out.add(p.b);
  return out;
 }
+
+// A signed board adapter owns its pixels. A package can opt into spatial
+// presentation without a board adapter, or explicitly request host assistance.
+export function cabinetPresentation(declaration, boardConnected) {
+ if(declaration==='spatial')return 'spatial';
+ if(declaration==='host')return 'host';
+ return boardConnected?'board':'host';
+}
+
+export function cabinetFit(width,height,mw,mh){
+ const scale=Math.min(width/mw,height/mh),w=mw*scale,h=mh*scale;
+ return {x:(width-w)/2,y:(height-h)/2,w,h};
+}
+
+// Controller rays and desktop clicks use the exact texture fit used for paint.
+export function cabinetPoint(u,v,width,height,fit,rect){
+ if(!fit||!Number.isFinite(u)||!Number.isFinite(v)||!rect.width||!rect.height)return null;
+ const x=(u*width-fit.x)/fit.w,y=(v*height-fit.y)/fit.h;
+ if(x<0||x>1||y<0||y>1)return null;
+ return {clientX:rect.left+x*rect.width,clientY:rect.top+y*rect.height};
+}
 export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
  let session,container,live, pending, waitForRelease = false;
  const storageKey='nexus-arcade-vr:last-game:v1';let games=[],selected=0,mode='loading',active=null,frame=null,previous=neutral(),held=new Set(),ui=false,error='',generation=0,video=null,stream=null,sourceCanvas=null;
  const consoleView=onBack?createCabinetConsole({artFor}):null;
  const W=screen.canvas.width,H=screen.canvas.height;
+ let presentation='host',spatialMenu=null,fit=null;
+ function present(next){
+  presentation=next;
+  if(next==='host')delete canvas.dataset.cabinetUi;
+  else canvas.dataset.cabinetUi=next;
+ }
+ function screenPoint(u,v){
+  if(!sourceCanvas||mode!=='playing'||!frame)return null;
+  const pt=cabinetPoint(u,v,W,H,fit,sourceCanvas.getBoundingClientRect());
+  if(!pt)return null;
+  const target=presentation==='spatial'?sourceCanvas:frame.contentDocument.elementFromPoint(pt.clientX,pt.clientY)||sourceCanvas;
+  return {...pt,target};
+ }
  const setStatus=t=>status.textContent=t;
  function remember(){try{localStorage.setItem(storageKey,games[selected]?.id??'')}catch{}}
  function focus(){try{window.focus();canvas.focus({preventScroll:true})}catch{}}
@@ -40,7 +74,9 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  function release(){for(const c of held)send('keyup',c);held.clear();previous=neutral()}
  function stopCapture(){if(stream)for(const t of stream.getTracks())t.stop();if(video){video.pause();video.srcObject=null}stream=null;video=null;sourceCanvas=null}
  function closeUI(){if(!ui)return;ui=false;if(frame)frame.classList.remove('original-game');uiButton.textContent='GAME UI';release();focus()}
- function unload(){choice=0;pending?.abort();pending=null;
+ function unload(){
+  choice=0;spatialMenu=null;fit=null;present('host');
+  pending?.abort();pending=null;
  session?.dispose();session=null;container?.remove();container=null;consoleView?.reset();release();closeUI();stopCapture();generation++;if(frame)frame.remove();frame=null;active=null;uiButton.disabled=true}
  function library(message=''){unload();mode=games.length?'library':'loading';error=typeof message==='string'?message:'';setStatus(games.length?'W/S select · Enter launch · L library':'Loading catalog…');focus()}
  function pick(index){selected=(index+games.length)%games.length;remember()}
@@ -71,6 +107,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
       const loaded=await mount(container,{signal:pending.signal,records,cabinet:true});
       if(token!==generation){loaded.dispose();return}
       session=loaded;
+      present(cabinetPresentation(session.canvas?.dataset?.nexusUi,false));
       mode='playing';waitForRelease=!!(previous.a||previous.b);focus();setStatus(game.title+' · Stick rotate · A act · B tools');return;
     }
   } catch (reason) {
@@ -90,23 +127,32 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
     const w=current.contentWindow,d=current.contentDocument;
     if(!d||!d.body)throw Error('Missing game document');
     if(url.mount){
-      await url.mount(current,true);
+      let boardConnected=false;
+      const ready=()=>{boardConnected=true};
+      d.addEventListener('nexus-board',ready,{once:true});
+      try{await url.mount(current,true)}
+      finally{d.removeEventListener('nexus-board',ready)}
       if(generation!==token||current!==frame)return;
+      const declared=d.documentElement.dataset.nexusUi??d.querySelector('canvas[data-nexus-ui]')?.dataset.nexusUi;
+      const uiMode=cabinetPresentation(declared,boardConnected);
+      if(uiMode==='board')spatialMenu=profiles[game.id]?.connectMenu?.(w,send);
+      present(spatialMenu?'spatial':uiMode);
     }else if(native){
       if(w.location.href!=='about:srcdoc'||typeof w.startScene!=='function')throw Error('Native console unavailable');
       await w.startScene(JSON.stringify(url.scene),url.runtime);
       if(generation!==token||current!==frame)return;
+      present(cabinetPresentation(d.documentElement.dataset.nexusUi,false));
     }else if(w.location.origin!==location.origin||!w.location.pathname.startsWith(new URL('./',url).pathname))throw Error('Unexpected game navigation');
     w.addEventListener('keydown',forward,true);w.addEventListener('keyup',forward,true);
     function forward(e){if(onBack&&e.isTrusted&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)onBack();return}if(ui||!e.isTrusted||!accepted.has(e.code))return;e.preventDefault();e.stopImmediatePropagation();window.dispatchEvent(new KeyboardEvent(e.type,{code:e.code,key:e.key,bubbles:true,cancelable:true}))}
     waitForRelease = native || active.id === 'NXA-000017';
-    mode='playing';uiButton.disabled=false;setStatus(active.title+' · '+(native?sceneHint(active):(profiles[active.id]?.note??'Candidate controls · game UI for extra actions')));focus();
-   }catch(e){if(generation!==token||current!==frame)return;mode='error';error=String(e.message);setStatus(error)}
+    mode='playing';uiButton.disabled=presentation==='spatial';setStatus(active.title+' · '+(native?sceneHint(active):(profiles[active.id]?.note??'Candidate controls · game UI for extra actions')));focus();
+   }catch(e){if(generation!==token||current!==frame)return;present('host');mode='error';error=String(e.message);setStatus(error)}
   });
   if(url.mount)frame.srcdoc=surface;else if(native)frame.srcdoc=nativePage;else frame.src=url.href;document.body.append(frame);setStatus('Opening '+active.title+'…');
   setTimeout(()=>{if(generation===token&&mode==='starting'){mode='error';error='Game load timed out';setStatus(error)}},20000);
  }
- function toggleUI(){if(!frame||mode!=='playing')return;if(ui){closeUI();return}release();ui=true;frame.classList.add('original-game');uiButton.textContent='RETURN TO CABINET';try{frame.contentWindow.focus()}catch{}}
+ function toggleUI(){if(presentation==='spatial'||!frame||mode!=='playing')return;if(ui){closeUI();return}release();ui=true;frame.classList.add('original-game');uiButton.textContent='RETURN TO CABINET';try{frame.contentWindow.focus()}catch{}}
  libraryButton.onclick=library;uiButton.onclick=toggleUI;
  openLibrary().then(c=>{
   live=c;
@@ -129,6 +175,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  }
  // Some reviewed interfaces draw their start and resume controls outside the canvas.
  function cabinetMenu(){
+   if(presentation!=='host')return null;
    const selectors=profiles[active?.id]?.menus,doc=frame?.contentDocument;
    if(!selectors||!doc)return null;
    for(const selector of selectors){
@@ -165,7 +212,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
    }
    if(active.id==='NXA-000017'){
      const win=frame.contentWindow;
-     if(yardMenu(win,rising('a'),rising('b'))){
+     if(spatialMenu?spatialMenu(input,previous):yardMenu(win,rising('a'),rising('b'))){
        waitForRelease=input.a || input.b || input.yButton;
      }else if(['PLAYING','TUTORIAL'].includes(win.switchyard?.sim.state)){
        playYard(win,input,previous);
@@ -200,11 +247,14 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  function copyFrame(){
   try{
    const canvases=[...(frame?.contentDocument?.querySelectorAll('canvas')??[])].filter(c=>c.width>1&&c.height>1);
-   const c=session?.canvas??canvases.sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(!c)return false;
+   const marked=presentation==='spatial'?canvases.find(c=>c.dataset.nexusUi==='spatial'):null;
+   const c=session?.canvas??marked??canvases.sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(!c)return false;
    if(c!==sourceCanvas){stopCapture();sourceCanvas=c;try{stream=c.captureStream(30);video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;video.play().catch(()=>{})}catch{}}
    const media=video&&video.readyState>=2&&video.videoWidth?video:c;
-   const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height,scale=Math.min(W/mw,H/mh),dw=mw*scale,dh=mh*scale;
-   screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,(W-dw)/2,(H-dh)/2,dw,dh);
+   fit=cabinetFit(W,H,media.videoWidth||media.width,media.videoHeight||media.height);
+   screen.imageSmoothingEnabled=active?.id!=='NXA-000003';screen.drawImage(media,fit.x,fit.y,fit.w,fit.h);
+   // Leave game-owned surfaces untouched, including menus, pause and results.
+   if(presentation!=='host')return true;
    if(!session&&!frame?.dataset.session&&active.entry==='game.nexus')paintScene(screen,W,H,frame.contentWindow,active);
    const menu=cabinetMenu();
    if(menu){
@@ -224,7 +274,10 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
  }
  function paint(now=performance.now()){
   screen.fillStyle='#050b16';screen.fillRect(0,0,W,H);
-  if(mode==='playing'&&copyFrame()){consoleView?.handoff(screen,W,H,now,consoleView.accent(selected));return;}
+  if(mode==='playing'&&copyFrame()){
+   if(presentation==='host')consoleView?.handoff(screen,W,H,now,consoleView.accent(selected));
+   return;
+  }
   if(consoleView&&games.length){consoleView.paint(screen,W,H,{games,selected,mode:mode==='playing'?'starting':mode,error,now});return;}
   const lw=960,lh=540;screen.save();screen.scale(W/lw,H/lh);
   screen.fillStyle='#66e4f2';screen.font='bold 34px system-ui';screen.fillText('NEXUS ARCADE',36,48);
@@ -238,5 +291,5 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
   screen.restore();
  }
  window.addEventListener('pagehide',unload);
- return {playingTitle:()=>mode==='playing'&&sourceCanvas?active?.title??null:null,browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],accepting:!!session&&!waitForRelease,canvasReady:!!sourceCanvas,error})};
+ return {screenPoint,playingTitle:()=>mode==='playing'&&sourceCanvas?active?.title??null:null,browse,selectLibraryRow,tick,paint,release,library,launch,closeUI,isGameUI:()=>ui,frame:()=>frame,state:()=>({mode,presentation,selected:games[selected]?.id??null,active:active?.id??null,count:games.length,registryRef:live?.ref,held:[...held],accepting:!!session&&!waitForRelease,canvasReady:!!sourceCanvas,error})};
 }

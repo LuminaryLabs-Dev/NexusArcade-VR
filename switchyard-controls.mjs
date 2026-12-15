@@ -1,4 +1,4 @@
-// Canvas capture excludes Switchyard's DOM menus. Mirror their actions and status on the cabinet.
+// Legacy releases need a cabinet mirror for menus drawn outside the canvas.
 const menus = {
   TITLE: ['btn-play-standard', 'Start shift'],
   WAVE_CLEAR: ['btn-next-wave', 'Next wave'],
@@ -44,6 +44,37 @@ export function playYard(win, input, previous) {
   for (const action of yardKeys(input)) {
     if (!held.has(action)) win.document.getElementById('btn-' + buttons[action])?.click();
   }
+}
+
+// The first spatial Switchyard release has two in-world layouts. Its compact
+// cabinet layout labels the levers but reserves a blank plaque for legacy menus.
+// Use the game's complete interactive plaque at rest and cabinet bindings in play.
+export function connectYardMenu(win,send) {
+  const view=win.switchyard?.renderer;
+  if(!view?.cabinet||!Array.isArray(view.targets)||typeof view.render!=='function')return null;
+  function sync() {
+    const play=!view.settings&&['PLAYING','TUTORIAL'].includes(win.switchyard.sim.state);
+    if(view.cabinet!==play){
+      view.cabinet=play;
+      view.render();
+    }
+    return !play;
+  }
+  sync();
+  const press=code=>{send('keydown',code);send('keyup',code)};
+  const direction=i=>Math.abs(i.x)>Math.abs(i.y)?i.x:i.y;
+  return (input,previous)=>{
+    if(!sync())return false;
+    const axis=direction(input);
+    if(Math.abs(axis)>.3&&Math.abs(direction(previous))<=.3)press(axis<0?'ArrowUp':'ArrowDown');
+    if(input.a&&!previous.a)press('Enter');
+    else if(input.b&&!previous.b){
+      if(view.settings)press('Escape');
+      else yardMenu(win,false,true);
+    }
+    sync();
+    return true;
+  };
 }
 
 export function paintYard(ctx, width, height, win, brakeLabel = 'Y / E') {

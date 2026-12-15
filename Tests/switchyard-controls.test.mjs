@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {keyboardActions, joystickActions, zeroActions} from '../Project/Scenes/scene-contract.mjs';
-import {playYard, yardMenu} from '../switchyard-controls.mjs';
+import {connectYardMenu, playYard, yardMenu} from '../switchyard-controls.mjs';
 
 function fixture() {
   const clicks = [];
@@ -48,4 +48,31 @@ test('stick and face buttons use the original controls directly', () => {
     playYard(win,keyboardActions(new Set([code])),zeroActions());
   }
   assert.deepEqual(clicks,['btn-sw-a','btn-sw-b','btn-sw-c','btn-turbo-whistle','btn-sig-n','btn-sig-s']);
+});
+
+test('spatial Switchyard uses the game menu between runs and the lever layout during play',()=>{
+ const {win}=fixture(),events=[];
+ const view={cabinet:true,targets:[],render(){events.push(this.cabinet?'levers':'sign')}};
+ assert.equal(connectYardMenu(win,()=>{}),null);
+ win.switchyard.renderer=view;
+ const menu=connectYardMenu(win,(type,key)=>{if(type==='keydown'){
+  events.push(key);if(key==='Enter')win.switchyard.sim.state='PLAYING';
+ }});
+ const neutral=zeroActions(),down={...neutral,y:1};
+ assert.equal(view.cabinet,false);
+ assert(menu(down,neutral));assert(menu(down,down));
+ assert(menu({...neutral,a:true},neutral));
+ assert.equal(view.cabinet,true);
+ assert.equal(menu(neutral,neutral),false);
+ assert.deepEqual(events,['sign','ArrowDown','Enter','levers']);
+ win.switchyard.sim.state='PAUSED';
+ assert(menu(neutral,neutral));assert.equal(view.cabinet,false);
+ view.settings=true;
+ assert(menu({...neutral,b:true},neutral));assert.equal(events.at(-1),'Escape');
+ view.settings=false;
+ for(const state of ['TUTORIAL','GAME_OVER','WAVE_CLEAR','VICTORY']){
+  win.switchyard.sim.state=state;
+  assert.equal(menu(neutral,neutral),state!=='TUTORIAL');
+  assert.equal(view.cabinet,state==='TUTORIAL');
+ }
 });

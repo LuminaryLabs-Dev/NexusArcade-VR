@@ -219,7 +219,28 @@ function selectRay(origin,direction){ray.set(origin,direction);let best=null,dis
 function clickCabinet(clientX,clientY){const bounds=canvas.getBoundingClientRect();const p=new THREE.Vector2((clientX-bounds.left)/bounds.width*2-1,1-(clientY-bounds.top)/bounds.height*2),r=new THREE.Raycaster();r.setFromCamera(p,camera);const m=selectRay(r.ray.origin,r.ray.direction);if(m&&choose(m))engage(m);}
 function approach(m){if(session||active)return;const p=vec(m.c.anchor).addScaledVector(m.front,.15);if(!onRoof(p.x,p.z)||!runtime.canStand(p.x,p.z,obstacles))return;const newPosition=runtime.setPosition(p.toArray());rig.position.fromArray(newPosition);cameraLookAt(m.center.toArray());choose(m);directory.hidden=true;directoryButton.setAttribute('aria-expanded','false');canvas.focus({preventScroll:true})}
 function directoryToggle(){if(active)release('directory');directory.hidden=!directory.hidden;directoryButton.setAttribute('aria-expanded',String(!directory.hidden))}
-function sendScreenPointer(origin,direction,type){if(!active)return;const r=new THREE.Raycaster(origin,direction,0,3);const hit=r.intersectObject(active.display,true)[0];if(!hit?.uv)return;const phase=runtime.focus.snapshot().phase;if(phase==='library'){if(type==='pointerdown')play(host.selectLibraryRow(hit.uv.x,hit.uv.y));return}if(phase!=='playing')return;const f=host.frame();if(!f?.contentDocument)return;const d=f.contentDocument,w=f.contentWindow,c=[...d.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(!c)return;const rect=c.getBoundingClientRect(),clientX=rect.left+hit.uv.x*rect.width,clientY=rect.top+hit.uv.y*rect.height;const target=d.elementFromPoint(clientX,clientY)||c;try{target.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true,clientX,clientY,button:0,buttons:type==='pointerup'?0:1}));if(type==='pointerdown')target.dispatchEvent(new w.MouseEvent('mousedown',{bubbles:true,clientX,clientY,button:0,buttons:1}));if(type==='pointerup')target.dispatchEvent(new w.MouseEvent('click',{bubbles:true,clientX,clientY,button:0}))}catch{}}
+function sendScreenPointer(origin,direction,type){
+ if(!active)return;
+ const r=new THREE.Raycaster(origin,direction,0,3);
+ const hit=r.intersectObject(active.display,true)[0];
+ if(!hit?.uv)return;
+ const phase=runtime.focus.snapshot().phase;
+ if(phase==='library'){
+  if(type==='pointerdown')play(host.selectLibraryRow(hit.uv.x,hit.uv.y));
+  return;
+ }
+ if(phase!=='playing')return;
+ const f=host.frame();
+ if(!f?.contentDocument)return;
+ const pt=host.screenPoint(hit.uv.x,hit.uv.y);
+ if(!pt)return;
+ const w=f.contentWindow,{target,clientX,clientY}=pt;
+ try{
+  target.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true,clientX,clientY,button:0,buttons:type==='pointerup'?0:1}));
+  if(type==='pointerdown')target.dispatchEvent(new w.MouseEvent('mousedown',{bubbles:true,clientX,clientY,button:0,buttons:1}));
+  if(type==='pointerup')target.dispatchEvent(new w.MouseEvent('click',{bubbles:true,clientX,clientY,button:0}));
+ }catch{}
+}
 function inputs(){if(session){const v=joystickActions(session.inputSources);if(v.release&&!lastXRRelease&&active)back();lastXRRelease=v.release;return v.actions}return keyboardActions(keys)}
 function update(t){if(!runtime||!ready)return;const dt=lastFrame?Math.min(.05,Math.max(0,(t-lastFrame)/1000)):0;lastFrame=t;frameCount++;
  if(active&&awaiting){const h=host.state();if(h.mode==='error'||t-beganLoad>90000){launchError=h.error||'No game screen. Try again or choose another game.';runtime.focus.failed(active.c.id,awaiting.generation,launchError);awaiting=null;host.library(launchError);syncUI()}else if(h.mode==='playing'&&h.canvasReady){runtime.focus.ready(active.c.id,awaiting.generation);awaiting=null;syncUI()}}
