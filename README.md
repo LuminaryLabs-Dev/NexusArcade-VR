@@ -129,7 +129,7 @@ node scripts/smoke.mjs
 
 `node scripts/build.mjs` creates `dist/` from the pinned engine, kit and game sources. `node scripts/smoke.mjs` requires Playwright and a staged `dist/`; it runs the browser showroom, representative game-input and local PeerJS/WebRTC checks. There is no root npm package manifest; use the direct Node commands above.
 
-The existing GitHub Pages workflow is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It packages the site on pushes to `main`, runs the actual Chromium web-budget and shader-feature gate, and publishes `dist/` only on success. Match `showroom-build.json` to the release commit, then open the ordinary Pages entry point and launch and exit a cabinet.
+On each push to `main`, [deploy.yml](.github/workflows/deploy.yml) runs `node scripts/build.mjs --package-only` and publishes `dist/` to [the rooftop arcade](https://luminarylabs-dev.github.io/NexusArcade-VR/). Run the Chromium render and shader checks separately with `node scripts/smoke-web-budget.mjs` after staging `dist/` and installing Playwright with Chromium. Match `showroom-build.json` to the release commit, then open the ordinary Pages entry point and launch and exit a cabinet.
 
 ## Validation boundaries
 
