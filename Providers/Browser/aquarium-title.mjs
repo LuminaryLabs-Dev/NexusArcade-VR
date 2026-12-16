@@ -34,7 +34,31 @@ export function mountAquariumTitle(scene, direct) {
   material.forceSinglePass = true;
   const title = new T.Mesh(new T.PlaneGeometry(8.2, (8.2 * 9) / 16), material);
   title.name = 'Nexus Arcade • aquarium marquee';
-  title.position.set(0, 5.75, 0);
+  title.position.set(0, 6.05, 0);
+  // A soft, world-space backlight follows the same yaw and visibility as the artwork.
+  const glow = new T.Mesh(
+    new T.PlaneGeometry(8.5, 3.45),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      vertexShader: material.vertexShader,
+      fragmentShader: `
+        varying vec2 coords;
+        void main() {
+          float r = length(2.0 * coords - 1.0);
+          if (r >= 1.0) discard;
+          vec3 light = mix(vec3(1.0, 1.0, .97), vec3(1.0, .93, .48), smoothstep(.04, .55, r));
+          light = mix(light, vec3(1.0, .66, .12), smoothstep(.42, .94, r));
+          gl_FragColor = vec4(light, 1.0 - smoothstep(.10, 1.0, r));
+        }`,
+    }),
+  );
+  glow.name = 'Aquarium marquee backlight';
+  glow.position.z = -0.08;
+  glow.raycast = () => {};
+  title.renderOrder = 1;
+  title.add(glow);
   title.raycast = () => {};
   scene.add(title);
   title.visible = direct;
