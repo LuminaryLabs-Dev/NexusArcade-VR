@@ -1,3 +1,4 @@
+import { mountAquariumTitle } from './aquarium-title.mjs';
 import { poseAt } from '../../Project/Scenes/regular-poses.mjs';
 import * as T from 'three';
 import { joint, makeWorkshop, toy } from './arcade-toys.mjs';
@@ -94,13 +95,13 @@ function terrace(shop, scene, addBounds) {
           b = pos((k + 1) / 10),
           v = b.clone().sub(a),
           m = a.clone().lerp(b, 0.5);
-        const strand = box(ink, m.x, m.y, m.z, 0.036, 0.036, v.length + 0.012);
+        const strand = box(ink, m.x, m.y, m.z, 0.036, 0.036, v.length() + 0.012);
         strand.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), v.normalize());
         part(rigs, 'ball', k % 3 ? 0xffde86 : 0xff9b62, m.x, m.y - 0.076, m.z, 0.055, 0.081, 0.055, 'light');
       }
     }
   }
-  for (const z of [-12, 12]) box(ink, 0, 2.93, z, 0.064, 0.064, 0.064); // cable joint
+  for (const z of [-12, 12]) box(ink, 0, 3.43, z, 0.036, 0.036, 0.036); // cable joint
   for (const [x, z, c] of [
     [-10, 6, coral],
     [-11, 5, sea],
@@ -128,6 +129,7 @@ export function rooftopSocial(scene, cabinets, addBounds, skipIntro) {
     { part, rigs } = shop,
     regulars = [],
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const title = mountAquariumTitle(scene, skipIntro || reduced);
   const decor = terrace(shop, scene, addBounds),
     audio = soundscape();
   function add(role, ...args) {
@@ -205,8 +207,9 @@ export function rooftopSocial(scene, cabinets, addBounds, skipIntro) {
   let skipped = skipIntro || reduced,
     start = null;
   nav.classList.toggle('arriving', !skipped);
-  function finish() {
+  function finish(natural = false) {
     if (skipped) return;
+    if (natural !== true) title.skip();
     skipped = true;
     skip.hidden = true;
     nav.classList.remove('arriving');
@@ -222,13 +225,14 @@ export function rooftopSocial(scene, cabinets, addBounds, skipIntro) {
       if (start === null) start = -1;
       else if (start === -1) start = now;
       const seconds = start === -1 ? 0 : Math.max(0, (now - start) / 1000);
-      if (seconds >= 20) finish();
+      if (seconds >= 20 && !skipped) finish(true);
       const t = reduced ? 0 : seconds,
         ride = skipped ? 20 + t : seconds;
       view.getWorldPosition(eye);
       decor(t);
       intro(ride);
-      audio(ride, view, eye, active);
+      const presenting = title.update(eye, seconds, audio.enabled() && !active && !document.hidden);
+      audio(ride, view, eye, active || presenting);
       for (const [i, a] of regulars.entries()) {
         const { base, body, role, name, hands, feet, eyes, drops, shade, angle, y } = a;
         const s = t * 2.5 + i,

@@ -162,7 +162,7 @@ export function soundscape() {
     o.stop(now + length);
   }
   const right = new T.Vector3();
-  return (t, view, eye, quiet) => {
+  const play = (t, view, eye, quiet) => {
     if (!ctx || ctx.state !== 'running' || document.hidden || quiet) return;
     const n = Math.floor(t * 2.5);
     if (n === beat) return;
@@ -194,4 +194,6 @@ export function soundscape() {
       note(1020, 0.16, 0.048 / d, p, 0.16, 710);
     }
   };
+  play.enabled = () => ctx?.state === 'running';
+  return play;
 }

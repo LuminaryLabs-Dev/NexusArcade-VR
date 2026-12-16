@@ -20,10 +20,16 @@ export function buildM01Gardens(parent,addObstacle,flora=null,optimizedFallback=
  function plant(x,z,y,scale){
   leaves.push({x,z,y,s:scale,a:rand()*turn,tilt:(rand()-.5)*.22});
  }
+ // Tangential ring slots between benches, planters and the eight radial paths.
+ const terraceSlots=[14,24,34,55,65,120,130,174,-174,-123,-112,-64,-55,-34,-24,-14];
+ let nextSlot=0;
  function plantBed(a,r,id){
-  const [x,z]=polar(a,r);
+  let [x,z]=polar(a,r);
   // Reserve both counters, their planters and the lounge seats before baking foliage.
-  if(social&&((z>9&&z<14&&Math.abs(x)>3.5&&Math.abs(x)<11)||(Math.abs(Math.abs(x)-10.5)<2&&Math.abs(Math.abs(z)-5.5)<2)))return;
+  if(social&&((z>9&&z<14&&Math.abs(x)>3.5&&Math.abs(x)<11)||(Math.abs(Math.abs(x)-10.5)<2&&Math.abs(Math.abs(z)-5.5)<2))){
+   a=terraceSlots[nextSlot++]*Math.PI/180;
+   [x,z]=polar(a,17.05);
+  }
   const b=item(group,'Garden_Bed',x,0,z,a);b.name='M01 planter '+id;addObstacle(b,'m01-bed-'+id);
   if(flora){flora.add('bed',id,x,z,a,.297);return;}
   for(let i=0;i<(optimizedFallback?8:40);i++){
@@ -32,7 +38,7 @@ export function buildM01Gardens(parent,addObstacle,flora=null,optimizedFallback=
   }
  }
  // Centers are halfway between the eight radial passage axes.
- // Keep garden beds below r=16, away from benches, elevator and the arrival spawn.
+ // Beds displaced by the social area keep their original planting IDs.
  for(let sector=0;sector<8;sector++){
   const a=(sector+.5)*turn/8;
   for(let i=-1;i<=1;i++)plantBed(a+i*.178,14.7,sector+'-outer-'+i);
