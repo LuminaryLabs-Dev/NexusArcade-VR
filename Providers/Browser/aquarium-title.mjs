@@ -50,7 +50,9 @@ export function mountAquariumTitle(scene, direct) {
   clip.muted = true;
   clip.preload = 'auto';
   const frames = new T.VideoTexture(clip);
-  let started = false,
+  let lastProgress = 0,
+    lastTime = -1,
+    started = false,
     finished = false;
   function hold() {
     if (finished) return;
@@ -70,15 +72,21 @@ export function mountAquariumTitle(scene, direct) {
     update(eye, elapsed, sound) {
       faceViewer(eye);
       if (finished) return false;
-      if (elapsed < 15.5) return false;
+      if (elapsed < 0.35) return false;
       if (!started) {
         started = true;
         title.visible = true;
         material.uniforms.picture.value = frames;
         clip.play().catch(hold);
       }
-      if (clip.muted === sound) clip.muted = !sound;
-      if (elapsed > 29 && clip.currentTime === 0) hold();
+      if (clip.muted === sound) {
+        clip.muted = !sound;
+        if (clip.paused && !clip.ended) clip.play().catch(hold);
+      }
+      if (clip.currentTime !== lastTime) {
+        lastTime = clip.currentTime;
+        lastProgress = elapsed;
+      } else if (elapsed - lastProgress > 12) hold();
       return !finished;
     },
   };

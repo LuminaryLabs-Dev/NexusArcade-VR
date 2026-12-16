@@ -6,11 +6,13 @@ Browser-first 3D arcade showroom and WebXR client for the live Nexus Arcade brow
 
 The public root and `showroom.html` both open the outdoor rooftop arcade. The rooftop has a central aquarium, 16 playable cabinet stations, and a skyline with 25 distinct building models. Every station uses the shared live browser library. No route flag is needed: M04 is the default rooftop, with its day/night cycle, revised skyline, inward-facing cabinets and horror elevator. M04 currently runs in solo mode pending multiplayer qualification. Use `?m04=0` to open the previous M03 rooftop, including its shared-room preview. `?m04=1` remains compatible with existing bookmarks. `cabinet.html` opens a standalone cabinet, not a second showroom.
 
-## Going Up and the rooftop regulars
+## Rooftop avatars
 
-The default rooftop opens with Pixel in a 20-second elevator scene. Walking, selecting a game from the directory, pressing the VR trigger or choosing **SKIP INTRO** takes you straight to the roof. Use `?intro=0` for a direct visit. Reduced motion skips the ride and pauses the regulars’ ambient choreography. Sound starts on the first pointer or keyboard interaction and can be muted in the navigation bar. The existing horror elevator behind the arrival point remains a separate destination.
+The default entrance faces the aquarium. The billboard plays once and holds the Nexus Arcade title. Movement and cabinet controls are available during playback. Reduced motion and `?intro=0` show the title immediately. The separate horror elevator behind the spawn point is still available.
 
-The rooftop stages 22 regulars across 12 procedural toy designs. Each has three available colorways and five local key poses blended with activity-specific motion. The arcade spectators and celebrations are ambient performances independent of actual score data. Cabinet players shrink away on approach to clear the controls. The arrivals, counters and crowds are omitted in safe mode and the legacy M03 room.
+Open **Character** before entering VR to preview the 12 player-only designs, pick one of three colors and enter a public display name. Save applies the choice to your current room and stores it in this browser. Closing without saving cancels. The first-person view stays unobstructed. Other players see the creature, name, movement and controller poses.
+
+The floor cleaner is a separate maintenance robot. Cabinets can report a win by dispatching `nexus-victory` on their document or direct mount container. The native act reward emits this event. Games without a win signal only show normal play motion.
 
 ## Runtime and asset pipeline
 

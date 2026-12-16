@@ -228,6 +228,7 @@ function mountRelay(root,scene,mount,report,cabinet=false){
      const contract=lanes[act%3];
      const called=dock?(act%3===0?score===8:contract.slice(1).every(id=>state.collected.includes(id))):route.has(contract[0]);
      const reward=song?song.award(active<=60?2:1)*(active<=60?2:1):dock?(6+(score-8)*(2+spot*2)+(called?9:0)+(drops?0:4))*(active<=60?2:1):(score*2+(called?5:0)+(score>4?3+spot*2:0))*(active<=60?2:1);
+     document.dispatchEvent(new Event('nexus-victory'));
      total+=reward;act++;tip=(dock?'Load ':'Act ')+act+'  +'+reward+(called?(dock?' • contract':' • on cue'):'');until=performance.now()+1800;chime(1046);
      const proceed=()=>{mountAct();play()};
      if(song){

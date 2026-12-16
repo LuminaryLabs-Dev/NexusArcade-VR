@@ -93,7 +93,12 @@ export function makeWorkshop(scene) {
       }
     }
   }
-  return { rigs, part, bake, draw };
+  function dispose() {
+    root.removeFromParent();
+    for (const b of batches.values()) b.dispose();
+    for (const resource of [...Object.values(shapes), ...Object.values(finishes)]) resource.dispose();
+  }
+  return { rigs, part, bake, draw, dispose };
 }
 
 export function toy(shop, name, variant, x, z, size, angle = 0, y = 0) {

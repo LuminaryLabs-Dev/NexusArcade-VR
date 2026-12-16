@@ -11,3 +11,22 @@ test('17 simultaneous PeerJS gateway clients claim exactly two numbered rooms an
 test('peer coordinator loss fences existing client, does not silently create a replacement room',async()=>{const {Peer}=network(),a=make(Peer,1),b=make(Peer,2);try{await a.client.join();await b.client.join();assert(a.gateway.state().host);a.gateway.close();await assert.rejects(b.client.refresh(),/ROOM_COORDINATOR_LOST/);assert(b.gateway.state().failed);}finally{await cleanup([a,b]);}});
 test('separate build IDs never share room membership',async()=>{const {Peer}=network(),a=make(Peer,1),b=make(Peer,2,{...configuration,buildId:'other-build'});try{await Promise.all([a.client.join(),b.client.join()]);assert.notEqual(a.client.state().room.id,b.client.state().room.id);assert.equal(a.client.state().room.count,1);assert.equal(b.client.state().room.count,1);}finally{await cleanup([a,b]);}});
 test('unknown signaling failures fail closed rather than incrementing rooms',async()=>{class Peer extends EventEmitter{constructor(id){super();queueMicrotask(()=>this.emit('error',Object.assign(Error('network unavailable'),{type:'network'})));}destroy(){}}const a=make(Peer,1);try{await assert.rejects(a.client.join(),/network unavailable/);assert.equal(a.gateway.state().index,1);}finally{await cleanup([a]);}});
+
+test('player profile and tracked poses replicate, change and leave with their owner', async () => {
+ const {createArcadeMultiplayer}=await import('./arcade-profile.mjs');
+ const {Peer}=network(), a=make(Peer,1), b=make(Peer,2);
+ const player={displayName:'Sky',character:'Gummy',color:2};
+ const adapter=createArcadeMultiplayer(a.client,{spawnPosition:[0,0,4],player});
+ try{
+  await adapter.start();await b.client.join();
+  const read=async()=> (await b.client.refresh()).objects.find(o=>o.owner===a.client.playerId()&&o.prefabId==='arcade-avatar')?.values;
+  const initial=await read();
+  for(const [key,value] of Object.entries(player))assert.equal(initial[key],value);
+  const next={character:'Orbit',color:1,displayName:'River',xr:true,playing:true,celebrating:true,headRotation:[0,1,0,0],leftHandPosition:[.4,1,3],rightHandPosition:[-.3,1,3]};
+  await adapter.pose(next);
+  const changed=await read();
+  for(const [key,value] of Object.entries(next))assert.deepEqual(changed[key],value);
+  await assert.rejects(adapter.pose({color:3}));
+  await adapter.leave();assert.equal(await read(),undefined);
+ }finally{await cleanup([b,a]);}
+});

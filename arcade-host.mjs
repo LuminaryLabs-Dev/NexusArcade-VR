@@ -49,7 +49,7 @@ export function cabinetPoint(u,v,width,height,fit,rect){
  if(x<0||x>1||y<0||y>1)return null;
  return {clientX:rect.left+x*rect.width,clientY:rect.top+y*rect.height};
 }
-export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,libraryButton,uiButton,onBack,artFor}){
+export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,libraryButton,uiButton,onBack,onVictory=()=>{},artFor}){
  let session,container,live, pending, waitForRelease = false;
  const storageKey='nexus-arcade-vr:last-game:v1';let games=[],selected=0,mode='loading',active=null,frame=null,previous=neutral(),held=new Set(),ui=false,error='',generation=0,video=null,stream=null,sourceCanvas=null;
  const consoleView=onBack?createCabinetConsole({artFor}):null;
@@ -107,6 +107,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
       const loaded=await mount(container,{signal:pending.signal,records,cabinet:true});
       if(token!==generation){loaded.dispose();return}
       session=loaded;
+      container.addEventListener('nexus-victory',()=>{if(generation===token && session===loaded)onVictory()});
       present(cabinetPresentation(session.canvas?.dataset?.nexusUi,false));
       mode='playing';waitForRelease=!!(previous.a||previous.b);focus();setStatus(game.title+' · Stick rotate · A act · B tools');return;
     }
@@ -126,6 +127,7 @@ export function createArcadeHost({brakeLabel='Y / E',canvas,screen,status,librar
    try{
     const w=current.contentWindow,d=current.contentDocument;
     if(!d||!d.body)throw Error('Missing game document');
+    d.addEventListener('nexus-victory',()=>{if(generation===token&&current===frame)onVictory()});
     if(url.mount){
       let boardConnected=false;
       const ready=()=>{boardConnected=true};
